@@ -1,6 +1,6 @@
 from django.contrib import admin
 from common.admin import TenantModelAdmin
-from .models import Plan, Subscription, AddOn, SubscriptionAddOn
+from .models import Plan, Subscription, AddOn, SubscriptionAddOn, Coupon
 
 
 class SubscriptionAddOnInline(admin.TabularInline):
@@ -25,3 +25,9 @@ class SubscriptionAdmin(TenantModelAdmin):
 @admin.register(AddOn)
 class AddOnAdmin(TenantModelAdmin):
     list_display = ["name", "amount", "billing_type", "organization"]
+
+
+@admin.register(Coupon)
+class CouponAdmin(TenantModelAdmin):
+    list_display = ["code", "discount_type", "value", "valid_until", "times_redeemed", "max_redemptions", "is_active", "organization"]
+    search_fields = ["code"]

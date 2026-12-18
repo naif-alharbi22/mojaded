@@ -1,12 +1,14 @@
+from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from activity.models import ActivityLog
 from activity.services import ActivityLogService
-from subscriptions.models import Subscription, SubscriptionStatus
+from subscriptions.models import Coupon, Subscription, SubscriptionStatus
 
 
 def create_subscription(*, organization, customer, plan, start_date):
@@ -18,6 +20,7 @@ def create_subscription(*, organization, customer, plan, start_date):
         plan=plan,
         start_date=start_date,
     )
+    apply_plan_trial(subscription)
     return subscription
 
 
@@ -166,3 +169,78 @@ def change_plan(sub, new_plan, *, user=None, today=None):
         "amount": {"old": str(old_amount), "new": str(new_plan.amount)},
     }, proration={"credit": str(credit), "charge": str(charge), "net": str(net)})
     return invoice, net
+
+
+# ── Trials ────────────────────────────────────────────────────────────────
+def apply_plan_trial(sub):
+    """Start a trial when the plan has trial days: no invoice until trial_end."""
+    days = sub.plan.trial_days if sub.plan else 0
+    if not days or sub.trial_end or _is_cancelled(sub):
+        return sub
+    sub.trial_end = sub.start_date + timedelta(days=days)
+    sub.next_billing_date = sub.trial_end
+    sub.status = _status("trialing", sub.organization)
+    sub._schedule_snapshot = sub._schedule_values()
+    sub.save(update_fields=["trial_end", "next_billing_date", "status", "updated_at"])
+    return sub
+
+
+def is_trialing(sub):
+    return bool(sub.status and sub.status.name.lower() == "trialing")
+
+
+@transaction.atomic
+def convert_trial(sub):
+    """End the trial: subscription becomes active and the first invoice is created."""
+    from billing.services import create_invoice
+    if not is_trialing(sub):
+        raise SubscriptionError("Subscription is not in a trial")
+    sub.status = _status("active", sub.organization)
+    sub.save(update_fields=["status", "updated_at"])
+    invoice = create_invoice(sub)
+    _log(sub, None, ActivityLog.Action.UPDATED,
+         changed_fields={"status": {"old": "trialing", "new": "active"}},
+         trial_end=str(sub.trial_end))
+    return invoice
+
+
+# ── Coupons ───────────────────────────────────────────────────────────────
+class CouponError(SubscriptionError):
+    pass
+
+
+def validate_coupon(organization, code, *, today=None):
+    """Return a usable Coupon of ``organization`` or raise CouponError."""
+    today = today or timezone.localdate()
+    coupon = Coupon.objects.for_org(organization).filter(
+        code=(code or "").strip().upper()).first()
+    if coupon is None:
+        raise CouponError("Invalid coupon code")
+    if not coupon.is_active:
+        raise CouponError("Coupon is not active")
+    if coupon.valid_from and today < coupon.valid_from:
+        raise CouponError("Coupon is not valid yet")
+    if coupon.valid_until and today > coupon.valid_until:
+        raise CouponError("Coupon has expired")
+    if coupon.max_redemptions is not None and coupon.times_redeemed >= coupon.max_redemptions:
+        raise CouponError("Coupon has reached its redemption limit")
+    return coupon
+
+
+@transaction.atomic
+def apply_coupon(sub, code, *, user=None, today=None):
+    """Attach a coupon to the subscription; its discount applies to each invoice."""
+    coupon = validate_coupon(sub.organization, code, today=today)
+    # Re-check under a row lock so concurrent redemptions cannot exceed the cap.
+    coupon = Coupon.objects.select_for_update().get(pk=coupon.pk)
+    coupon = validate_coupon(sub.organization, coupon.code, today=today)
+    if sub.coupon_id == coupon.id:
+        raise CouponError("Coupon already applied")
+    if sub.coupon_id:
+        raise CouponError("Subscription already has a coupon")
+    Coupon.objects.filter(pk=coupon.pk).update(times_redeemed=F("times_redeemed") + 1)
+    sub.coupon = coupon
+    sub.save(update_fields=["coupon", "updated_at"])
+    _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
+        "coupon": {"old": None, "new": coupon.code}})
+    return coupon

@@ -30,6 +30,7 @@ class Plan(models.Model):
         max_length=10,
         choices=BILLING_CYCLE_CHOICES,
     )
+    trial_days = models.PositiveIntegerField(default=0)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -102,6 +103,11 @@ class Subscription(models.Model):
     cancellation_reason = models.TextField(blank=True, default="")
     # Proration credit carried forward and applied to the next renewal invoice.
     credit_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    trial_end = models.DateField(null=True, blank=True)
+    coupon = models.ForeignKey(
+        "subscriptions.Coupon", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="subscriptions",
+    )
 
     _SCHEDULE_FIELDS = ("start_date", "duration_months", "subscription_type")
 
@@ -219,3 +225,47 @@ class SubscriptionAddOn(models.Model):
         if not self.amount:
             self.amount = self.addon.amount
         super().save(*args, **kwargs)
+
+
+class Coupon(models.Model):
+    objects = TenantManager()
+
+    PERCENT = "percent"
+    FIXED = "fixed"
+    TYPE_CHOICES = [(PERCENT, "Percent"), (FIXED, "Fixed amount")]
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="coupons"
+    )
+    code = models.CharField(max_length=50)
+    discount_type = models.CharField(max_length=10, choices=TYPE_CHOICES, default=PERCENT)
+    value = models.DecimalField(max_digits=10, decimal_places=2)
+    valid_from = models.DateField(null=True, blank=True)
+    valid_until = models.DateField(null=True, blank=True)
+    max_redemptions = models.PositiveIntegerField(null=True, blank=True)
+    times_redeemed = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "code"], name="uniq_coupon_code_per_org")
+        ]
+
+    def save(self, *args, **kwargs):
+        self.code = (self.code or "").strip().upper()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.code
+
+    def discount_for(self, subtotal):
+        """Discount on ``subtotal``; never more than the subtotal itself."""
+        from decimal import ROUND_HALF_UP, Decimal
+        subtotal = Decimal(subtotal)
+        if self.discount_type == self.PERCENT:
+            amount = subtotal * self.value / Decimal(100)
+        else:
+            amount = self.value
+        amount = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return max(min(amount, subtotal), Decimal("0"))

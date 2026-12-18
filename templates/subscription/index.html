@@ -105,6 +105,10 @@
                             hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Change plan' %}">
                             <i data-lucide="repeat" class="w-4 h-4"></i>
                         </button>
+                        <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:apply_coupon' subscription.id %}"
+                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Apply coupon' %}">
+                            <i data-lucide="ticket" class="w-4 h-4"></i>
+                        </button>
                         <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:cancel_subscription' subscription.id %}"
                             hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Cancel subscription' %}">
                             <i data-lucide="ban" class="w-4 h-4"></i>

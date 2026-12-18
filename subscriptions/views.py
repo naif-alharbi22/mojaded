@@ -82,6 +82,7 @@ def new_subscriptions(request):
             subscription = form.save(commit=False)
             subscription.organization = org
             subscription.save()
+            services.apply_plan_trial(subscription)
             ActivityLogService.subscription_created(
                 org_id=org.id,
                 subscription=subscription,
@@ -234,3 +235,17 @@ def change_plan_view(request, subscription_id):
         return toast_response(_("Plan changed"), type="success")
     return render(request, "subscription/change_plan_modal.html",
                   {"subscription": sub, "plans": plans})
+
+
+@require_permission("subscriptions.edit")
+def apply_coupon_view(request, subscription_id):
+    sub = _own_subscription(request, subscription_id, "subscriptions.edit")
+    if sub is None:
+        return permission_denied_response(request, "subscriptions.edit")
+    if request.method == "POST":
+        try:
+            services.apply_coupon(sub, request.POST.get("code", ""), user=request.user)
+        except services.SubscriptionError as exc:
+            return toast_response(_(str(exc)), type="error")
+        return toast_response(_("Coupon applied"), type="success")
+    return render(request, "subscription/coupon_modal.html", {"subscription": sub})
