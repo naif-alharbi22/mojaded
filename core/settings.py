@@ -25,7 +25,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-fjlhju=#hmvq1guq@p$v#%m=59769fe2w-31!7g204&yhm4c8p')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
 
 # Application definition
@@ -92,6 +92,8 @@ ALLOWED_HOSTS = [
     "127.0.0.1",
     "mojaded.naif-alharbi.dev",
 ]
+# Extra hosts can be supplied via env (comma separated).
+ALLOWED_HOSTS += [h.strip() for h in os.environ.get('ALLOWED_HOSTS', '').split(',') if h.strip()]
 WSGI_APPLICATION = 'core.wsgi.application'
 
 
