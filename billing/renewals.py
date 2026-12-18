@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from billing.models import Invoice
-from billing.services import create_invoice
+from billing.services import change_invoice_status, create_invoice
 from subscriptions.models import Subscription, SubscriptionStatus
 from subscriptions.services import finalize_scheduled_cancellation
 
@@ -59,8 +59,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
     past_due = None
     for invoice in late:
         with transaction.atomic():
-            invoice.status = "overdue"
-            invoice.save(update_fields=["status"])
+            change_invoice_status(invoice, "overdue")
             past_due = past_due or _past_due_status()
             sub = invoice.subscription
             if (sub.status.name.lower() if sub.status else "") == "active":

@@ -46,12 +46,11 @@ def test_cannot_delete_other_org_customer(owner_client, data_a, data_b):
     assert Customer.objects.filter(id=customer_b.id).exists()
 
 
-def test_cannot_edit_other_org_invoice(owner_client, data_a, data_b):
+def test_cannot_credit_other_org_invoice(owner_client, data_a, data_b):
     invoice_b = data_b[3]
     owner_client.post(
-        reverse("billing:edit_invoice", args=[invoice_b.id]),
-        {"amount": "999", "due_date": "2026-03-01", "issue_date": "2026-03-01",
-         "status": "paid", "invoice_type": "manual"},
+        reverse("billing:credit_note", args=[invoice_b.id]),
+        {"reason": "x"},
     )
     invoice_b.refresh_from_db()
     assert str(invoice_b.amount) == "10.00"

@@ -14,6 +14,12 @@ class ActivityLog(models.Model):
         EXPIRED  = "expired",  "انتهى"
         RENEWED  = "renewed",  "جُدِّد"
         CANCELLED = "cancelled", "أُلغي"
+        ISSUED   = "issued",   "أُصدرت"
+        SENT     = "sent",     "أُرسلت"
+        PAID     = "paid",     "سُدّدت"
+        STATUS_CHANGED = "status_changed", "تغيّرت الحالة"
+        CREDITED = "credited", "إشعار دائن"
+        FAILED   = "failed",   "محاولة فاشلة"
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", "اشتراك"
@@ -21,6 +27,8 @@ class ActivityLog(models.Model):
         PLAN         = "plan",         "باقة"
         USER         = "user",         "مستخدم"
         NOTIFICATION = "notification", "تنبيه"
+        INVOICE      = "invoice",      "فاتورة"
+        CREDIT_NOTE  = "credit_note",  "إشعار دائن"
 
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     org_id      = models.UUIDField(db_index=True)
@@ -32,7 +40,7 @@ class ActivityLog(models.Model):
                     help_text="None لو العملية تلقائية من النظام"
                   )
     entity_type = models.CharField(max_length=50, choices=EntityType.choices, db_index=True)
-    entity_id   = models.UUIDField(db_index=True)
+    entity_id   = models.UUIDField(db_index=True)  # integer pks are stored as UUID(int=pk)
     action      = models.CharField(max_length=20, choices=Action.choices, db_index=True)
     metadata    = models.JSONField(default=dict, blank=True)
     ip_address  = models.GenericIPAddressField(null=True, blank=True)

@@ -57,7 +57,7 @@ PERMISSION_GROUPS = [
             ("billing.view",   "عرض الفواتير"),
             ("billing.create", "إنشاء فاتورة"),
             ("billing.edit",   "تعديل فاتورة"),
-            ("billing.delete", "حذف فاتورة"),
+            ("billing.credit", "إصدار إشعار دائن / إلغاء فاتورة"),
         ],
     },
     {

@@ -1,17 +1,37 @@
+from decimal import Decimal
+
 from django.db import models
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
-from common.managers import TenantManager
+from common.managers import TenantQuerySet
+
+
+class ImmutableRecordError(Exception):
+    """Raised on any attempt to delete an invoice or credit note."""
+
+
+class ProtectedQuerySet(TenantQuerySet):
+    def delete(self):
+        raise ImmutableRecordError("Invoices and credit notes can never be deleted")
+
+    def update(self, **kwargs):
+        # Bulk updates bypass save() and the audit trail; use the services instead.
+        raise ImmutableRecordError("Use billing services to change invoices/credit notes")
+
+
+class ProtectedManager(models.Manager.from_queryset(ProtectedQuerySet)):
+    pass
 
 
 
 class Invoice(models.Model):
-    objects = TenantManager()
+    objects = ProtectedManager()
     STATUS_CHOICES = [
         ("pending", "Pending"),
         ("paid", "Paid"),
         ("overdue", "Overdue"),
-        ("cancelled", "Cancelled"),
+        ("cancelled", "Cancelled"),  # unpaid invoice fully credited
+        ("credited", "Credited"),    # paid invoice fully credited
     ]
     INVOICE_TYPE = [
     ("subscription", "Subscription"),
@@ -21,7 +41,7 @@ class Invoice(models.Model):
 
     organization = models.ForeignKey(
         "organizations.Organization",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="invoices"
     )
     invoice_type = models.CharField(
@@ -73,6 +93,20 @@ class Invoice(models.Model):
             self.number = next_invoice_number(self.organization_id)
         super().save(*args, **kwargs)
 
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Invoices can never be deleted; issue a credit note instead")
+
+    @property
+    def credited_amount(self):
+        from django.db.models import Sum
+        if not self.pk:
+            return Decimal("0.00")
+        return self.credit_notes.aggregate(t=Sum("amount"))["t"] or Decimal("0.00")
+
+    @property
+    def remaining_amount(self):
+        return self.amount - self.credited_amount
+
     @property
     def total(self):
         return self.amount
@@ -92,5 +126,60 @@ class InvoiceSequence(models.Model):
         "organizations.Organization",
         on_delete=models.CASCADE,
         related_name="invoice_sequence",
+    )
+    last_number = models.PositiveIntegerField(default=0)
+
+
+class CreditNote(models.Model):
+    """Immutable accounting document reducing an invoice (full or partial)."""
+    objects = ProtectedManager()
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="credit_notes"
+    )
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="credit_notes")
+    number = models.PositiveIntegerField(editable=False)
+    reason = models.TextField()
+    # `amount` is the gross credit (VAT included); subtotal + tax_amount == amount.
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+    vat_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_by = models.ForeignKey(
+        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "number"], name="uniq_credit_note_number_per_org"
+            ),
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="credit_note_amount_positive"),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ImmutableRecordError("Credit notes are immutable")
+        if self.invoice_id and self.organization_id != self.invoice.organization_id:
+            raise ValueError("Credit note must belong to the invoice's organization")
+        if self.number is None:
+            from billing.services import next_credit_note_number
+            self.number = next_credit_note_number(self.organization_id)
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Credit notes can never be deleted")
+
+    @property
+    def display_number(self):
+        return f"CN-{self.number:06d}"
+
+
+class CreditNoteSequence(models.Model):
+    """Per-organization credit note counter (own gapless sequence)."""
+    organization = models.OneToOneField(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="credit_note_sequence",
     )
     last_number = models.PositiveIntegerField(default=0)

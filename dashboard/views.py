@@ -7,7 +7,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from activity.models import ActivityLog
-from billing.models import Invoice
+from billing.models import CreditNote, Invoice
 from customers.models import Customer
 from subscriptions.models import Subscription
 
@@ -55,6 +55,11 @@ def view_dashboard(request):
         status="paid",
         paid_at__gte=last_month_start,
         paid_at__lt=this_month_start,
+    ).aggregate(total=Sum("amount"))["total"] or 0
+    # Credit notes issued in the window reduce recognised revenue.
+    last_month_revenue -= CreditNote.objects.for_org(org).filter(
+        invoice__status__in=["paid", "credited"],
+        created_at__gte=last_month_start, created_at__lt=this_month_start,
     ).aggregate(total=Sum("amount"))["total"] or 0
 
     current_month_subs = subs.filter(created_at__gte=this_month_start).count()
