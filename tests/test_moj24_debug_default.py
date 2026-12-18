@@ -9,6 +9,7 @@ def _debug_with_env(**env):
     code = "import django.conf as c; from core import settings; print(settings.DEBUG)"
     e = {k: v for k, v in os.environ.items() if k != "DEBUG"}
     e.update(env)
+    e.setdefault("ALLOW_SQLITE", "true")
     return subprocess.run([sys.executable, "-c", code], env=e, capture_output=True, text=True).stdout.strip()
 
 
