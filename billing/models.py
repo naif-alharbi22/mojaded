@@ -39,7 +39,11 @@ class Invoice(models.Model):
         related_name="invoices"
     )
 
+    # `amount` is the invoice grand total (VAT included); the dashboard sums it.
     amount = models.DecimalField(max_digits=10, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    vat_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     issue_date = models.DateField(default=timezone.now)
     due_date = models.DateField()
@@ -53,6 +57,14 @@ class Invoice(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def total(self):
+        return self.amount
+
+    @property
+    def display_number(self):
+        return f"INV-{self.pk:06d}"
 
     def mark_as_paid(self):
         self.status = "paid"

@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.db.models import Q
 
@@ -6,6 +6,7 @@ from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from billing.forms import InvoiceForm
 from billing.models import Invoice
+from billing.services import apply_vat, zatca_qr_svg
 from subscriptions.models import Subscription
 
 
@@ -42,6 +43,7 @@ def new_invoice(request):
         if form.is_valid():
             invoice = form.save(commit=False)
             invoice.organization = org
+            apply_vat(invoice)
             invoice.save()
             return toast_response("تم إنشاء الفاتورة بنجاح", type="success")
     else:
@@ -71,7 +73,9 @@ def edit_invoice(request, invoice_id):
     if request.method == "POST":
         form = InvoiceForm(request.POST, instance=invoice, organization=org)
         if form.is_valid():
-            form.save()
+            invoice = form.save(commit=False)
+            apply_vat(invoice)
+            invoice.save()
             return toast_response("تم تحديث الفاتورة بنجاح", type="success")
     else:
         form = InvoiceForm(instance=invoice, organization=org)
@@ -83,4 +87,19 @@ def edit_invoice(request, invoice_id):
         "invoice": invoice,
         "subscriptions": subscriptions,
         "today": timezone.localdate(),
+    })
+
+
+@require_permission("billing.view")
+def invoice_print(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice.objects.for_org(request.organization).select_related(
+            "organization", "subscription", "subscription__customer"
+        ),
+        id=invoice_id,
+    )
+    return render(request, "billing/invoice_print.html", {
+        "invoice": invoice,
+        "org": request.organization,
+        "qr_svg": zatca_qr_svg(invoice),
     })
