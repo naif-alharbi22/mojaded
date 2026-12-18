@@ -1,5 +1,12 @@
-from subscriptions.models import Subscription
+from decimal import ROUND_HALF_UP, Decimal
+
+from dateutil.relativedelta import relativedelta
+from django.db import transaction
 from django.utils import timezone
+
+from activity.models import ActivityLog
+from activity.services import ActivityLogService
+from subscriptions.models import Subscription, SubscriptionStatus
 
 
 def create_subscription(*, organization, customer, plan, start_date):
@@ -12,3 +19,150 @@ def create_subscription(*, organization, customer, plan, start_date):
         start_date=start_date,
     )
     return subscription
+
+
+# ── Cancellation & plan change ────────────────────────────────────────────
+CENT = Decimal("0.01")
+
+
+class SubscriptionError(Exception):
+    pass
+
+
+def _status(name, organization):
+    qs = SubscriptionStatus.objects.filter(name__iexact=name)
+    return (
+        qs.filter(Organization_id=organization.id).first()
+        or qs.filter(Organization__isnull=True).first()
+        or SubscriptionStatus.objects.create(name=name)
+    )
+
+
+def _is_cancelled(sub):
+    return bool(sub.status and sub.status.name.lower() == "cancelled")
+
+
+def _log(sub, user, action, **meta):
+    return ActivityLogService.log(
+        org_id=sub.organization_id, action=action,
+        entity_type=ActivityLog.EntityType.SUBSCRIPTION, entity_id=sub.id,
+        user=user, metadata={"client_name": sub.customer.name, **meta},
+    )
+
+
+@transaction.atomic
+def cancel_subscription(sub, *, reason="", at_period_end=False, user=None):
+    """Cancel now, or flag it so the renewal job ends it at the period end."""
+    if _is_cancelled(sub):
+        raise SubscriptionError("Subscription is already cancelled")
+    sub.cancellation_reason = reason or ""
+    if at_period_end:
+        sub.cancel_at_period_end = True
+        sub.save(update_fields=["cancel_at_period_end", "cancellation_reason", "updated_at"])
+    else:
+        sub.cancel_at_period_end = False
+        sub.status = _status("cancelled", sub.organization)
+        sub.cancelled_at = timezone.now()
+        sub.save(update_fields=["cancel_at_period_end", "status", "cancelled_at",
+                                "cancellation_reason", "updated_at"])
+    _log(sub, user, ActivityLog.Action.CANCELLED, reason=sub.cancellation_reason,
+         at_period_end=at_period_end, effective_date=str(
+             sub.next_billing_date if at_period_end else timezone.localdate()))
+    return sub
+
+
+@transaction.atomic
+def undo_scheduled_cancellation(sub, *, user=None):
+    if not sub.cancel_at_period_end:
+        raise SubscriptionError("No scheduled cancellation")
+    sub.cancel_at_period_end = False
+    sub.cancellation_reason = ""
+    sub.save(update_fields=["cancel_at_period_end", "cancellation_reason", "updated_at"])
+    _log(sub, user, ActivityLog.Action.UPDATED,
+         changed_fields={"cancel_at_period_end": {"old": True, "new": False}})
+    return sub
+
+
+def finalize_scheduled_cancellation(sub):
+    """Called by the renewal job when the period of a flagged subscription ends."""
+    sub.cancel_at_period_end = False
+    sub.status = _status("cancelled", sub.organization)
+    sub.cancelled_at = timezone.now()
+    sub.save(update_fields=["cancel_at_period_end", "status", "cancelled_at", "updated_at"])
+    _log(sub, None, ActivityLog.Action.CANCELLED, reason=sub.cancellation_reason,
+         at_period_end=True, effective_date=str(sub.next_billing_date))
+    return sub
+
+
+def _cycle_delta(cycle):
+    return relativedelta(years=1) if cycle == "yearly" else relativedelta(months=1)
+
+
+def _money(value):
+    return Decimal(value).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def compute_proration(*, old_amount, old_cycle, new_amount, new_cycle,
+                      period_end, today):
+    """Return (credit, charge, net) for the unused part of the current period.
+
+    Remaining days are measured up to ``period_end`` (the next billing date);
+    each plan is priced per day of its own cycle ending on ``period_end``.
+    net > 0 is an extra charge, net < 0 a credit.
+    """
+    remaining = max((period_end - today).days, 0)
+
+    def part(amount, cycle):
+        total = (period_end - (period_end - _cycle_delta(cycle))).days
+        return _money(Decimal(amount) * min(remaining, total) / total)
+
+    credit = part(old_amount, old_cycle)
+    charge = part(new_amount, new_cycle)
+    return credit, charge, charge - credit
+
+
+@transaction.atomic
+def change_plan(sub, new_plan, *, user=None, today=None):
+    """Switch plan mid-cycle; bill/credit the prorated difference."""
+    from billing.models import Invoice
+    from billing.services import apply_vat
+
+    today = today or timezone.localdate()
+    if new_plan.organization_id != sub.organization_id:
+        raise SubscriptionError("Plan belongs to another organization")
+    if _is_cancelled(sub):
+        raise SubscriptionError("Cannot change the plan of a cancelled subscription")
+    if sub.plan_id == new_plan.id:
+        raise SubscriptionError("Subscription is already on this plan")
+    if not sub.next_billing_date:
+        raise SubscriptionError("Subscription has no billing period")
+
+    old_plan = sub.plan
+    old_amount = sub.amount
+    old_cycle = old_plan.billing_cycle if old_plan else sub.subscription_type
+    credit, charge, net = compute_proration(
+        old_amount=old_amount, old_cycle=old_cycle, new_amount=new_plan.amount,
+        new_cycle=new_plan.billing_cycle, period_end=sub.next_billing_date, today=today,
+    )
+
+    sub.plan = new_plan
+    sub.amount = new_plan.amount
+    sub.subscription_type = new_plan.billing_cycle
+    sub._schedule_snapshot = sub._schedule_values()  # keep next_billing_date as is
+    invoice = None
+    if net > 0:
+        invoice = Invoice(
+            organization=sub.organization, subscription=sub, invoice_type="adjustment",
+            issue_date=today, due_date=today,
+        )
+        apply_vat(invoice, net)
+        invoice.save()
+    elif net < 0:
+        sub.credit_balance = (sub.credit_balance or Decimal("0")) + (-net)
+    sub.save()
+
+    _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
+        "plan": {"old": old_plan.name if old_plan else None, "new": new_plan.name},
+        "amount": {"old": str(old_amount), "new": str(new_plan.amount)},
+    }, proration={"credit": str(credit), "charge": str(charge), "net": str(net)})
+    return invoice, net
