@@ -50,6 +50,7 @@ class PlatformAccessMiddleware:
             or path.startswith(settings.MEDIA_URL)
             or path.startswith("/admin/")
             or path == "/favicon.ico"
+            or path == "/internal/run-renewals/"  # bearer-token protected in its view
         ):
             return self.get_response(request)
 

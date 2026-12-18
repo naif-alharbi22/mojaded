@@ -16,6 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
+from billing.views import run_renewals_endpoint
 
 from core.views import (
     landing_page, login_view, logout_view, register_view,
@@ -34,6 +35,7 @@ urlpatterns = [
     path("subscriptions/", include("subscriptions.urls")),
     path("dashboard/", include("dashboard.urls")),
     path("billing/", include("billing.urls")),
+    path("internal/run-renewals/", run_renewals_endpoint, name="run_renewals"),
     path("customers/", include("customers.urls")),
     path("settings/", include("setting.urls")),
     

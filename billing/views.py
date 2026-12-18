@@ -1,4 +1,10 @@
+import hmac
+import os
+
+from django.http import JsonResponse
 from django.shortcuts import render
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
 from django.utils import timezone
 from django.db.models import Q
 
@@ -6,6 +12,8 @@ from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from billing.forms import InvoiceForm
 from billing.models import Invoice
+from billing.renewals import run_renewals
+from billing.services import PaymentError, delete_invoice, mark_invoice_paid
 from subscriptions.models import Subscription
 
 
@@ -19,7 +27,7 @@ def billing_view(request):
     if search_query:
         invoices = invoices.filter(
             Q(subscription__customer__name__icontains=search_query) |
-            Q(id__icontains=search_query)
+            Q(number__icontains=search_query)
         )
 
     context = {
@@ -84,3 +92,46 @@ def edit_invoice(request, invoice_id):
         "subscriptions": subscriptions,
         "today": timezone.localdate(),
     })
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def mark_paid_view(request, invoice_id):
+    invoice = Invoice.objects.for_org(request.organization).filter(id=invoice_id).first()
+    if invoice is None:
+        return permission_denied_response(request, "billing.edit")
+    try:
+        mark_invoice_paid(invoice)
+    except PaymentError:
+        return toast_response("الفاتورة مدفوعة مسبقاً", type="error", close_modal=False)
+    return toast_response("تم تسجيل الدفع بنجاح", type="success", close_modal=False)
+
+
+@require_http_methods(["DELETE"])
+@require_permission("billing.delete")
+def delete_invoice_view(request, invoice_id):
+    invoice = Invoice.objects.for_org(request.organization).filter(id=invoice_id).first()
+    if invoice is None:
+        return permission_denied_response(request, "billing.delete")
+    try:
+        delete_invoice(invoice)
+    except PaymentError:
+        return toast_response("لا يمكن حذف فاتورة مدفوعة", type="error", close_modal=False)
+    return toast_response("تم حذف الفاتورة بنجاح", type="success", close_modal=False)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def run_renewals_endpoint(request):
+    """Scheduler hook (e.g. Cloud Scheduler). Requires `Authorization: Bearer <RENEWAL_JOB_TOKEN>`.
+
+    Disabled (404) when RENEWAL_JOB_TOKEN is not configured.
+    """
+    expected = os.environ.get("RENEWAL_JOB_TOKEN", "")
+    if not expected:
+        return JsonResponse({"detail": "not found"}, status=404)
+    header = request.headers.get("Authorization", "")
+    supplied = header[7:] if header.startswith("Bearer ") else ""
+    if not hmac.compare_digest(supplied.encode(), expected.encode()):
+        return JsonResponse({"detail": "forbidden"}, status=403)
+    return JsonResponse(run_renewals())

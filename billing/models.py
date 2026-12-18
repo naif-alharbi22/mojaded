@@ -39,6 +39,8 @@ class Invoice(models.Model):
         related_name="invoices"
     )
 
+    number = models.PositiveIntegerField(null=True, blank=True, editable=False)
+
     amount = models.DecimalField(max_digits=10, decimal_places=2)
 
     issue_date = models.DateField(default=timezone.now)
@@ -54,6 +56,33 @@ class Invoice(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "number"], name="uniq_invoice_number_per_org"
+            )
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.number is None:
+            from billing.services import next_invoice_number
+            self.number = next_invoice_number(self.organization_id)
+        super().save(*args, **kwargs)
+
+    @property
+    def display_number(self):
+        return self.number or self.pk
+
     def mark_as_paid(self):
         from billing.services import mark_invoice_paid
         return mark_invoice_paid(self)
+
+
+class InvoiceSequence(models.Model):
+    """Per-organization invoice counter (gap-free apart from rolled-back writes)."""
+    organization = models.OneToOneField(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        related_name="invoice_sequence",
+    )
+    last_number = models.PositiveIntegerField(default=0)

@@ -1,4 +1,4 @@
-from billing.models import Invoice
+from billing.models import Invoice, InvoiceSequence
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
@@ -51,3 +51,21 @@ def mark_invoice_paid(invoice):
     subscription.save()
 
     return invoice
+
+
+@transaction.atomic
+def next_invoice_number(organization_id):
+    """Allocate the next per-organization invoice number under a row lock."""
+    InvoiceSequence.objects.get_or_create(organization_id=organization_id)
+    seq = InvoiceSequence.objects.select_for_update().get(organization_id=organization_id)
+    seq.last_number += 1
+    seq.save(update_fields=["last_number"])
+    return seq.last_number
+
+
+@transaction.atomic
+def delete_invoice(invoice):
+    """Delete an invoice. Paid invoices are financial records and cannot be deleted."""
+    if invoice.status == "paid":
+        raise PaymentError("Paid invoices cannot be deleted")
+    invoice.delete()
