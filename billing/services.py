@@ -79,7 +79,13 @@ def create_invoice(subscription):
         issue_date=timezone.now().date(),
         due_date=subscription.next_billing_date,
     )
-    apply_vat(invoice, subscription.total_amount)
+    subtotal = subscription.total_amount
+    credit = min(subscription.credit_balance or Decimal("0"), subtotal)
+    if credit > 0:
+        subtotal -= credit
+        subscription.credit_balance -= credit
+        subscription.save(update_fields=["credit_balance", "updated_at"])
+    apply_vat(invoice, subtotal)
     invoice.save()
     return invoice
 
@@ -95,7 +101,8 @@ def mark_invoice_paid(invoice):
     invoice.save()
 
     subscription = invoice.subscription
-    if subscription is None:
+    # Adjustment/manual invoices (e.g. proration) must not advance the cycle.
+    if subscription is None or invoice.invoice_type != "subscription":
         return invoice
 
     statuses = SubscriptionStatus.objects.filter(name__iexact="active")

@@ -1,0 +1,26 @@
+{% load i18n %}
+<dialog id="modal" class="modal modal-open">
+  <form method="post" hx-post="{% url 'subscriptions:cancel_subscription' subscription.id %}" hx-target="#modal" hx-swap="innerHTML"
+    class="modal-box max-w-md p-0 overflow-hidden rounded-2xl bg-dark2 border border-g/20 shadow-2xl">
+    {% csrf_token %}
+    <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
+      <h3 class="text-base font-bold">{% trans "Cancel subscription" %}</h3>
+      <button type="button" onclick="closeModal(this)"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="p-6 space-y-4 bg-dark">
+      <label class="block"><span class="label-text">{% trans "When" %}</span>
+        <select name="when" class="bg-dark4 border border-g/20 text-textMain rounded-lg px-4 py-2 w-full">
+          <option value="now">{% trans "Cancel immediately" %}</option>
+          <option value="period_end">{% trans "Cancel at period end" %}</option>
+        </select></label>
+      <label class="block"><span class="label-text">{% trans "Reason" %}</span>
+        <textarea name="reason" class="bg-dark4 border border-g/20 text-textMain rounded-lg px-4 py-2 w-full"></textarea></label>
+      {% if subscription.cancel_at_period_end %}
+      <label class="flex gap-2"><input type="checkbox" name="action" value="undo"> {% trans "Remove scheduled cancellation" %}</label>
+      {% endif %}
+    </div>
+    <div class="px-6 py-4 border-t border-g/10 bg-dark3 flex justify-end gap-3">
+      <button type="submit" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2">{% trans "Confirm" %}</button>
+    </div>
+  </form>
+</dialog>

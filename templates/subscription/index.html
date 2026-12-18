@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load partials %}
 {% load perms %}
+{% load i18n %}
 
 {% block title %}لوحة التحكم{% endblock %}
 
@@ -97,6 +98,16 @@
                             hx-swap="beforeend"
                             title="تعديل">
                             <i data-lucide="edit" class="w-4 h-4"></i>
+                        </button>
+                        {% endif %}
+                        {% if can_edit_sub %}
+                        <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:change_plan' subscription.id %}"
+                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Change plan' %}">
+                            <i data-lucide="repeat" class="w-4 h-4"></i>
+                        </button>
+                        <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:cancel_subscription' subscription.id %}"
+                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Cancel subscription' %}">
+                            <i data-lucide="ban" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
                         {% has_perm "subscriptions.delete" as can_delete_sub %}

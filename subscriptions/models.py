@@ -97,7 +97,12 @@ class Subscription(models.Model):
 
     note = models.TextField(blank=True, null=True)
 
-    
+    cancel_at_period_end = models.BooleanField(default=False)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.TextField(blank=True, default="")
+    # Proration credit carried forward and applied to the next renewal invoice.
+    credit_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
     _SCHEDULE_FIELDS = ("start_date", "duration_months", "subscription_type")
 
     def __init__(self, *args, **kwargs):

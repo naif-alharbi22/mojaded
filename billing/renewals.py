@@ -6,6 +6,7 @@ from django.utils import timezone
 from billing.models import Invoice
 from billing.services import create_invoice
 from subscriptions.models import Subscription, SubscriptionStatus
+from subscriptions.services import finalize_scheduled_cancellation
 
 GRACE_DAYS = 7
 PAST_DUE = "past_due"
@@ -27,7 +28,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
     Returns a dict of counts.
     """
     today = today or timezone.localdate()
-    created = overdue = 0
+    created = overdue = cancelled = 0
 
     due = (
         Subscription.objects.filter(
@@ -39,8 +40,13 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
     for sub in due:
         with transaction.atomic():
             sub = Subscription.objects.select_for_update().get(pk=sub.pk)
+            if sub.cancel_at_period_end:
+                finalize_scheduled_cancellation(sub)
+                cancelled += 1
+                continue
             exists = Invoice.objects.filter(
-                subscription=sub, due_date=sub.next_billing_date
+                subscription=sub, due_date=sub.next_billing_date,
+                invoice_type="subscription",
             ).exclude(status="cancelled").exists()
             if not exists:
                 create_invoice(sub)
@@ -62,4 +68,5 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
                 sub.save(update_fields=["status", "updated_at"])
             overdue += 1
 
-    return {"invoices_created": created, "invoices_overdue": overdue}
+    return {"invoices_created": created, "invoices_overdue": overdue,
+            "subscriptions_cancelled": cancelled}
