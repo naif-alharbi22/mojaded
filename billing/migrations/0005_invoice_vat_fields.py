@@ -11,7 +11,7 @@ def backfill(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('billing', '0003_alter_invoice_id'),
+        ('billing', '0004_invoice_number_sequence'),
     ]
 
     operations = [

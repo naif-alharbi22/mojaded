@@ -39,6 +39,8 @@ class Invoice(models.Model):
         related_name="invoices"
     )
 
+    number = models.PositiveIntegerField(null=True, blank=True, editable=False)
+
     # `amount` is the invoice grand total (VAT included); the dashboard sums it.
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -58,25 +60,37 @@ class Invoice(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "number"], name="uniq_invoice_number_per_org"
+            )
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.number is None:
+            from billing.services import next_invoice_number
+            self.number = next_invoice_number(self.organization_id)
+        super().save(*args, **kwargs)
+
     @property
     def total(self):
         return self.amount
 
     @property
     def display_number(self):
-        return f"INV-{self.pk:06d}"
+        return f"INV-{self.number or self.pk:06d}"
 
     def mark_as_paid(self):
-        self.status = "paid"
-        self.paid_at = timezone.now()
-        self.save()
+        from billing.services import mark_invoice_paid
+        return mark_invoice_paid(self)
 
-        subscription = self.subscription
-        subscription.status = "active"
 
-        if subscription.plan.billing_cycle == "monthly":
-            subscription.next_billing_date += relativedelta(months=1)
-        elif subscription.plan.billing_cycle == "yearly":
-            subscription.next_billing_date += relativedelta(years=1)
-
-        subscription.save()
+class InvoiceSequence(models.Model):
+    """Per-organization invoice counter (gap-free apart from rolled-back writes)."""
+    organization = models.OneToOneField(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        related_name="invoice_sequence",
+    )
+    last_number = models.PositiveIntegerField(default=0)
