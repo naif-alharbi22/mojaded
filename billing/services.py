@@ -2,6 +2,7 @@ from billing.models import Invoice
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
+from subscriptions.models import SubscriptionStatus
 
 
 class PaymentError(Exception):
@@ -29,12 +30,23 @@ def mark_invoice_paid(invoice):
     invoice.save()
 
     subscription = invoice.subscription
-    subscription.status = "active"
+    if subscription is None:
+        return invoice
 
-    if subscription.plan.billing_cycle == "monthly":
-        subscription.next_billing_date += relativedelta(months=1)
-    elif subscription.plan.billing_cycle == "yearly":
-        subscription.next_billing_date += relativedelta(years=1)
+    statuses = SubscriptionStatus.objects.filter(name__iexact="active")
+    active = (
+        statuses.filter(Organization_id=invoice.organization_id).first()
+        or statuses.filter(Organization__isnull=True).first()
+    )
+    if active is not None:
+        subscription.status = active
+
+    cycle = subscription.plan.billing_cycle if subscription.plan else subscription.subscription_type
+    base = subscription.next_billing_date or timezone.localdate()
+    if cycle == "monthly":
+        subscription.next_billing_date = base + relativedelta(months=1)
+    elif cycle == "yearly":
+        subscription.next_billing_date = base + relativedelta(years=1)
 
     subscription.save()
 

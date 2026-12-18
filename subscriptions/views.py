@@ -160,7 +160,9 @@ def edit_subscription(request, subscription_id):
         "customers": Customer.objects.for_org(org),
         "plans": Plan.objects.for_org(org),
         "subscription": subscription,
-        "status_choices": Subscription.STATUS_CHOICES,
+        "status_choices": SubscriptionStatus.objects.filter(
+            Q(Organization=org) | Q(Organization__isnull=True)
+        ).order_by("-is_default", "name"),
         "today": timezone.localdate(),
     }
 
