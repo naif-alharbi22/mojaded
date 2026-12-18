@@ -22,7 +22,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
     """Idempotent renewal pass across all organizations.
 
     1. Create a pending invoice for every active subscription whose billing
-       date has arrived and that has no open/paid invoice for that date.
+       date has arrived and that has no invoice (any status, incl. credited/cancelled) for that date.
     2. Mark pending invoices overdue once past the grace period and move the
        subscription to ``past_due``.
     Returns a dict of counts.
@@ -47,7 +47,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
             exists = Invoice.objects.filter(
                 subscription=sub, due_date=sub.next_billing_date,
                 invoice_type="subscription",
-            ).exclude(status="cancelled").exists()
+            ).exists()
             if not exists:
                 create_invoice(sub)
                 created += 1

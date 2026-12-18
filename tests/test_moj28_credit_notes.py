@@ -255,3 +255,15 @@ def test_log_proration_invoice_issue(org_a):
     assert inv is not None and logs(org_a, "issued", "invoice").count() == 1
 
 
+
+
+def test_credited_renewal_period_is_not_rebilled(org_a):
+    sub = make_subscription(org_a, status=active_status())
+    due = sub.next_billing_date
+    run_renewals(due)
+    inv = Invoice.objects.get(subscription=sub)
+    cancel_invoice(inv, reason="test", user=org_a.owner_user)
+    assert Invoice.objects.get(pk=inv.pk).status == "cancelled"
+    result = run_renewals(due)
+    assert result["invoices_created"] == 0
+    assert Invoice.objects.filter(subscription=sub).count() == 1
