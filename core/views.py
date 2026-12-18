@@ -8,8 +8,19 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.conf import settings
+import logging
+
 from accounts.models import User, PasswordResetCode
+from accounts import throttle
 from organizations.models import Organization
+
+logger = logging.getLogger(__name__)
+
+LOGIN_LIMIT, LOGIN_WINDOW = 5, 15 * 60
+FORGOT_LIMIT, FORGOT_WINDOW = 5, 60 * 60
+VERIFY_LIMIT, VERIFY_WINDOW = 10, 15 * 60
+THROTTLED_MSG = "محاولات كثيرة، يرجى المحاولة لاحقًا"
+
 
 def landing_page(request):
     return render(request, "landing.html")
@@ -24,9 +35,19 @@ def login_view(request):
         username = request.POST.get("username")
         password = request.POST.get("password")
 
+        ip = throttle.client_ip(request)
+        pair_key = f"login:{ip}:{(username or '').lower()[:60]}"
+        ip_key = f"login-ip:{ip}"
+        if (throttle.is_blocked(pair_key, LOGIN_LIMIT, LOGIN_WINDOW)
+                or throttle.is_blocked(ip_key, LOGIN_LIMIT * 4, LOGIN_WINDOW)):
+            messages.error(request, THROTTLED_MSG)
+            return render(request, "login.html", {"next": next_url}, status=429)
+
         user = authenticate(request, username=username, password=password)
 
         if user is None:
+            throttle.record_failure(pair_key, LOGIN_WINDOW)
+            throttle.record_failure(ip_key, LOGIN_WINDOW)
             messages.error(request, "اسم المستخدم أو كلمة المرور غير صحيحة")
             return render(request, "login.html", {"next": next_url})
 
@@ -35,6 +56,7 @@ def login_view(request):
             messages.error(request, "حساب مؤسستك غير مفعّل")
             return redirect("subscriptions:account_inactive")
 
+        throttle.reset(pair_key)
         login(request, user)
 
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
@@ -126,6 +148,12 @@ def forgot_password_view(request):
             messages.error(request, "البريد الإلكتروني مطلوب")
             return render(request, "forgot_password.html")
 
+        ip_key = f"forgot-ip:{throttle.client_ip(request)}"
+        if throttle.is_blocked(ip_key, FORGOT_LIMIT, FORGOT_WINDOW):
+            messages.error(request, THROTTLED_MSG)
+            return render(request, "forgot_password.html", status=429)
+        throttle.record_failure(ip_key, FORGOT_WINDOW)
+
         # Don't reveal whether the email exists — always behave the same
         user = User.objects.filter(email=email).first()
         if user:
@@ -136,8 +164,12 @@ def forgot_password_view(request):
             ).exists()
 
             if not recent:
-                reset_code = PasswordResetCode.create_for_user(user)
-                send_reset_code_email(user, reset_code.code)
+                _, plain_code = PasswordResetCode.create_for_user(user)
+                try:
+                    send_reset_code_email(user, plain_code)
+                except Exception:
+                    # Never surface delivery failures: they would reveal that the account exists.
+                    logger.exception("Failed to send password reset email (user id=%s)", user.pk)
 
         # Stash the email in session so the verify page can use it
         request.session["password_reset_email"] = email
@@ -165,14 +197,34 @@ def verify_code_view(request):
             messages.error(request, "الرمز غير صحيح")
             return render(request, "verify_code.html", {"email": email})
 
+        ip_key = f"verify-ip:{throttle.client_ip(request)}"
+        email_key = f"verify:{email.lower()[:100]}"
+        if (throttle.is_blocked(ip_key, VERIFY_LIMIT, VERIFY_WINDOW)
+                or throttle.is_blocked(email_key, PasswordResetCode.MAX_ATTEMPTS, VERIFY_WINDOW)):
+            messages.error(request, THROTTLED_MSG)
+            return render(request, "verify_code.html", {"email": email}, status=429)
+
         user = User.objects.filter(email=email).first()
         reset_code = None
         if user:
-            reset_code = PasswordResetCode.objects.filter(
-                user=user, code=code, used=False
-            ).order_by("-created_at").first()
+            with transaction.atomic():
+                candidate = (
+                    PasswordResetCode.objects.select_for_update()
+                    .filter(user=user, used=False)
+                    .order_by("-created_at").first()
+                )
+                if candidate and candidate.is_valid():
+                    if candidate.matches(code):
+                        reset_code = candidate
+                    else:
+                        candidate.attempts += 1
+                        if candidate.attempts >= PasswordResetCode.MAX_ATTEMPTS:
+                            candidate.used = True
+                        candidate.save(update_fields=["attempts", "used"])
 
-        if not reset_code or not reset_code.is_valid():
+        if not reset_code:
+            throttle.record_failure(email_key, VERIFY_WINDOW)
+            throttle.record_failure(ip_key, VERIFY_WINDOW)
             messages.error(request, "الرمز غير صحيح أو منتهي الصلاحية")
             return render(request, "verify_code.html", {"email": email})
 
