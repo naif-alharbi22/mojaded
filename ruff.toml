@@ -1,0 +1,6 @@
+line-length = 120
+extend-exclude = ["backups_before_ui_changes", "node_modules", "staticfiles", "*/migrations"]
+
+[lint]
+select = ["E9", "F"]
+ignore = ["F401", "F403", "F405"]
