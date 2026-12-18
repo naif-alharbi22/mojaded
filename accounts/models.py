@@ -1,3 +1,8 @@
+import hashlib
+import hmac
+import secrets
+
+from django.conf import settings
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils import timezone
@@ -61,26 +66,52 @@ class User(AbstractUser):
     )
 
 
+class AuthThrottle(models.Model):
+    """Fixed-window failure counter for rate limiting auth endpoints (DB-backed so it
+    is shared across gunicorn workers)."""
+
+    key = models.CharField(max_length=128, unique=True)
+    count = models.PositiveIntegerField(default=0)
+    window_start = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f"{self.key}:{self.count}"
+
+
 class PasswordResetCode(models.Model):
+    MAX_ATTEMPTS = 5
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="reset_codes")
-    code = models.CharField(max_length=6)
+    code_hash = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     used = models.BooleanField(default=False)
 
-    class Meta:
-        indexes = [models.Index(fields=["user", "code", "used"])]
+    @staticmethod
+    def hash_code(code):
+        return hmac.new(
+            settings.SECRET_KEY.encode(), f"pwreset:{code}".encode(), hashlib.sha256
+        ).hexdigest()
+
+    def matches(self, code):
+        return hmac.compare_digest(self.code_hash, self.hash_code(code))
 
     def is_valid(self):
-        return not self.used and timezone.now() < self.expires_at
+        return (
+            not self.used
+            and self.attempts < self.MAX_ATTEMPTS
+            and timezone.now() < self.expires_at
+        )
 
     @classmethod
     def create_for_user(cls, user, ttl_minutes=10):
-        import secrets
+        """Returns (instance, plaintext_code). Only the hash is stored."""
         cls.objects.filter(user=user, used=False).update(used=True)
         code = f"{secrets.randbelow(1000000):06d}"
-        return cls.objects.create(
+        obj = cls.objects.create(
             user=user,
-            code=code,
+            code_hash=cls.hash_code(code),
             expires_at=timezone.now() + timedelta(minutes=ttl_minutes),
         )
+        return obj, code
