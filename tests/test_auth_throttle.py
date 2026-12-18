@@ -44,7 +44,7 @@ def test_login_throttle_expires(client, user):
 def test_login_throttle_is_per_username(client, user):
     for _ in range(5):
         _login(client)
-    other = User.objects.create_user("bob", "bob@example.com", "pw123456")
+    User.objects.create_user("bob", "bob@example.com", "pw123456")
     assert _login(client, "bob", "pw123456").status_code == 302
 
 
