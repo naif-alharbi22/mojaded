@@ -59,7 +59,7 @@
             {% partialdef content %}
             {% for invoice in invoices %}
             <tr>
-                <th>{{ invoice.id }}</th>
+                <th>{{ invoice.display_number }}</th>
                 <td>{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}-{% endif %}</td>
                 <td>
                     {% if invoice.invoice_type == "subscription" %}اشتراك
@@ -88,6 +88,27 @@
                         hx-target="#main-content"
                         hx-swap="beforeend">
                         <i data-lucide="edit" class="w-4 h-4"></i>
+                    </button>
+                    {% if invoice.status != "paid" and invoice.status != "cancelled" %}
+                    <button
+                        title="تسجيل كمدفوعة"
+                        hx-post="{% url 'billing:mark_paid' invoice.id %}"
+                        hx-confirm="تسجيل هذه الفاتورة كمدفوعة؟"
+                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                        hx-swap="none">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    </button>
+                    {% endif %}
+                    {% endif %}
+                    {% has_perm "billing.delete" as can_delete_invoice %}
+                    {% if can_delete_invoice and invoice.status != "paid" %}
+                    <button
+                        title="حذف"
+                        hx-delete="{% url 'billing:delete_invoice' invoice.id %}"
+                        hx-confirm="حذف هذه الفاتورة نهائياً؟"
+                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                        hx-swap="none">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                     {% endif %}
                 </td>
