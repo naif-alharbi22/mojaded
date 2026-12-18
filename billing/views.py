@@ -2,7 +2,7 @@ import hmac
 import os
 
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
@@ -13,7 +13,13 @@ from common.toast_utils import toast_response
 from billing.forms import InvoiceForm
 from billing.models import Invoice
 from billing.renewals import run_renewals
-from billing.services import PaymentError, delete_invoice, mark_invoice_paid
+from billing.services import (
+    PaymentError,
+    apply_vat,
+    delete_invoice,
+    mark_invoice_paid,
+    zatca_qr_svg,
+)
 from subscriptions.models import Subscription
 
 
@@ -50,6 +56,7 @@ def new_invoice(request):
         if form.is_valid():
             invoice = form.save(commit=False)
             invoice.organization = org
+            apply_vat(invoice)
             invoice.save()
             return toast_response("تم إنشاء الفاتورة بنجاح", type="success")
     else:
@@ -79,7 +86,9 @@ def edit_invoice(request, invoice_id):
     if request.method == "POST":
         form = InvoiceForm(request.POST, instance=invoice, organization=org)
         if form.is_valid():
-            form.save()
+            invoice = form.save(commit=False)
+            apply_vat(invoice)
+            invoice.save()
             return toast_response("تم تحديث الفاتورة بنجاح", type="success")
     else:
         form = InvoiceForm(instance=invoice, organization=org)
@@ -91,6 +100,21 @@ def edit_invoice(request, invoice_id):
         "invoice": invoice,
         "subscriptions": subscriptions,
         "today": timezone.localdate(),
+    })
+
+
+@require_permission("billing.view")
+def invoice_print(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice.objects.for_org(request.organization).select_related(
+            "organization", "subscription", "subscription__customer"
+        ),
+        id=invoice_id,
+    )
+    return render(request, "billing/invoice_print.html", {
+        "invoice": invoice,
+        "org": request.organization,
+        "qr_svg": zatca_qr_svg(invoice),
     })
 
 

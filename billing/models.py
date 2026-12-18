@@ -41,7 +41,11 @@ class Invoice(models.Model):
 
     number = models.PositiveIntegerField(null=True, blank=True, editable=False)
 
+    # `amount` is the invoice grand total (VAT included); the dashboard sums it.
     amount = models.DecimalField(max_digits=10, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    vat_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     issue_date = models.DateField(default=timezone.now)
     due_date = models.DateField()
@@ -70,8 +74,12 @@ class Invoice(models.Model):
         super().save(*args, **kwargs)
 
     @property
+    def total(self):
+        return self.amount
+
+    @property
     def display_number(self):
-        return self.number or self.pk
+        return f"INV-{self.number or self.pk:06d}"
 
     def mark_as_paid(self):
         from billing.services import mark_invoice_paid
