@@ -55,16 +55,5 @@ class Invoice(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def mark_as_paid(self):
-        self.status = "paid"
-        self.paid_at = timezone.now()
-        self.save()
-
-        subscription = self.subscription
-        subscription.status = "active"
-
-        if subscription.plan.billing_cycle == "monthly":
-            subscription.next_billing_date += relativedelta(months=1)
-        elif subscription.plan.billing_cycle == "yearly":
-            subscription.next_billing_date += relativedelta(years=1)
-
-        subscription.save()
+        from billing.services import mark_invoice_paid
+        return mark_invoice_paid(self)

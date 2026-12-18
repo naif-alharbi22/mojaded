@@ -37,8 +37,8 @@ class ActivityLogService:
             user=user,
             ip_address=ip,
             metadata={
-                "client_name": subscription.organization.name,
-                "plan_name":   subscription.plan.name,
+                "client_name": subscription.customer.name,
+                "plan_name":   subscription.plan.name if subscription.plan else None,
                 "value":       str(subscription.amount),
                 "end_date":    str(subscription.next_billing_date),
             },
@@ -54,9 +54,9 @@ class ActivityLogService:
             user=user,
             ip_address=ip,
             metadata={
-                "client_name":  subscription.client.name,
+                "client_name":  subscription.customer.name,
                 "old_end_date": str(old_end_date),
-                "new_end_date": str(subscription.end_date),
+                "new_end_date": str(subscription.next_billing_date),
             },
         )
 
@@ -69,8 +69,8 @@ class ActivityLogService:
             entity_type=ActivityLog.EntityType.SUBSCRIPTION,
             entity_id=subscription.id,
             metadata={
-                "client_name": subscription.client.name,
-                "plan_name":   subscription.plan.name,
+                "client_name": subscription.customer.name,
+                "plan_name":   subscription.plan.name if subscription.plan else None,
             },
         )
 
@@ -104,7 +104,7 @@ class ActivityLogService:
             user=user,
             ip_address=ip,
             metadata={
-                "client_name":    subscription.client.name,
+                "client_name":    subscription.customer.name,
                 "changed_fields": changed_fields,
             },
         )

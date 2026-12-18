@@ -98,9 +98,24 @@ class Subscription(models.Model):
     note = models.TextField(blank=True, null=True)
 
     
-    def save(self, *args, **kwargs):
+    _SCHEDULE_FIELDS = ("start_date", "duration_months", "subscription_type")
 
-        if self.start_date:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._schedule_snapshot = self._schedule_values()
+
+    def _schedule_values(self):
+        return tuple(self.__dict__.get(f) for f in self._SCHEDULE_FIELDS)
+
+    def save(self, *args, **kwargs):
+        # Recompute only when the schedule inputs changed (or no date yet), so a
+        # renewal that advances next_billing_date is not overwritten on save.
+        schedule_changed = (
+            self._state.adding
+            or self.next_billing_date is None
+            or self._schedule_values() != self._schedule_snapshot
+        )
+        if self.start_date and schedule_changed:
 
             duration = self.duration_months or 1
 
@@ -115,7 +130,8 @@ class Subscription(models.Model):
                 )
 
         super().save(*args, **kwargs)
-    
+        self._schedule_snapshot = self._schedule_values()
+
     def clean(self):
         if self.duration_months <= 0:
             raise ValidationError("Duration must be greater than zero.")
