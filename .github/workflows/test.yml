@@ -25,14 +25,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Lint (ruff)
+        run: |
+          pip install ruff
+          ruff check .
+
       - name: Django system checks
         run: python manage.py check
+
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
 
       - name: Run migrations
         run: python manage.py migrate --noinput
 
       - name: Run tests
-        run: python manage.py test
+        run: python -m pytest -q
 
       - name: Start server
         run: |
