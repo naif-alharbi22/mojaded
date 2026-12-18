@@ -9,6 +9,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ci-only-not-a-secret
+      DEBUG: "true"
 
     steps:
       - name: Checkout repository
