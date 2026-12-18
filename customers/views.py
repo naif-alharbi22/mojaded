@@ -2,7 +2,6 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.db.models import Q
 from django.views.decorators.http import require_http_methods
-from django.db.models import Q
 
 from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
