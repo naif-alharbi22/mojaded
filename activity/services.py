@@ -108,3 +108,19 @@ class ActivityLogService:
                 "changed_fields": changed_fields,
             },
         )
+
+    @classmethod
+    def plan_pricing_changed(cls, org_id, plan, user, old: dict, new: dict, ip=None):
+        """Log a plan price/cycle edit (no-op when neither changed)."""
+        changed = {k: {"old": old[k], "new": new[k]} for k in old if old[k] != new[k]}
+        if not changed:
+            return None
+        return cls.log(
+            org_id=org_id,
+            action=ActivityLog.Action.UPDATED,
+            entity_type=ActivityLog.EntityType.PLAN,
+            entity_id=plan.id,
+            user=user,
+            ip_address=ip,
+            metadata={"plan_name": plan.name, "changed_fields": changed},
+        )
