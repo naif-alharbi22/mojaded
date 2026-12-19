@@ -12,7 +12,7 @@ from django.db.models import Q
 from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from billing.forms import CreditNoteForm, InvoiceForm
-from billing.models import Invoice
+from billing.models import CreditNote, Invoice
 from billing.renewals import run_renewals
 from billing.services import (
     PaymentError,
@@ -20,6 +20,7 @@ from billing.services import (
     create_credit_note,
     record_issued,
     mark_invoice_paid,
+    ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
 from subscriptions.models import Subscription
@@ -29,7 +30,7 @@ from subscriptions.models import Subscription
 def billing_view(request):
     invoices = Invoice.objects.for_org(request.organization).select_related(
         "subscription", "subscription__customer"
-    )
+    ).prefetch_related("credit_notes")
 
     search_query = request.GET.get("search", "")
     if search_query:
@@ -92,6 +93,23 @@ def invoice_print(request, invoice_id):
         "invoice": invoice,
         "org": request.organization,
         "qr_svg": zatca_qr_svg(invoice),
+    })
+
+
+@require_permission("billing.view")
+def credit_note_print(request, note_id):
+    note = get_object_or_404(
+        CreditNote.objects.filter(organization=request.organization).select_related(
+            "organization", "invoice", "invoice__subscription", "invoice__subscription__customer"
+        ),
+        id=note_id,
+    )
+    return render(request, "billing/credit_note_print.html", {
+        "note": note,
+        "invoice": note.invoice,
+        "org": request.organization,
+        "type_code": ZATCA_CREDIT_NOTE_TYPE_CODE,
+        "qr_svg": zatca_qr_svg(note),
     })
 
 

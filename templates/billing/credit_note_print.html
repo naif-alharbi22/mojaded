@@ -1,0 +1,52 @@
+{% load i18n l10n %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>إشعار دائن ضريبي / Tax Credit Note {{ note.display_number }}</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 2rem; color: #111; }
+  .wrap { max-width: 780px; margin-inline: auto; }
+  header { display: flex; justify-content: space-between; gap: 1rem; border-block-end: 2px solid #111; padding-block-end: 1rem; }
+  table { width: 100%; border-collapse: collapse; margin-block: 1.5rem; }
+  th, td { padding: .5rem .75rem; border: 1px solid #ccc; text-align: start; }
+  td.num { text-align: end; font-variant-numeric: tabular-nums; }
+  .totals { margin-inline-start: auto; width: 50%; }
+  .qr { text-align: center; margin-block-start: 1.5rem; }
+  .qr svg { width: 160px; height: 160px; }
+  .no-print button { padding: .5rem 1rem; }
+  @media print { .no-print { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>{% localize off %}
+<div class="wrap">
+  <p class="no-print"><button onclick="window.print()">طباعة / Print</button></p>
+  <header>
+    <div>
+      <h1>إشعار دائن ضريبي<br>Tax Credit Note</h1>
+      <div>{{ note.display_number }}</div>
+      <div>نوع المستند / Document type: {{ type_code }}</div>
+    </div>
+    <div>
+      <strong>{{ org.seller_name|default:org.name }}</strong><br>
+      الرقم الضريبي / VAT No.: {{ org.vat_number|default:"—" }}
+    </div>
+  </header>
+
+  <p>
+    التاريخ / Date: {{ note.created_at|date:"Y-m-d" }}<br>
+    الفاتورة الأصلية / Original invoice (billing reference): <strong>{{ invoice.display_number }}</strong><br>
+    تاريخ الفاتورة الأصلية / Original invoice date: {{ invoice.issue_date|date:"Y-m-d" }}<br>
+    العميل / Customer: {% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}—{% endif %}<br>
+    السبب / Reason: {{ note.reason }}
+  </p>
+
+  <table class="totals">
+    <tr><th>المجموع قبل الضريبة / Subtotal</th><td class="num">{{ note.subtotal }}</td></tr>
+    <tr><th>ضريبة القيمة المضافة / VAT ({{ note.vat_rate|floatformat:"-2" }}%)</th><td class="num">{{ note.tax_amount }}</td></tr>
+    <tr><th>الإجمالي / Total</th><td class="num"><strong>{{ note.amount }}</strong></td></tr>
+  </table>
+
+  <div class="qr">{{ qr_svg|safe }}</div>
+</div>
+{% endlocalize %}</body>
+</html>

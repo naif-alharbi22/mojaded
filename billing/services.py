@@ -40,8 +40,16 @@ def _tlv(tag, value):
     return bytes([tag, len(data)]) + data
 
 
+ZATCA_INVOICE_TYPE_CODE = "388"
+ZATCA_CREDIT_NOTE_TYPE_CODE = "381"
+
+
 def zatca_qr_payload(invoice):
-    """ZATCA Phase-1 TLV (seller, VAT no., timestamp, total, VAT), base64."""
+    """ZATCA Phase-1 TLV (seller, VAT no., timestamp, total, VAT), base64.
+
+    Works for any document with ``organization``, ``created_at``, ``amount`` and
+    ``tax_amount`` (invoices and credit notes alike).
+    """
     org = invoice.organization
     ts = invoice.created_at or timezone.now()
     ts = timezone.localtime(ts) if timezone.is_aware(ts) else ts
@@ -67,6 +75,7 @@ def decode_zatca_qr(payload):
 
 def zatca_qr_svg(invoice):
     return segno.make(zatca_qr_payload(invoice), error="m").svg_inline(scale=4, border=1)
+
 
 
 class PaymentError(Exception):
