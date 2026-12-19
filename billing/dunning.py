@@ -70,7 +70,7 @@ def run_dunning(today=None, organization=None):
     max_attempts = getattr(settings, "DUNNING_MAX_ATTEMPTS", len(schedule))
     sent = skipped = 0
     invoices = Invoice.objects.filter(
-        status__in=["pending", "overdue"], subscription__isnull=False
+        status__in=["pending", "overdue", "partially_paid"], subscription__isnull=False
     ).select_related("organization", "subscription__customer").order_by("id")
     if organization is not None:
         invoices = invoices.filter(organization=organization)

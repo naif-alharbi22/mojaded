@@ -28,6 +28,7 @@ class Invoice(models.Model):
     objects = ProtectedManager()
     STATUS_CHOICES = [
         ("pending", "Pending"),
+        ("partially_paid", "Partially paid"),
         ("paid", "Paid"),
         ("overdue", "Overdue"),
         ("cancelled", "Cancelled"),  # unpaid invoice fully credited
@@ -110,6 +111,20 @@ class Invoice(models.Model):
         return self.amount - self.credited_amount
 
     @property
+    def amount_paid(self):
+        """Net payments received (payments minus reversals), derived from the ledger."""
+        from django.db.models import Sum
+        if not self.pk:
+            return Decimal("0.00")
+        total = self.payments.aggregate(t=Sum("amount"))["t"] or Decimal("0")
+        return Decimal(total).quantize(Decimal("0.01"))
+
+    @property
+    def balance(self):
+        """Still owed: total - credit notes - net payments, never below zero."""
+        return max(self.remaining_amount - self.amount_paid, Decimal("0.00"))
+
+    @property
     def total(self):
         return self.amount
 
@@ -120,6 +135,59 @@ class Invoice(models.Model):
     def mark_as_paid(self):
         from billing.services import mark_invoice_paid
         return mark_invoice_paid(self)
+
+
+class Payment(models.Model):
+    """Append-only payment ledger row. A wrong payment is corrected by a reversing entry
+    (negative amount, ``reverses`` -> the original); rows are never edited or deleted.
+    Money is in the invoice's currency (the platform is single-currency)."""
+    objects = ProtectedManager()
+
+    METHOD_CHOICES = [
+        ("bank_transfer", "Bank transfer"),
+        ("cash", "Cash"),
+        ("card", "Card"),
+        ("cheque", "Cheque"),
+        ("other", "Other"),
+    ]
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="payments"
+    )
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="payments")
+    # Positive for a payment, negative for a reversal.
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    method = models.CharField(max_length=20, choices=METHOD_CHOICES, default="bank_transfer")
+    reference = models.CharField(max_length=100, blank=True, default="")
+    reverses = models.OneToOneField(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="reversal"
+    )
+    note = models.CharField(max_length=255, blank=True, default="")
+    paid_at = models.DateTimeField(default=timezone.now)
+    created_by = models.ForeignKey(
+        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-paid_at", "-id"]
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(amount=0), name="payment_amount_nonzero"),
+        ]
+
+    @property
+    def is_reversal(self):
+        return self.reverses_id is not None
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ImmutableRecordError("Payments are immutable; post a reversing entry")
+        if self.invoice_id and self.organization_id != self.invoice.organization_id:
+            raise ValueError("Payment must belong to the invoice's organization")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Payments can never be deleted; post a reversing entry")
 
 
 class InvoiceSequence(models.Model):

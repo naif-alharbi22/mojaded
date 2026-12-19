@@ -1135,3 +1135,99 @@ msgstr "الفواتير غير المسددة المتأخرة، صافية ب�
 
 msgid "SAR"
 msgstr "ر.س"
+
+msgid "Partially paid"
+msgstr "مدفوعة جزئيًا"
+
+msgid "Balance"
+msgstr "الرصيد المتبقي"
+
+msgid "Payments"
+msgstr "الدفعات"
+
+msgid "Payments for invoice"
+msgstr "دفعات الفاتورة"
+
+msgid "Payment reversed"
+msgstr "تم عكس الدفعة"
+
+msgid "Method"
+msgstr "طريقة الدفع"
+
+msgid "Reference"
+msgstr "المرجع"
+
+msgid "Payment date"
+msgstr "تاريخ الدفع"
+
+msgid "Record payment"
+msgstr "تسجيل دفعة"
+
+msgid "Reversal"
+msgstr "عكس"
+
+msgid "Reverse"
+msgstr "عكس"
+
+msgid "Reversed"
+msgstr "تم عكسها"
+
+msgid "Reverse payment"
+msgstr "عكس الدفعة"
+
+msgid "Reverse this payment?"
+msgstr "عكس هذه الدفعة؟"
+
+msgid "Reason for reversing this payment"
+msgstr "سبب عكس هذه الدفعة"
+
+msgid "No payments yet."
+msgstr "لا توجد دفعات بعد."
+
+msgid "Bank transfer"
+msgstr "تحويل بنكي"
+
+msgid "Cash"
+msgstr "نقدًا"
+
+msgid "Card"
+msgstr "بطاقة"
+
+msgid "Cheque"
+msgstr "شيك"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Invalid amount"
+msgstr "مبلغ غير صالح"
+
+msgid "Payment amount must be positive"
+msgstr "يجب أن يكون مبلغ الدفعة موجبًا"
+
+msgid "Invalid payment method"
+msgstr "طريقة دفع غير صالحة"
+
+msgid "Payment exceeds the outstanding balance"
+msgstr "الدفعة تتجاوز الرصيد المتبقي"
+
+msgid "Cancelled or credited invoices cannot be paid"
+msgstr "لا يمكن الدفع على فاتورة ملغاة أو مُشعَرة بإشعار دائن"
+
+msgid "Invoice already paid"
+msgstr "الفاتورة مدفوعة بالكامل"
+
+msgid "A reversal cannot be reversed"
+msgstr "لا يمكن عكس قيد عكسي"
+
+msgid "Payment already reversed"
+msgstr "تم عكس هذه الدفعة مسبقًا"
+
+msgid "A reason is required"
+msgstr "السبب مطلوب"

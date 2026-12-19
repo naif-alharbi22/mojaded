@@ -1,7 +1,7 @@
 import hmac
 import os
 
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -12,8 +12,8 @@ from django.db.models import Q
 
 from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
-from billing.forms import CreditNoteForm, InvoiceForm
-from billing.models import CreditNote, Invoice
+from billing.forms import CreditNoteForm, InvoiceForm, PaymentForm
+from billing.models import CreditNote, Invoice, Payment
 from billing.renewals import run_renewals
 from billing.services import (
     PaymentError,
@@ -21,6 +21,8 @@ from billing.services import (
     create_credit_note,
     record_issued,
     mark_invoice_paid,
+    record_payment,
+    reverse_payment,
     ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
@@ -31,7 +33,7 @@ from subscriptions.models import Subscription
 def billing_view(request):
     invoices = Invoice.objects.for_org(request.organization).select_related(
         "subscription", "subscription__customer"
-    ).prefetch_related("credit_notes")
+    ).prefetch_related("credit_notes", "payments")
 
     search_query = request.GET.get("search", "")
     if search_query:
@@ -125,6 +127,69 @@ def mark_paid_view(request, invoice_id):
     except PaymentError:
         return toast_response(_("Cannot mark as paid: the invoice is already paid or cancelled"), type="error", close_modal=False)
     return toast_response(_("Payment recorded successfully"), type="success", close_modal=False)
+
+
+def _payments_modal(request, invoice, form, status=200):
+    invoice = Invoice.objects.for_org(request.organization).get(pk=invoice.pk)
+    return render(request, "billing/payments_modal.html", {
+        "form": form, "invoice": invoice,
+        "payments": invoice.payments.select_related("created_by", "reversal"),
+    }, status=status)
+
+
+@require_permission("billing.edit")
+def payments_view(request, invoice_id):
+    """Payment ledger of an invoice + form to record a (partial) payment."""
+    invoice = Invoice.objects.for_org(request.organization).filter(id=invoice_id).first()
+    if invoice is None:
+        raise Http404
+
+    if request.method != "POST":
+        form = PaymentForm(initial={"amount": invoice.balance, "method": "bank_transfer"})
+        return _payments_modal(request, invoice, form)
+
+    form = PaymentForm(request.POST)
+    if form.is_valid():
+        paid_on = form.cleaned_data["paid_at"]
+        paid_at = (
+            timezone.make_aware(timezone.datetime.combine(paid_on, timezone.datetime.min.time()))
+            if paid_on else None
+        )
+        try:
+            record_payment(
+                invoice, form.cleaned_data["amount"], user=request.user,
+                method=form.cleaned_data["method"], reference=form.cleaned_data["reference"],
+                paid_at=paid_at,
+            )
+        except PaymentError as exc:
+            form.add_error(None, _(str(exc)))
+        else:
+            return toast_response(_("Payment recorded successfully"), type="success")
+    else:
+        log_invalid_payment(invoice, request.user, form)
+    return _payments_modal(request, invoice, form)
+
+
+def log_invalid_payment(invoice, user, form):
+    """Rejected-before-service input (e.g. zero/negative amount) is still an attempt."""
+    from billing.audit import A, log_invoice
+    log_invoice(invoice, A.FAILED, user, attempted="payment",
+                error=str(form.errors.as_json()), requested_amount=form.data.get("amount"))
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def reverse_payment_view(request, payment_id):
+    payment = Payment.objects.filter(
+        organization=request.organization, id=payment_id
+    ).select_related("invoice").first()
+    if payment is None:
+        raise Http404
+    try:
+        reverse_payment(payment, user=request.user, reason=request.POST.get("reason") or request.headers.get("HX-Prompt", ""))
+    except PaymentError as exc:
+        return toast_response(_(str(exc)), type="error", close_modal=False)
+    return toast_response(_("Payment reversed"), type="success")
 
 
 @require_permission("billing.credit")

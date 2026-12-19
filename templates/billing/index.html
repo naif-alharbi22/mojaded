@@ -47,6 +47,8 @@
                 <th>{% trans "Subscriber" %}</th>
                 <th>{% trans "Type" %}</th>
                 <th>{% trans "Amount" %}</th>
+                <th>{% trans "Paid" %}</th>
+                <th>{% trans "Balance" %}</th>
                 <th>{% trans "Issue date" %}</th>
                 <th>{% trans "Due date" %}</th>
                 <th>{% trans "Status" %}</th>
@@ -70,11 +72,15 @@
                     {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">{% trans "Credited" %} −{{ invoice.credited_amount }}</div>
                     {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a></div>{% endfor %}{% endif %}
                 </td>
+                <td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td>
+                <td class="text-end tabular-nums {% if invoice.balance > 0 %}font-bold{% endif %}"><bdi dir="ltr">{{ invoice.balance }}</bdi></td>
                 <td>{{ invoice.issue_date }}</td>
                 <td>{{ invoice.due_date }}</td>
                 <td>
                     {% if invoice.status == "pending" %}
                         <span class="badge badge-warning badge-sm">{% trans "Awaiting payment" %}</span>
+                    {% elif invoice.status == "partially_paid" %}
+                        <span class="badge badge-info badge-sm">{% trans "Partially paid" %}</span>
                     {% elif invoice.status == "paid" %}
                         <span class="badge badge-success badge-sm">{% trans "Paid" %}</span>
                     {% elif invoice.status == "overdue" %}
@@ -90,7 +96,15 @@
                         <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
                     </a>
                     {% has_perm "billing.edit" as can_edit_invoice %}
-                    {% if can_edit_invoice and invoice.status == "pending" or can_edit_invoice and invoice.status == "overdue" %}
+                    {% if can_edit_invoice %}
+                    <button type="button"
+                        title="{% trans "Payments" %}" aria-label="{% trans "Payments" %}"
+                        hx-get="{% url 'billing:payments' invoice.id %}"
+                        hx-target="#main-content"
+                        hx-swap="beforeend">
+                        <i data-lucide="banknote" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    {% if invoice.balance > 0 and invoice.status != "cancelled" and invoice.status != "credited" %}
                     <button type="button"
                         title="{% trans "Mark as paid" %}" aria-label="{% trans "Mark as paid" %}"
                         hx-post="{% url 'billing:mark_paid' invoice.id %}"
@@ -99,6 +113,7 @@
                         hx-swap="none">
                         <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
                     </button>
+                    {% endif %}
                     {% endif %}
                     {% has_perm "billing.credit" as can_credit_invoice %}
                     {% if can_credit_invoice and invoice.remaining_amount > 0 %}
@@ -115,7 +130,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="8" class="text-center py-4">{% trans "No invoices yet." %}</td>
+                <td colspan="10" class="text-center py-4">{% trans "No invoices yet." %}</td>
             </tr>
             {% endfor %}
             {% endpartialdef %}{% partial content %}

@@ -19,6 +19,8 @@ class ActivityLog(models.Model):
         PAID     = "paid",     "سُدّدت"
         STATUS_CHANGED = "status_changed", "تغيّرت الحالة"
         CREDITED = "credited", "إشعار دائن"
+        PAYMENT_RECORDED = "payment_recorded", "تسجيل دفعة"
+        PAYMENT_REVERSED = "payment_reversed", "عكس دفعة"
         FAILED   = "failed",   "محاولة فاشلة"
         REMINDER_SENT = "reminder_sent", "أُرسل تذكير"
         REMINDER_FAILED = "reminder_failed", "فشل إرسال تذكير"
