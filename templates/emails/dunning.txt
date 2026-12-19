@@ -1,0 +1,19 @@
+مرحبًا {{ customer.name }}،
+
+{% if before %}فاتورتك رقم {{ invoice.display_number }} من {{ organization.name }} تستحق بعد {{ days }} أيام.{% elif on_due %}فاتورتك رقم {{ invoice.display_number }} من {{ organization.name }} مستحقة اليوم.{% else %}فاتورتك رقم {{ invoice.display_number }} من {{ organization.name }} متأخرة منذ {{ days }} أيام.{% endif %}
+المبلغ: {{ invoice.amount }}
+تاريخ الاستحقاق: {{ invoice.due_date|date:"Y-m-d" }}
+
+يرجى السداد في أقرب وقت. إذا سددت بالفعل فتجاهل هذه الرسالة.
+
+----------------------------------------
+
+Hello {{ customer.name }},
+
+{% if before %}Your invoice {{ invoice.display_number }} from {{ organization.name }} is due in {{ days }} days.{% elif on_due %}Your invoice {{ invoice.display_number }} from {{ organization.name }} is due today.{% else %}Your invoice {{ invoice.display_number }} from {{ organization.name }} is {{ days }} days overdue.{% endif %}
+Amount: {{ invoice.amount }}
+Due date: {{ invoice.due_date|date:"Y-m-d" }}
+
+Please pay as soon as possible. If you have already paid, ignore this message.
+
+— {{ organization.name }}

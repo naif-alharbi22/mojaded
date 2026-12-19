@@ -96,3 +96,26 @@ class InvoiceSequence(models.Model):
         related_name="invoice_sequence",
     )
     last_number = models.PositiveIntegerField(default=0)
+
+
+class InvoiceReminder(models.Model):
+    """One row per dunning reminder sent; the unique key makes sends idempotent."""
+    objects = TenantManager()
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE,
+        related_name="invoice_reminders",
+    )
+    invoice = models.ForeignKey(
+        Invoice, on_delete=models.CASCADE, related_name="reminders"
+    )
+    # Days relative to the due date (negative = before, 0 = on, positive = after).
+    offset_days = models.IntegerField()
+    recipient = models.EmailField()
+    sent_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["invoice", "offset_days"], name="uniq_reminder_per_stage"
+            )
+        ]
