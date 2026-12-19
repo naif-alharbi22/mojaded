@@ -30,7 +30,7 @@
             dark3: '#111820',
             dark4: '#161f28',
             muted: '#5d8070',
-            muted2: '#3a5244',
+            muted2: '#6f9a86',
             textMain: '#dff5ec',
           },
           fontFamily: {
@@ -102,7 +102,7 @@
 
       <!-- Messages -->
       {% if messages %}
-      <div class="mb-5">
+      <div id="login-error" class="mb-5" role="alert">
         {% for message in messages %}
           {% if message.tags == "success" %}
             <div style="background:rgba(0,201,141,0.08);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--g);margin-bottom:6px;">{{ message }}</div>
@@ -113,6 +113,10 @@
       </div>
       {% endif %}
 
+      {% if form.errors %}
+        <div class="bg-red-600/[8%] border border-red-600/20 rounded-[10px] p-[10px_14px] text-[13px] text-[#f87171] mb-1.5">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+        {% endif %}
+
       <!-- Form -->
       <form method="post" class="flex flex-col gap-4">
         {% csrf_token %}
@@ -120,12 +124,12 @@
 
         <div class="flex flex-col gap-2">
           <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="username">اسم المستخدم</label>
-          <input id="username" type="text" name="username" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#3a5244] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="أدخل اسم المستخدم" required autofocus>
+          <input id="username" type="text" {% if messages %}aria-invalid="true" aria-describedby="login-error"{% endif %} name="username" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="أدخل اسم المستخدم" required autofocus>
         </div>
 
         <div class="flex flex-col gap-2">
           <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="password">كلمة المرور</label>
-          <input id="password" type="password" name="password" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#3a5244] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="أدخل كلمة المرور" required>
+          <input id="password" type="password" {% if messages %}aria-invalid="true" aria-describedby="login-error"{% endif %} name="password" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="أدخل كلمة المرور" required>
         </div>
 
         <div style="text-align:left;margin-top:-0.5rem;">
@@ -134,9 +138,6 @@
           </a>
         </div>
 
-        {% if form.errors %}
-        <div class="bg-red-600/[8%] border border-red-600/20 rounded-[10px] p-[10px_14px] text-[13px] text-[#f87171] mb-1.5">اسم المستخدم أو كلمة المرور غير صحيحة</div>
-        {% endif %}
 
         <button type="submit" class="w-full p-[13px] rounded-[10px] text-[15px] font-bold bg-[#00c98d] text-[#07090d] border-none cursor-pointer block transition-all mt-1 hover:bg-[#00a374] hover:-translate-y-[2px] hover:shadow-[0_8px_24px_rgba(0,201,141,0.22)] active:translate-y-0">دخول</button>
       </form>

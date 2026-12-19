@@ -80,7 +80,7 @@
                             hx-get="{% url 'subscriptions:edit_plan' plan.id %}"
                             hx-target="#main-content"
                             hx-swap="beforeend"
-                            title="تعديل">
+                            title="تعديل" aria-label="تعديل">
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -90,7 +90,7 @@
                             hx-delete="{% url 'subscriptions:delete_plan' plan.id %}"
                             hx-confirm="هل أنت متأكد من حذف الباقة؟ لن تستطيع التراجع عن هذه الخطوة."
                             hx-swap="none"
-                            title="حذف">
+                            title="حذف" aria-label="حذف">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                         {% endif %}

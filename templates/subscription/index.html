@@ -93,21 +93,21 @@
                             hx-get="{% url 'subscriptions:edit_subscription' subscription.id %}"
                             hx-target="#main-content"
                             hx-swap="beforeend"
-                            title="تعديل">
+                            title="تعديل" aria-label="تعديل">
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
                         {% if can_edit_sub %}
                         <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:change_plan' subscription.id %}"
-                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Change plan' %}">
+                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Change plan' %}" aria-label="{% trans 'Change plan' %}">
                             <i data-lucide="repeat" class="w-4 h-4"></i>
                         </button>
                         <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:apply_coupon' subscription.id %}"
-                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Apply coupon' %}">
+                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Apply coupon' %}" aria-label="{% trans 'Apply coupon' %}">
                             <i data-lucide="ticket" class="w-4 h-4"></i>
                         </button>
                         <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:cancel_subscription' subscription.id %}"
-                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Cancel subscription' %}">
+                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Cancel subscription' %}" aria-label="{% trans 'Cancel subscription' %}">
                             <i data-lucide="ban" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -117,7 +117,7 @@
                             hx-delete="{% url 'subscriptions:delete_subscription' subscription.id %}"
                             hx-confirm="هل أنت متأكد من حذف الاشتراك؟ لن تستطيع التراجع عن هذه الخطوة."
                             hx-swap="none"
-                            title="حذف">
+                            title="حذف" aria-label="حذف">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
