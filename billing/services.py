@@ -1,9 +1,10 @@
 from billing.audit import A, log_credit_note, log_invoice, snapshot
-from billing.models import CreditNote, CreditNoteSequence, Invoice, InvoiceSequence
+from billing.models import CreditNote, CreditNoteSequence, Invoice, InvoiceSequence, Payment
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
 import base64
+from django.utils.translation import gettext_noop
 from decimal import ROUND_HALF_UP, Decimal
 
 import segno
@@ -119,35 +120,136 @@ def record_invoice_sent(invoice, user=None, channel="email"):
     return log_invoice(invoice, A.SENT, user, channel=channel)
 
 
-def mark_invoice_paid(invoice, user=None):
-    """Mark paid; failed attempts are logged (outside the rolled-back transaction)."""
+def mark_invoice_paid(invoice, user=None, *, method="other", reference=""):
+    """Settle the whole outstanding balance in one payment (the legacy "mark paid")."""
+    if invoice.status == "paid":
+        err = PaymentError(gettext_noop("Invoice already paid"))
+        log_invoice(invoice, A.FAILED, user, attempted="mark_paid", error=str(err))
+        raise err
+    fresh = Invoice.objects.get(pk=invoice.pk)
+    payment = record_payment(
+        fresh, fresh.balance if fresh.balance > 0 else Decimal("0"),
+        user=user, method=method, reference=reference,
+    )
+    fresh = payment.invoice
+    invoice.status, invoice.paid_at = fresh.status, fresh.paid_at
+    return fresh
+
+
+def _clean_amount(amount):
     try:
-        return _mark_invoice_paid(invoice, user)
+        value = Decimal(str(amount))
+    except Exception:
+        raise PaymentError(gettext_noop("Invalid amount"))
+    if not value.is_finite():
+        raise PaymentError(gettext_noop("Invalid amount"))
+    return value.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def record_payment(invoice, amount, *, user=None, method="bank_transfer", reference="",
+                   paid_at=None, note=""):
+    """Record a (partial) payment. Over-payment is rejected. Every attempt is logged:
+    success inside the transaction, failure outside it (so the log survives the rollback)."""
+    try:
+        return _record_payment(invoice, amount, user, method, reference, paid_at, note)
     except PaymentError as exc:
-        log_invoice(invoice, A.FAILED, user, attempted="mark_paid", error=str(exc))
+        log_invoice(invoice, A.FAILED, user, attempted="payment", error=str(exc),
+                    requested_amount=str(amount))
+        raise
+
+
+def _derive_status(invoice, net_paid, today=None):
+    """unpaid (pending/overdue) -> partially_paid -> paid, from the payment ledger."""
+    due = invoice.remaining_amount
+    if net_paid >= due and net_paid > 0:
+        return "paid"
+    if net_paid > 0:
+        return "partially_paid"
+    today = today or timezone.localdate()
+    return "overdue" if invoice.due_date < today else "pending"
+
+
+@transaction.atomic
+def _record_payment(invoice, amount, user, method, reference, paid_at, note):
+    invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
+    if invoice.status in ("cancelled", "credited"):
+        raise PaymentError(gettext_noop("Cancelled or credited invoices cannot be paid"))
+    if invoice.status == "paid":
+        raise PaymentError(gettext_noop("Invoice already paid"))
+    amount = _clean_amount(amount)
+    if amount <= 0:
+        raise PaymentError(gettext_noop("Payment amount must be positive"))
+    if method not in dict(Payment.METHOD_CHOICES):
+        raise PaymentError(gettext_noop("Invalid payment method"))
+    balance = invoice.balance
+    if amount > balance:
+        raise PaymentError(gettext_noop("Payment exceeds the outstanding balance"))
+
+    before = snapshot(invoice)
+    payment = Payment.objects.create(
+        organization=invoice.organization, invoice=invoice, amount=amount, method=method,
+        reference=(reference or "").strip()[:100], note=(note or "")[:255],
+        paid_at=paid_at or timezone.now(), created_by=user,
+    )
+    was_paid = invoice.status == "paid"
+    invoice.status = _derive_status(invoice, invoice.amount_paid)
+    if invoice.status == "paid":
+        invoice.paid_at = payment.paid_at
+    invoice.save()
+    log_invoice(invoice, A.PAYMENT_RECORDED, user, before=before, after=snapshot(invoice),
+                payment_id=payment.pk, payment_amount=str(amount), method=method,
+                reference=payment.reference)
+    if invoice.status == "paid" and not was_paid:
+        log_invoice(invoice, A.PAID, user, before=before, after=snapshot(invoice))
+        _advance_subscription(invoice)
+    payment.invoice = invoice
+    return payment
+
+
+def reverse_payment(payment, *, user=None, reason=""):
+    """Correct a wrong payment with a negative entry; the original is untouched."""
+    try:
+        return _reverse_payment(payment, user, reason)
+    except PaymentError as exc:
+        log_invoice(payment.invoice, A.FAILED, user, attempted="payment_reversal",
+                    error=str(exc), payment_id=payment.pk)
         raise
 
 
 @transaction.atomic
-def _mark_invoice_paid(invoice, user=None):
-    original = invoice
-    invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
-    if invoice.status == "paid":
-        raise PaymentError("Invoice already paid")
-    if invoice.status in ("cancelled", "credited"):
-        raise PaymentError("Cancelled or credited invoices cannot be paid")
+def _reverse_payment(payment, user, reason):
+    invoice = Invoice.objects.select_for_update().get(pk=payment.invoice_id)
+    original = Payment.objects.select_for_update().get(pk=payment.pk)
+    if original.is_reversal:
+        raise PaymentError(gettext_noop("A reversal cannot be reversed"))
+    if Payment.objects.filter(reverses=original).exists():
+        raise PaymentError(gettext_noop("Payment already reversed"))
+    reason = (reason or "").strip()
+    if not reason:
+        raise PaymentError(gettext_noop("A reason is required"))
 
     before = snapshot(invoice)
-    invoice.status = "paid"
-    invoice.paid_at = timezone.now()
-    invoice.save()
-    log_invoice(invoice, A.PAID, user, before=before, after=snapshot(invoice))
-    original.status, original.paid_at = invoice.status, invoice.paid_at
+    reversal = Payment.objects.create(
+        organization=invoice.organization, invoice=invoice, amount=-original.amount,
+        method=original.method, reference=original.reference, reverses=original,
+        note=reason[:255], created_by=user,
+    )
+    if invoice.status not in ("cancelled", "credited"):
+        invoice.status = _derive_status(invoice, invoice.amount_paid)
+        if invoice.status != "paid":
+            invoice.paid_at = None
+        invoice.save()
+    log_invoice(invoice, A.PAYMENT_REVERSED, user, before=before, after=snapshot(invoice),
+                payment_id=original.pk, reversal_id=reversal.pk,
+                payment_amount=str(-original.amount), reason=reason)
+    return reversal
 
+
+def _advance_subscription(invoice):
     subscription = invoice.subscription
     # Adjustment/manual invoices (e.g. proration) must not advance the cycle.
     if subscription is None or invoice.invoice_type != "subscription":
-        return invoice
+        return
 
     statuses = SubscriptionStatus.objects.filter(name__iexact="active")
     active = (
@@ -165,8 +267,6 @@ def _mark_invoice_paid(invoice, user=None):
         subscription.next_billing_date = base + relativedelta(years=1)
 
     subscription.save()
-
-    return invoice
 
 
 @transaction.atomic
@@ -252,8 +352,18 @@ def _create_credit_note(invoice, *, reason, amount, user):
         created_by=user,
     )
     if amount == remaining:
-        invoice.status = "credited" if invoice.status == "paid" else "cancelled"
+        invoice.status = (
+            "credited" if invoice.status in ("paid", "partially_paid") or invoice.amount_paid > 0
+            else "cancelled"
+        )
         invoice.save(update_fields=["status"])
+    elif invoice.status in ("partially_paid", "pending", "overdue") and invoice.amount_paid > 0:
+        # A partial credit can bring the remaining total down to what was already paid.
+        derived = _derive_status(invoice, invoice.amount_paid)
+        if derived == "paid":
+            invoice.status, invoice.paid_at = "paid", timezone.now()
+            invoice.save(update_fields=["status", "paid_at"])
+            _advance_subscription(invoice)
     log_credit_note(note, user)
     log_invoice(invoice, A.CREDITED, user, before=before, after=snapshot(invoice),
                 credit_note=note.display_number, credit_amount=str(amount))
@@ -262,7 +372,7 @@ def _create_credit_note(invoice, *, reason, amount, user):
 
 def cancel_invoice(invoice, *, reason, user=None):
     """Cancelling an unpaid invoice = credit note for the full remaining amount."""
-    if invoice.status == "paid":
+    if invoice.status in ("paid", "partially_paid"):
         err = CreditNoteError("Paid invoices cannot be cancelled; issue a credit note")
         log_invoice(invoice, A.FAILED, user, attempted="cancel", error=str(err))
         raise err

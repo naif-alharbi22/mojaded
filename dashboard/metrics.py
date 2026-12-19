@@ -9,12 +9,12 @@ from django.db.models import DecimalField, F, OuterRef, Subquery, Sum, Value
 from django.db.models.functions import Coalesce, Greatest
 from django.utils import timezone
 
-from billing.models import CreditNote, Invoice
+from billing.models import CreditNote, Invoice, Payment
 from subscriptions.models import Subscription
 
 TWO = Decimal("0.01")
 CHURN_WINDOW_DAYS = 30
-UNPAID_STATUSES = ("pending", "overdue")
+UNPAID_STATUSES = ("pending", "overdue", "partially_paid")
 # Months covered by one billing period of each cycle.
 _CYCLE_MONTHS = {
     "weekly": Decimal(12) / Decimal(52),
@@ -63,16 +63,20 @@ def compute_logo_churn(org, now=None):
 
 
 def compute_overdue_ar(org, today=None):
-    """Unpaid past-due invoices, net of credit notes, never below zero."""
+    """Past-due invoices' outstanding balance (total - credit notes - payments), never below zero."""
     today = today or timezone.localdate()
     credited = CreditNote.objects.filter(invoice=OuterRef("pk")).order_by().values(
         "invoice").annotate(t=Sum("amount")).values("t")
+    paid = Payment.objects.filter(invoice=OuterRef("pk")).order_by().values(
+        "invoice").annotate(t=Sum("amount")).values("t")
+    zero = Value(Decimal("0"))
     qs = Invoice.objects.for_org(org).filter(
         status__in=UNPAID_STATUSES, due_date__lt=today,
     ).annotate(
         net=Greatest(
-            F("amount") - Coalesce(
-                Subquery(credited, output_field=DecimalField()), Value(Decimal("0"))),
+            F("amount")
+            - Coalesce(Subquery(credited, output_field=DecimalField()), zero)
+            - Coalesce(Subquery(paid, output_field=DecimalField()), zero),
             Value(Decimal("0")), output_field=DecimalField(),
         )
     )

@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django import forms
-from .models import Invoice
+from .models import Invoice, Payment
 from subscriptions.models import Subscription
 
 
@@ -26,3 +26,10 @@ class CreditNoteForm(forms.Form):
         required=False, min_value=Decimal("0.01"), max_digits=10, decimal_places=2,
         help_text="Leave empty to credit the full remaining amount",
     )
+
+
+class PaymentForm(forms.Form):
+    amount = forms.DecimalField(min_value=Decimal("0.01"), max_digits=10, decimal_places=2)
+    method = forms.ChoiceField(choices=Payment.METHOD_CHOICES)
+    reference = forms.CharField(required=False, max_length=100)
+    paid_at = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
