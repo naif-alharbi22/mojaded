@@ -104,3 +104,35 @@ def view_dashboard(request):
     }
 
     return render(request, "dashboard/dashboard.html", context)
+
+
+@require_permission("billing.view")
+def reports_view(request):
+    from .reports import build_report
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    return render(request, "dashboard/reports.html", {"report": build_report(org)})
+
+
+def _csv_export(request, filename, header, rows_fn):
+    from django.http import HttpResponse
+    from .reports import write_csv
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return write_csv(resp, header, rows_fn(org))
+
+
+@require_permission("billing.view")
+def export_subscriptions_csv(request):
+    from . import reports
+    return _csv_export(request, "subscriptions.csv", reports.SUBSCRIPTION_HEADER, reports.subscription_rows)
+
+
+@require_permission("billing.view")
+def export_invoices_csv(request):
+    from . import reports
+    return _csv_export(request, "invoices.csv", reports.INVOICE_HEADER, reports.invoice_rows)
