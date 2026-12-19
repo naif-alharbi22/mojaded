@@ -84,13 +84,13 @@
                     {% endif %}
                 </td>
                 <td class="flex items-center gap-2">
-                    <a href="{% url 'billing:invoice_print' invoice.id %}" target="_blank" title="طباعة / Print">
+                    <a href="{% url 'billing:invoice_print' invoice.id %}" target="_blank" title="طباعة / Print" aria-label="طباعة / Print">
                         <i data-lucide="printer" class="w-4 h-4"></i>
                     </a>
                     {% has_perm "billing.edit" as can_edit_invoice %}
                     {% if can_edit_invoice and invoice.status == "pending" or can_edit_invoice and invoice.status == "overdue" %}
                     <button
-                        title="تسجيل كمدفوعة / Mark paid"
+                        title="تسجيل كمدفوعة / Mark paid" aria-label="تسجيل كمدفوعة / Mark paid"
                         hx-post="{% url 'billing:mark_paid' invoice.id %}"
                         hx-confirm="تسجيل هذه الفاتورة كمدفوعة؟"
                         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
@@ -101,7 +101,7 @@
                     {% has_perm "billing.credit" as can_credit_invoice %}
                     {% if can_credit_invoice and invoice.remaining_amount > 0 %}
                     <button
-                        title="{% if invoice.status == 'paid' %}إشعار دائن / Credit note{% else %}إلغاء الفاتورة (إشعار دائن) / Cancel (credit note){% endif %}"
+                        title="{% if invoice.status == 'paid' %}إشعار دائن / Credit note{% else %}إلغاء الفاتورة (إشعار دائن) / Cancel (credit note){% endif %}" aria-label="{% if invoice.status == 'paid' %}إشعار دائن / Credit note{% else %}إلغاء الفاتورة (إشعار دائن) / Cancel (credit note){% endif %}"
                         hx-get="{% url 'billing:credit_note' invoice.id %}"
                         hx-target="#main-content"
                         hx-swap="beforeend">

@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<h1 class="text-2xl font-bold mb-6">مرحبًا بك {{ request.user.username }} 👋</h1>
+<h1 class="text-2xl font-bold mb-6">مرحبًا بك {{ request.user.username }} <span aria-hidden="true">👋</span></h1>
 <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
 
   <!-- ── الكروت العليا ── -->
@@ -55,7 +55,7 @@
   <div class="col-span-1 md:col-span-6">
     <div class="flex-col items-center justify-center gap-6 p-4 bg-dark3 border rounded-lg shadow-sm border-g/10">
       <p class="text-base font-medium text-white">الاشتراكات الجديدة خلال آخر 7 أيام</p>
-      <div class="w-full bg-dark4 my-2"></div>
+      <div class="w-full h-px bg-g/10 my-2"></div>
       <div class="w-full flex">
         <div id="weekly-occupancy" class="w-full"></div>
       </div>
@@ -69,10 +69,6 @@
       <!-- رأس البطاقة -->
       <div class="flex items-center justify-between px-5 pt-5 pb-3">
         <p class="text-base font-medium text-white">آخر الأنشطة</p>
-        <a 
-           class="text-xs text-muted hover:text-white transition-colors">
-          عرض الكل ←
-        </a>
       </div>
       <div class="w-full border-t border-g/10 mb-1"></div>
 

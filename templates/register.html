@@ -30,7 +30,7 @@
             dark3: '#111820',
             dark4: '#161f28',
             muted: '#5d8070',
-            muted2: '#3a5244',
+            muted2: '#6f9a86',
             textMain: '#dff5ec',
           },
           fontFamily: {
@@ -92,7 +92,7 @@
 
       <!-- Messages -->
       {% if messages %}
-      <div class="mb-5">
+      <div class="mb-5" role="alert">
         {% for message in messages %}
         <div class="bg-red-600/[8%] border border-red-600/20 rounded-[10px] p-[10px_14px] text-[13px] text-[#f87171] mb-1.5">{{ message }}</div>
         {% endfor %}
@@ -110,14 +110,14 @@
             <input id="org_name" type="text" name="org_name"
               value="{{ org_name|default:'' }}"
               placeholder="شركة النور للتقنية"
-              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#3a5244] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required autofocus>
+              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required autofocus>
           </div>
           <div class="flex flex-col gap-2">
             <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="username">اسم المستخدم</label>
             <input id="username" type="text" name="username"
               value="{{ username|default:'' }}"
               placeholder="khalid123"
-              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#3a5244] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
+              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
           </div>
         </div>
 
@@ -127,7 +127,7 @@
           <input id="email" type="email" name="email"
             value="{{ email|default:'' }}"
             placeholder="example@domain.com"
-            class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#3a5244] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
+            class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
         </div>
 
         <!-- Row 2: password + confirm password -->
@@ -136,13 +136,13 @@
             <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="password">كلمة المرور</label>
             <input id="password" type="password" name="password"
               placeholder="••••••••"
-              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#3a5244] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
+              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
           </div>
           <div class="flex flex-col gap-2">
             <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="password2">تأكيد كلمة المرور</label>
             <input id="password2" type="password" name="password2"
               placeholder="••••••••"
-              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#3a5244] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
+              class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" required>
           </div>
         </div>
 

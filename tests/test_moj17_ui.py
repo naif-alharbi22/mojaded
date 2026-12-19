@@ -62,3 +62,24 @@ def test_invoices_page_unique_tbody_id():
     org, owner = make_org("u5")
     html = _get(owner, reverse("billing:billing")).content.decode()
     assert 'id="tbody-invoices"' in html and 'id="tbody"' not in html
+
+
+def test_icon_buttons_have_aria_labels():
+    org, owner = make_org("u6")
+    make_subscription(org)
+    html = _get(owner, reverse("subscriptions:subscriptions")).content.decode()
+    assert html.count("aria-label=") >= 5
+
+
+def test_login_error_is_announced_and_contrast_raised():
+    c = Client()
+    html = c.post(reverse("login"), {"username": "x", "password": "y"}).content.decode()
+    assert 'role="alert"' in html and 'aria-invalid="true"' in html
+    assert "#3a5244" not in html
+
+
+def test_dashboard_has_no_dead_link_and_hides_emoji():
+    org, owner = make_org("u7")
+    html = _get(owner, reverse("dashboard:dashboard")).content.decode()
+    assert "عرض الكل" not in html
+    assert 'aria-hidden="true">👋' in html
