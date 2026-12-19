@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load partials %}
 {% load perms %}
 
-{% block title %}الباقات{% endblock %}
+{% block title %}{% trans "Plans" %}{% endblock %}
 
 {% block content %}
 <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-    <h1 class="text-2xl font-bold">الباقات</h1>
+    <h1 class="text-2xl font-bold">{% trans "Plans" %}</h1>
 
     <div class="flex items-center gap-2">
 
@@ -19,15 +20,15 @@
             class="flex items-center gap-2">
 
             <input type="search"
-                placeholder="بحث..."
+                placeholder="{% trans "Search..." %}"
                 class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-64"
                 name="search"
                 value="{{ search }}" />
             
             <select name="billing_cycle" class="select select-bordered" style="height: 2.5rem; min-height: 2.5rem;">
-                <option value="">الكل (الفترة)</option>
-                <option value="monthly" {% if billing_cycle == 'monthly' %}selected{% endif %}>شهري</option>
-                <option value="yearly" {% if billing_cycle == 'yearly' %}selected{% endif %}>سنوي</option>
+                <option value="">{% trans "All (period)" %}</option>
+                <option value="monthly" {% if billing_cycle == 'monthly' %}selected{% endif %}>{% trans "Monthly" %}</option>
+                <option value="yearly" {% if billing_cycle == 'yearly' %}selected{% endif %}>{% trans "Yearly" %}</option>
             </select>
         </form>
 
@@ -38,7 +39,7 @@
             hx-target="#main-content"
             hx-swap="beforeend">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            إضافة باقة جديدة
+            {% trans "Add new plan" %}
         </button>
         {% endif %}
 
@@ -51,10 +52,10 @@
         <thead>
             <tr>
                 <th>#</th>
-                <th>الباقة</th>
-                <th>السعر</th>
-                <th>نوع الباقة</th>
-                <th>الوصف</th>
+                <th>{% trans "Plan" %}</th>
+                <th>{% trans "Price" %}</th>
+                <th>{% trans "Plan type" %}</th>
+                <th>{% trans "Description" %}</th>
                 <th></th>
             </tr>
         </thead>
@@ -69,7 +70,7 @@
                 <td>{{ plan.name }}</td>
                 <td>{{ plan.amount }}</td>
                 <td>
-                    {% if plan.billing_cycle == "monthly" %}شهري{% else %}سنوي{% endif %}
+                    {% if plan.billing_cycle == "monthly" %}{% trans "Monthly" %}{% else %}{% trans "Yearly" %}{% endif %}
                 </td>
                 <td>{{ plan.description|default:"-" }}</td>
                 <td>
@@ -80,7 +81,7 @@
                             hx-get="{% url 'subscriptions:edit_plan' plan.id %}"
                             hx-target="#main-content"
                             hx-swap="beforeend"
-                            title="تعديل" aria-label="تعديل">
+                            title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -88,9 +89,9 @@
                         {% if can_delete_plan %}
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"
                             hx-delete="{% url 'subscriptions:delete_plan' plan.id %}"
-                            hx-confirm="هل أنت متأكد من حذف الباقة؟ لن تستطيع التراجع عن هذه الخطوة."
+                            hx-confirm="{% trans "Are you sure you want to delete this plan? This cannot be undone." %}"
                             hx-swap="none"
-                            title="حذف" aria-label="حذف">
+                            title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -100,7 +101,7 @@
             {% empty %}
             <tr>
                 <td colspan="6" class="text-center py-4">
-                    لا توجد باقات بعد.
+                    {% trans "No plans yet." %}
                 </td>
             </tr>
             {% endfor %}

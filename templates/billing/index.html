@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load partials %}
 {% load perms %}
 
-{% block title %}الفواتير{% endblock %}
+{% block title %}{% trans "Invoices" %}{% endblock %}
 
 {% block content %}
 <div class="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
-    <h1 class="text-2xl font-bold">الفواتير</h1>
+    <h1 class="text-2xl font-bold">{% trans "Invoices" %}</h1>
     <div class="flex items-center gap-2">
 
         <form
@@ -19,7 +20,7 @@
             class="flex items-center gap-2">
 
             <input type="search"
-                placeholder="بحث..."
+                placeholder="{% trans "Search..." %}"
                 class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-64"
                 name="search"
                 value="{{ search }}" />
@@ -32,7 +33,7 @@
             hx-target="#main-content"
             hx-swap="beforeend">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            إضافة فاتورة جديدة
+            {% trans "Add new invoice" %}
         </button>
         {% endif %}
     </div>
@@ -43,13 +44,13 @@
         <thead>
             <tr>
                 <th>#</th>
-                <th>المشترك</th>
-                <th>النوع</th>
-                <th>المبلغ</th>
-                <th>تاريخ الإصدار</th>
-                <th>تاريخ الاستحقاق</th>
-                <th>الحالة</th>
-                <th>الخيارات</th>
+                <th>{% trans "Subscriber" %}</th>
+                <th>{% trans "Type" %}</th>
+                <th>{% trans "Amount" %}</th>
+                <th>{% trans "Issue date" %}</th>
+                <th>{% trans "Due date" %}</th>
+                <th>{% trans "Status" %}</th>
+                <th>{% trans "Actions" %}</th>
             </tr>
         </thead>
 
@@ -61,39 +62,39 @@
                 <th>{{ invoice.display_number }}</th>
                 <td>{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}-{% endif %}</td>
                 <td>
-                    {% if invoice.invoice_type == "subscription" %}اشتراك
-                    {% elif invoice.invoice_type == "manual" %}يدوية
-                    {% else %}تعديل{% endif %}
+                    {% if invoice.invoice_type == "subscription" %}{% trans "Subscription" %}
+                    {% elif invoice.invoice_type == "manual" %}{% trans "Manual" %}
+                    {% else %}{% trans "Adjustment" %}{% endif %}
                 </td>
                 <td>{{ invoice.amount }}
-                    {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">إشعار دائن / Credited: −{{ invoice.credited_amount }}</div>
+                    {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">{% trans "Credited" %} −{{ invoice.credited_amount }}</div>
                     {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a></div>{% endfor %}{% endif %}
                 </td>
                 <td>{{ invoice.issue_date }}</td>
                 <td>{{ invoice.due_date }}</td>
                 <td>
                     {% if invoice.status == "pending" %}
-                        <span class="badge badge-warning badge-sm">بانتظار الدفع</span>
+                        <span class="badge badge-warning badge-sm">{% trans "Awaiting payment" %}</span>
                     {% elif invoice.status == "paid" %}
-                        <span class="badge badge-success badge-sm">مدفوعة</span>
+                        <span class="badge badge-success badge-sm">{% trans "Paid" %}</span>
                     {% elif invoice.status == "overdue" %}
-                        <span class="badge badge-error badge-sm">متأخرة</span>
+                        <span class="badge badge-error badge-sm">{% trans "Overdue" %}</span>
                     {% elif invoice.status == "credited" %}
-                        <span class="badge badge-info badge-sm">مرتجعة بإشعار دائن</span>
+                        <span class="badge badge-info badge-sm">{% trans "Refunded by credit note" %}</span>
                     {% else %}
-                        <span class="badge badge-ghost badge-sm">ملغاة</span>
+                        <span class="badge badge-ghost badge-sm">{% trans "Cancelled" %}</span>
                     {% endif %}
                 </td>
                 <td class="flex items-center gap-2">
-                    <a href="{% url 'billing:invoice_print' invoice.id %}" target="_blank" title="طباعة / Print" aria-label="طباعة / Print">
+                    <a href="{% url 'billing:invoice_print' invoice.id %}" target="_blank" title="{% trans "Print" %}" aria-label="{% trans "Print" %}">
                         <i data-lucide="printer" class="w-4 h-4"></i>
                     </a>
                     {% has_perm "billing.edit" as can_edit_invoice %}
                     {% if can_edit_invoice and invoice.status == "pending" or can_edit_invoice and invoice.status == "overdue" %}
                     <button
-                        title="تسجيل كمدفوعة / Mark paid" aria-label="تسجيل كمدفوعة / Mark paid"
+                        title="{% trans "Mark as paid" %}" aria-label="{% trans "Mark as paid" %}"
                         hx-post="{% url 'billing:mark_paid' invoice.id %}"
-                        hx-confirm="تسجيل هذه الفاتورة كمدفوعة؟"
+                        hx-confirm="{% trans "Mark this invoice as paid?" %}"
                         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                         hx-swap="none">
                         <i data-lucide="check-circle" class="w-4 h-4"></i>
@@ -102,7 +103,7 @@
                     {% has_perm "billing.credit" as can_credit_invoice %}
                     {% if can_credit_invoice and invoice.remaining_amount > 0 %}
                     <button
-                        title="{% if invoice.status == 'paid' %}إشعار دائن / Credit note{% else %}إلغاء الفاتورة (إشعار دائن) / Cancel (credit note){% endif %}" aria-label="{% if invoice.status == 'paid' %}إشعار دائن / Credit note{% else %}إلغاء الفاتورة (إشعار دائن) / Cancel (credit note){% endif %}"
+                        title="{% if invoice.status == 'paid' %}{% trans "Credit note" %}{% else %}{% trans "Cancel invoice (credit note)" %}{% endif %}" aria-label="{% if invoice.status == 'paid' %}{% trans "Credit note" %}{% else %}{% trans "Cancel invoice (credit note)" %}{% endif %}"
                         hx-get="{% url 'billing:credit_note' invoice.id %}"
                         hx-target="#main-content"
                         hx-swap="beforeend">
@@ -113,7 +114,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="8" class="text-center py-4">لا توجد فواتير بعد.</td>
+                <td colspan="8" class="text-center py-4">{% trans "No invoices yet." %}</td>
             </tr>
             {% endfor %}
             {% endpartialdef %}{% partial content %}

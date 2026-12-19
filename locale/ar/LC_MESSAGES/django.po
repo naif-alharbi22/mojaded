@@ -765,3 +765,352 @@ msgstr "تعديل اشتراك"
 
 msgid "User accounts"
 msgstr "المستخدمون"
+
+msgid "-- Select subscription --"
+msgstr "-- اختر اشتراك --"
+
+msgid ""
+"Absolutely. You can create an unlimited number of plans with different "
+"prices and periods (monthly, yearly) and custom add-ons that fit your "
+"business model."
+msgstr ""
+"بكل تأكيد، يمكنك إنشاء عدد غير محدود من الباقات بأسعار ومدد مختلفة (شهري، "
+"سنوي) وإضافات مخصصة بما يتناسب مع نموذج عملك الخاص."
+
+msgid "Add a subscription"
+msgstr "إضافة اشتراك"
+
+msgid "Add new invoice"
+msgstr "إضافة فاتورة جديدة"
+
+msgid "Add new plan"
+msgstr "إضافة باقة جديدة"
+
+msgid "Add the customer and plan"
+msgstr "إضافة العميل والباقة"
+
+msgid "Adjustment"
+msgstr "تعديل"
+
+msgid "All (period)"
+msgstr "الكل (الفترة)"
+
+msgid "All rights reserved"
+msgstr "جميع الحقوق محفوظة"
+
+msgid "Amount"
+msgstr "المبلغ"
+
+msgid "Amount (VAT incl.)"
+msgstr "المبلغ (شامل الضريبة)"
+
+msgid "Are you sure you want to delete this plan? This cannot be undone."
+msgstr "هل أنت متأكد من حذف الباقة؟ لن تستطيع التراجع عن هذه الخطوة."
+
+msgid "At least 6 characters"
+msgstr "6 أحرف على الأقل"
+
+msgid "Automatic invoices"
+msgstr "فواتير تلقائية"
+
+msgid "Awaiting payment"
+msgstr "بانتظار الدفع"
+
+msgid "Back"
+msgstr "رجوع"
+
+msgid "Back to dashboard"
+msgstr "العودة للوحة التحكم"
+
+msgid "Back to login"
+msgstr "العودة لتسجيل الدخول"
+
+msgid "Billing cycle"
+msgstr "دورة الفوترة"
+
+msgid "Can I customise plans?"
+msgstr "هل يمكنني تخصيص الباقات والخطط؟"
+
+msgid "Can I try Mujaddid for free?"
+msgstr "هل يمكنني تجربة مُجدد مجاناً؟"
+
+msgid "Cancel invoice (credit note)"
+msgstr "إلغاء الفاتورة (إشعار دائن)"
+
+msgid "Cancelled"
+msgstr "ملغاة"
+
+msgid "Cannot mark as paid: the invoice is already paid or cancelled"
+msgstr "تعذّر تسجيل الدفع: الفاتورة مدفوعة أو ملغاة"
+
+msgid "Choose a strong password for your account"
+msgstr "اختر كلمة مرور قوية لحسابك"
+
+msgid ""
+"Create invoices and renew subscriptions automatically, with no manual work."
+msgstr "إنشاء فواتير وتجديد الاشتراكات تلقائيًا بدون تدخل يدوي."
+
+msgid ""
+"Create plans, manage invoices, follow renewals and control subscriptions — "
+"all from one smart platform."
+msgstr ""
+"أنشئ خطط، أدر الفواتير، تابع التجديدات، وتحكم في الاشتراكات — كل ذلك من منصة"
+" واحدة ذكية."
+
+msgid "Credit note"
+msgstr "إشعار دائن"
+
+msgid "Credit note for invoice"
+msgstr "إشعار دائن للفاتورة"
+
+msgid "Credit note issued"
+msgstr "تم إصدار الإشعار الدائن"
+
+msgid "Creditable:"
+msgstr "المتبقي:"
+
+msgid "Credited"
+msgstr "إشعار دائن"
+
+msgid ""
+"Define your customers and the plans you offer to organise your work "
+"professionally."
+msgstr "قم بتعريف العملاء والخطط التي تقدمها لتنظيم عملك بشكل احترافي."
+
+msgid "Didn't receive the code?"
+msgstr "لم يصلك الرمز؟"
+
+msgid "Due date"
+msgstr "تاريخ الاستحقاق"
+
+msgid "Enter verification code"
+msgstr "أدخل رمز التحقق"
+
+msgid "Enter your email to receive a verification code"
+msgstr "أدخل بريدك الإلكتروني لإرسال رمز التحقق"
+
+msgid "Everything you need in one place"
+msgstr "كل ما تحتاجه في مكان واحد"
+
+msgid ""
+"Everything you need to manage your subscriptions easily and professionally"
+msgstr "كل ما تحتاجه لإدارة اشتراكاتك بكل سهولة واحتراف"
+
+msgid "Everything you want to know about Mujaddid and how to get started"
+msgstr "كل ما تريد معرفته عن منصة مُجدد وكيفية البدء"
+
+msgid "FAQ"
+msgstr "الأسئلة الشائعة"
+
+msgid "Flexible plans"
+msgstr "خطط مرنة"
+
+msgid "Forgot password"
+msgstr "نسيت كلمة المرور"
+
+msgid "Full control"
+msgstr "تحكم كامل"
+
+msgid "Go to dashboard"
+msgstr "الذهاب للوحة التحكم"
+
+msgid "Have a question? We're here to answer"
+msgstr "لديك استفسار؟ نحن هنا للإجابة"
+
+msgid "How are customers reminded of the renewal date?"
+msgstr "كيف يتم تذكير العملاء بموعد التجديد؟"
+
+msgid "How does it work?"
+msgstr "كيف يعمل؟"
+
+msgid "Invoice created successfully"
+msgstr "تم إنشاء الفاتورة بنجاح"
+
+msgid "Invoice total:"
+msgstr "إجمالي الفاتورة:"
+
+msgid "Invoice type"
+msgstr "نوع الفاتورة"
+
+msgid "Issue credit note"
+msgstr "إصدار الإشعار"
+
+msgid "Issue date"
+msgstr "تاريخ الإصدار"
+
+msgid ""
+"Join now and manage your subscriptions professionally — one platform is "
+"enough."
+msgstr "انضم الآن وابدأ بإدارة اشتراكاتك باحتراف — منصة واحدة تكفي."
+
+msgid "Learn more →"
+msgstr "تعرف أكثر ←"
+
+msgid "Leave empty to credit the full remaining amount"
+msgstr "اتركه فارغاً للمبلغ كاملاً"
+
+msgid ""
+"Link the customer to the right plan and start tracking subscriptions in one "
+"click."
+msgstr "اربط العميل بالباقة المناسبة وابدأ في تتبع الاشتراكات بنقرة واحدة."
+
+msgid "Manual"
+msgstr "يدوية"
+
+msgid "Mark as paid"
+msgstr "تسجيل كمدفوعة"
+
+msgid "Mark this invoice as paid?"
+msgstr "تسجيل هذه الفاتورة كمدفوعة؟"
+
+msgid "Monthly"
+msgstr "شهري"
+
+msgid "Monthly and yearly subscriptions and one-time add-ons, with ease."
+msgstr "اشتراكات شهرية، سنوية، وإضافات لمرة واحدة بكل سهولة."
+
+msgid ""
+"Mujaddid provides automatic dashboard notifications for subscriptions about "
+"to expire, and we are working on sending alerts by email and WhatsApp."
+msgstr ""
+"يوفر مُجدد إشعارات تلقائية في لوحة التحكم لمتابعة الاشتراكات التي قاربت على "
+"الانتهاء، كما نعمل حالياً على إضافة ميزة إرسال التنبيهات عبر البريد "
+"الإلكتروني والواتساب."
+
+msgid "New password"
+msgstr "كلمة المرور الجديدة"
+
+msgid "No invoices yet."
+msgstr "لا توجد فواتير بعد."
+
+msgid "No permission"
+msgstr "لا توجد صلاحية"
+
+msgid "No plans yet."
+msgstr "لا توجد باقات بعد."
+
+msgid "OK"
+msgstr "حسناً"
+
+msgid "Overdue"
+msgstr "متأخرة"
+
+msgid "Paid"
+msgstr "مدفوعة"
+
+msgid "Payment recorded successfully"
+msgstr "تم تسجيل الدفع بنجاح"
+
+msgid "Plan name"
+msgstr "اسم الباقة"
+
+msgid "Plan type"
+msgstr "نوع الباقة"
+
+msgid ""
+"Please contact the Mujaddid platform administration to activate your "
+"account."
+msgstr "يرجى التواصل مع إدارة منصة مُجدد لتفعيل الحساب."
+
+msgid "Price"
+msgstr "السعر"
+
+msgid "Print"
+msgstr "طباعة"
+
+msgid "Professionally"
+msgstr "باحتراف"
+
+msgid "Re-enter the password"
+msgstr "أعد كتابة كلمة المرور"
+
+msgid "Ready to start managing your subscriptions?"
+msgstr "جاهز تبدأ إدارة اشتراكاتك؟"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Refunded by credit note"
+msgstr "مرتجعة بإشعار دائن"
+
+msgid "Register your new account and set up your dashboard with ease."
+msgstr "سجل حسابك الجديد وابدأ في إعداد لوحة التحكم الخاصة بك بكل سهولة."
+
+msgid "Remembered your password?"
+msgstr "تذكرت كلمة المرور؟"
+
+msgid "Required permission:"
+msgstr "الصلاحية المطلوبة:"
+
+msgid "Resend"
+msgstr "إعادة الإرسال"
+
+msgid "Save password"
+msgstr "حفظ كلمة المرور"
+
+msgid "Send verification code"
+msgstr "إرسال رمز التحقق"
+
+msgid "Set new password"
+msgstr "تعيين كلمة مرور جديدة"
+
+msgid "Start managing your subscriptions in minutes"
+msgstr "ابدأ إدارة اشتراكاتك في دقائق معدودة"
+
+msgid "Start now"
+msgstr "ابدأ الآن"
+
+msgid "Start now for free"
+msgstr "ابدأ الآن مجانًا"
+
+msgid "Subscriber"
+msgstr "المشترك"
+
+msgid "Subscription"
+msgstr "الاشتراك"
+
+msgid "The smartest subscription management platform"
+msgstr "منصة إدارة الاشتراكات الأذكى"
+
+msgid "Three simple steps to get started"
+msgstr "ثلاث خطوات بسيطة للبدء"
+
+msgid ""
+"Track statuses, overdue payments and every subscription from a single "
+"dashboard."
+msgstr "راقب الحالات، المتأخرات، وحالة كل اشتراك في لوحة واحدة."
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "Verify code"
+msgstr "تحقق من الرمز"
+
+msgid "We sent a 6-digit code to"
+msgstr "أرسلنا رمزًا مكوّنًا من 6 أرقام إلى"
+
+msgid "Why Mujaddid?"
+msgstr "لماذا مُجدد؟"
+
+msgid "Yearly"
+msgstr "سنوي"
+
+msgid ""
+"Yes, you can start with our free plan, which lets you manage a limited "
+"number of customers and explore all platform features before upgrading to "
+"paid plans."
+msgstr ""
+"نعم، يمكنك البدء بخطتنا المجانية التي تتيح لك إدارة عدد محدود من العملاء "
+"والتعرف على كافة مميزات المنصة قبل الترقية للخطط المدفوعة."
+
+msgid "You do not have permission"
+msgstr "ليس لديك صلاحية"
+
+msgid "You do not have permission to access this page"
+msgstr "ليس لديك صلاحية للوصول إلى هذه الصفحة"
+
+msgid "Your account is not active"
+msgstr "حسابك غير مفعّل"
+
+msgid "Account inactive"
+msgstr "الحساب غير مفعّل"

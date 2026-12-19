@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.db import transaction
 from django.db.models import Q
 
@@ -63,7 +64,7 @@ def new_invoice(request):
             with transaction.atomic():
                 invoice.save()
                 record_issued(invoice, request.user)
-            return toast_response("تم إنشاء الفاتورة بنجاح", type="success")
+            return toast_response(_("Invoice created successfully"), type="success")
     else:
         form = InvoiceForm(organization=org, initial={
             "issue_date": timezone.localdate(),
@@ -122,8 +123,8 @@ def mark_paid_view(request, invoice_id):
     try:
         mark_invoice_paid(invoice, user=request.user)
     except PaymentError:
-        return toast_response("تعذّر تسجيل الدفع: الفاتورة مدفوعة أو ملغاة / Cannot mark paid", type="error", close_modal=False)
-    return toast_response("تم تسجيل الدفع بنجاح", type="success", close_modal=False)
+        return toast_response(_("Cannot mark as paid: the invoice is already paid or cancelled"), type="error", close_modal=False)
+    return toast_response(_("Payment recorded successfully"), type="success", close_modal=False)
 
 
 @require_permission("billing.credit")
@@ -143,7 +144,7 @@ def credit_note_view(request, invoice_id):
         except PaymentError as exc:
             form.add_error(None, str(exc))
         else:
-            return toast_response("تم إصدار الإشعار الدائن / Credit note issued", type="success")
+            return toast_response(_("Credit note issued"), type="success")
     return render(request, "billing/credit_note_modal.html", {"form": form, "invoice": invoice})
 
 

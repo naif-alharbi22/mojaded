@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تحقق من الرمز | مُجدد</title>
+  <title>{% trans "Verify code" %} | {% trans "Mujaddid" %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -155,10 +155,10 @@
   <header>
     <nav class="nav">
       <div class="nav-inner">
-        <a href="{% url 'landing' %}" class="logo">مُجدد</a>
+        <a href="{% url 'landing' %}" class="logo">{% trans "Mujaddid" %}</a>
         <div class="nav-links">
-          <a class="btn-ghost" href="{% url 'login' %}">تسجيل الدخول</a>
-          <a class="btn-green" href="{% url 'register' %}">إنشاء حساب</a>
+          <a class="btn-ghost" href="{% url 'login' %}">{% trans "Log in" %}</a>
+          <a class="btn-green" href="{% url 'register' %}">{% trans "Create account" %}</a>
         </div>
       </div>
     </nav>
@@ -170,9 +170,9 @@
       <div class="auth-icon">📩</div>
 
       <div class="auth-logo">
-        <span class="auth-logo-name">أدخل رمز التحقق</span>
+        <span class="auth-logo-name">{% trans "Enter verification code" %}</span>
         <span class="auth-logo-sub">
-          أرسلنا رمزًا مكوّنًا من 6 أرقام إلى<br>
+          {% trans "We sent a 6-digit code to" %}<br>
           <strong>{{ email }}</strong>
         </span>
       </div>
@@ -198,19 +198,19 @@
           <input class="code-box" type="text" inputmode="numeric" maxlength="1">
         </div>
 
-        <button type="submit" class="btn-submit">تحقق من الرمز</button>
+        <button type="submit" class="btn-submit">{% trans "Verify code" %}</button>
       </form>
 
       <div class="auth-footer">
-        لم يصلك الرمز؟
-        <a href="{% url 'forgot_password' %}">إعادة الإرسال</a>
+        {% trans "Didn't receive the code?" %}
+        <a href="{% url 'forgot_password' %}">{% trans "Resend" %}</a>
       </div>
 
     </div>
   </main>
 
   <footer class="site-footer">
-    © 2026 مُجدد — جميع الحقوق محفوظة
+    © 2026 {% trans "Mujaddid" %} — {% trans "All rights reserved" %}
   </footer>
 
   <script>

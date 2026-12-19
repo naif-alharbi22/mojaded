@@ -6,7 +6,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مُجدد | إدارة الاشتراكات</title>
+  <title>{% trans "Mujaddid" %} | {% trans "Subscription management" %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -74,16 +74,16 @@
   <header>
     <nav class="sticky top-0 z-[100] bg-[#07090d]/85 backdrop-blur-[14px] border-b border-[#00c98d]/10">
       <div class="flex justify-between items-center px-4 md:px-10 py-4 max-w-[1120px] mx-auto">
-        <span class="text-[22px] font-bold text-[#00c98d] tracking-[-0.5px]">مُجدد</span>
+        <span class="text-[22px] font-bold text-[#00c98d] tracking-[-0.5px]">{% trans "Mujaddid" %}</span>
         <div class="flex gap-2.5 items-center">
           {% if request.user.is_authenticated %}
           <a class="px-[22px] py-2 rounded-lg text-sm font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[1px] active:translate-y-0"
-            href="{% url 'dashboard:dashboard' %}">لوحة التحكم</a>
+            href="{% url 'dashboard:dashboard' %}">{% trans "Dashboard" %}</a>
           {% else %}
           <a class="px-5 py-2 border border-[#00c98d]/20 rounded-lg text-sm bg-transparent cursor-pointer inline-block transition-colors duration-200 text-[#dff5ec] hover:border-[#00c98d] hover:bg-[#00c98d]/[6%]"
-            href="{% url 'login' %}">تسجيل الدخول</a>
+            href="{% url 'login' %}">{% trans "Log in" %}</a>
           <a class="px-[22px] py-2 rounded-lg text-sm font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[1px] active:translate-y-0"
-            href="{% url 'register' %}">إنشاء حساب</a>
+            href="{% url 'register' %}">{% trans "Create account" %}</a>
           {% endif %}
         </div>
       </div>
@@ -94,39 +94,34 @@
   <section
     class="min-h-[92vh] md:min-h-[auto] grid grid-cols-1 md:grid-cols-2 gap-[3rem] items-center p-[3.5rem_1.25rem_3rem] md:p-[5rem_2.5rem_4rem] max-w-[1120px] mx-auto">
 
-    <!-- النص — يمين -->
+    <!-- section -->
     <div class="flex flex-col items-start gap-0">
       <div
         class="inline-flex items-center gap-[8px] bg-[#00c98d]/[8%] text-[#00c98d] text-[13px] font-medium px-[16px] py-[6px] rounded-full mb-[1.75rem] border border-[#00c98d]/20">
         <span class="w-[7px] h-[7px] rounded-full bg-[#00c98d] animate-pulse"></span>
-        منصة إدارة الاشتراكات الأذكى
+        {% trans "The smartest subscription management platform" %}
       </div>
-      <h1 class="text-[36px] md:text-[54px] font-bold leading-[1.1] tracking-[-1.5px] mb-[1.25rem] text-[#f0fff8]">إدارة
-        الاشتراكات<em class="not-italic text-[#00c98d] block">باحتراف</em></h1>
+      <h1 class="text-[36px] md:text-[54px] font-bold leading-[1.1] tracking-[-1.5px] mb-[1.25rem] text-[#f0fff8]">{% trans "Subscription management" %}<em class="not-italic text-[#00c98d] block">{% trans "Professionally" %}</em></h1>
       <p class="text-[16px] text-[#5d8070] leading-[1.85] mb-[2.25rem] max-w-[430px]">
-        أنشئ خطط، أدر الفواتير، تابع التجديدات،
-        وتحكم في الاشتراكات — كل ذلك من منصة واحدة ذكية.
+        {% trans "Create plans, manage invoices, follow renewals and control subscriptions — all from one smart platform." %}
       </p>
       <div class="flex gap-[12px] items-center flex-wrap">
         {% if request.user.is_authenticated %}
         <a class="px-[34px] py-[14px] rounded-[10px] text-[15px] font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[2px] hover:shadow-[0_8px_30px_rgba(0,201,141,0.25)] active:translate-y-0"
-          href="{% url 'dashboard:dashboard' %}">الذهاب للوحة التحكم</a>
+          href="{% url 'dashboard:dashboard' %}">{% trans "Go to dashboard" %}</a>
         {% else %}
         <a class="px-[34px] py-[14px] rounded-[10px] text-[15px] font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[2px] hover:shadow-[0_8px_30px_rgba(0,201,141,0.25)] active:translate-y-0"
-          href="{% url 'register' %}">ابدأ الآن مجانًا</a>
+          href="{% url 'register' %}">{% trans "Start now for free" %}</a>
         {% endif %}
         <a class="px-[26px] py-[14px] rounded-[10px] text-[15px] border border-[#00c98d]/20 bg-transparent text-[#5d8070] cursor-pointer inline-block transition-colors duration-200 hover:border-[#00c98d] hover:text-[#00c98d]"
-          href="#features">تعرف أكثر ←</a>
+          href="#features">{% trans "Learn more →" %}</a>
       </div>
     </div>
 
-    <!-- البصري — يسار -->
-    <!--
-      لاستخدام صورة حقيقية بدل الكروت العائمة:
-      استبدل كل <div class="relative h-[320px] md:h-[460px] flex items-center justify-center"> بـ:
-	 -->
+    <!-- section -->
+    <!-- section -->
     <div style="border-radius:20px;overflow:hidden;border:1px solid rgba(0,201,141,.2);">
-      <img src="{% static 'images/hero.jfif' %}" alt="لوحة التحكم" style="width:100%;display:block;">
+      <img src="{% static 'images/hero.jfif' %}" alt="{% trans "Dashboard" %}" style="width:100%;display:block;">
     </div>
 
   </section>
@@ -135,11 +130,10 @@
 
   <!-- ─── FEATURES ─── -->
   <section id="features" class="p-[4rem_1.25rem] md:p-[5.5rem_2.5rem] max-w-[1120px] mx-auto">
-    <div class="text-[11px] font-semibold text-[#00c98d] tracking-[0.12em] uppercase text-center mb-[0.6rem]">لماذا
-      مُجدد؟</div>
-    <div class="text-[32px] font-bold tracking-[-1px] text-center mb-[0.5rem] text-[#f0fff8]">كل ما تحتاجه في مكان واحد
+    <div class="text-[11px] font-semibold text-[#00c98d] tracking-[0.12em] uppercase text-center mb-[0.6rem]">{% trans "Why Mujaddid?" %}</div>
+    <div class="text-[32px] font-bold tracking-[-1px] text-center mb-[0.5rem] text-[#f0fff8]">{% trans "Everything you need in one place" %}
     </div>
-    <div class="text-[15px] text-[#5d8070] text-center mb-[3rem]">كل ما تحتاجه لإدارة اشتراكاتك بكل سهولة واحتراف</div>
+    <div class="text-[15px] text-[#5d8070] text-center mb-[3rem]">{% trans "Everything you need to manage your subscriptions easily and professionally" %}</div>
 
     <div
       class="grid grid-cols-1 md:grid-cols-3 gap-[1px] bg-[#00c98d]/10 border border-[#00c98d]/10 rounded-[18px] overflow-hidden">
@@ -153,8 +147,8 @@
             <path d="M6 15h4" />
           </svg>
         </div>
-        <h3 class="text-[16px] font-semibold mb-2 text-[#f0fff8]">فواتير تلقائية</h3>
-        <p class="text-[13.5px] text-[#5d8070] leading-[1.75]">إنشاء فواتير وتجديد الاشتراكات تلقائيًا بدون تدخل يدوي.
+        <h3 class="text-[16px] font-semibold mb-2 text-[#f0fff8]">{% trans "Automatic invoices" %}</h3>
+        <p class="text-[13.5px] text-[#5d8070] leading-[1.75]">{% trans "Create invoices and renew subscriptions automatically, with no manual work." %}
         </p>
       </div>
 
@@ -166,8 +160,8 @@
             <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
           </svg>
         </div>
-        <h3 class="text-[16px] font-semibold mb-2 text-[#f0fff8]">خطط مرنة</h3>
-        <p class="text-[13.5px] text-[#5d8070] leading-[1.75]">اشتراكات شهرية، سنوية، وإضافات لمرة واحدة بكل سهولة.</p>
+        <h3 class="text-[16px] font-semibold mb-2 text-[#f0fff8]">{% trans "Flexible plans" %}</h3>
+        <p class="text-[13.5px] text-[#5d8070] leading-[1.75]">{% trans "Monthly and yearly subscriptions and one-time add-ons, with ease." %}</p>
       </div>
 
       <div
@@ -178,8 +172,8 @@
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
           </svg>
         </div>
-        <h3 class="text-[16px] font-semibold mb-2 text-[#f0fff8]">تحكم كامل</h3>
-        <p class="text-[13.5px] text-[#5d8070] leading-[1.75]">راقب الحالات، المتأخرات، وحالة كل اشتراك في لوحة واحدة.
+        <h3 class="text-[16px] font-semibold mb-2 text-[#f0fff8]">{% trans "Full control" %}</h3>
+        <p class="text-[13.5px] text-[#5d8070] leading-[1.75]">{% trans "Track statuses, overdue payments and every subscription from a single dashboard." %}
         </p>
       </div>
     </div>
@@ -189,9 +183,9 @@
 
   <!-- ─── HOW IT WORKS ─── -->
   <section id="how-it-works" class="p-[4rem_1.25rem] md:p-[5.5rem_2.5rem] max-w-[1120px] mx-auto">
-    <div class="text-[11px] font-semibold text-[#00c98d] tracking-[0.12em] uppercase text-center mb-[0.6rem]">كيف يعمل؟</div>
-    <div class="text-[32px] font-bold tracking-[-1px] text-center mb-[0.5rem] text-[#f0fff8]">ثلاث خطوات بسيطة للبدء</div>
-    <div class="text-[15px] text-[#5d8070] text-center mb-[4.5rem]">ابدأ إدارة اشتراكاتك في دقائق معدودة</div>
+    <div class="text-[11px] font-semibold text-[#00c98d] tracking-[0.12em] uppercase text-center mb-[0.6rem]">{% trans "How does it work?" %}</div>
+    <div class="text-[32px] font-bold tracking-[-1px] text-center mb-[0.5rem] text-[#f0fff8]">{% trans "Three simple steps to get started" %}</div>
+    <div class="text-[15px] text-[#5d8070] text-center mb-[4.5rem]">{% trans "Start managing your subscriptions in minutes" %}</div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 relative">
       <!-- Step 1 -->
@@ -205,8 +199,8 @@
             <line x1="16" y1="11" x2="22" y2="11" />
           </svg>
         </div>
-        <h3 class="text-lg font-bold text-[#f0fff8] mb-3">إنشاء حساب</h3>
-        <p class="text-[14px] text-[#5d8070] leading-relaxed max-w-[220px]">سجل حسابك الجديد وابدأ في إعداد لوحة التحكم الخاصة بك بكل سهولة.</p>
+        <h3 class="text-lg font-bold text-[#f0fff8] mb-3">{% trans "Create account" %}</h3>
+        <p class="text-[14px] text-[#5d8070] leading-relaxed max-w-[220px]">{% trans "Register your new account and set up your dashboard with ease." %}</p>
       </div>
 
       <!-- Step 2 -->
@@ -220,8 +214,8 @@
             <path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
         </div>
-        <h3 class="text-lg font-bold text-[#f0fff8] mb-3">إضافة العميل والباقة</h3>
-        <p class="text-[14px] text-[#5d8070] leading-relaxed max-w-[220px]">قم بتعريف العملاء والخطط التي تقدمها لتنظيم عملك بشكل احترافي.</p>
+        <h3 class="text-lg font-bold text-[#f0fff8] mb-3">{% trans "Add the customer and plan" %}</h3>
+        <p class="text-[14px] text-[#5d8070] leading-relaxed max-w-[220px]">{% trans "Define your customers and the plans you offer to organise your work professionally." %}</p>
       </div>
 
       <!-- Step 3 -->
@@ -232,46 +226,46 @@
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>
-        <h3 class="text-lg font-bold text-[#f0fff8] mb-3">إضافة اشتراك</h3>
-        <p class="text-[14px] text-[#5d8070] leading-relaxed max-w-[220px]">اربط العميل بالباقة المناسبة وابدأ في تتبع الاشتراكات بنقرة واحدة.</p>
+        <h3 class="text-lg font-bold text-[#f0fff8] mb-3">{% trans "Add a subscription" %}</h3>
+        <p class="text-[14px] text-[#5d8070] leading-relaxed max-w-[220px]">{% trans "Link the customer to the right plan and start tracking subscriptions in one click." %}</p>
       </div>
     </div>
   <div class="h-[1px] bg-gradient-to-r from-transparent via-[#00c98d]/20 to-transparent mx-5 md:mx-10"></div>
 
   <!-- ─── FAQ ─── -->
   <section id="faq" class="p-[4rem_1.25rem] md:p-[5.5rem_2.5rem] max-w-[850px] mx-auto">
-    <div class="text-[11px] font-semibold text-[#00c98d] tracking-[0.12em] uppercase text-center mb-[0.6rem]">الأسئلة الشائعة</div>
-    <div class="text-[32px] font-bold tracking-[-1px] text-center mb-[0.5rem] text-[#f0fff8]">لديك استفسار؟ نحن هنا للإجابة</div>
-    <div class="text-[15px] text-[#5d8070] text-center mb-[4rem]">كل ما تريد معرفته عن منصة مُجدد وكيفية البدء</div>
+    <div class="text-[11px] font-semibold text-[#00c98d] tracking-[0.12em] uppercase text-center mb-[0.6rem]">{% trans "FAQ" %}</div>
+    <div class="text-[32px] font-bold tracking-[-1px] text-center mb-[0.5rem] text-[#f0fff8]">{% trans "Have a question? We're here to answer" %}</div>
+    <div class="text-[15px] text-[#5d8070] text-center mb-[4rem]">{% trans "Everything you want to know about Mujaddid and how to get started" %}</div>
 
     <div class="space-y-3">
       <div class="collapse collapse-plus bg-[#0c1117] border border-[#00c98d]/10 rounded-2xl transition-all duration-300 hover:border-[#00c98d]/30 group">
         <input type="checkbox" /> 
         <div class="collapse-title text-[17px] font-bold text-[#f0fff8] group-hover:text-[#00c98d] transition-colors">
-          هل يمكنني تجربة مُجدد مجاناً؟
+          {% trans "Can I try Mujaddid for free?" %}
         </div>
         <div class="collapse-content text-[15px] text-[#5d8070] leading-relaxed"> 
-          <p class="pt-2">نعم، يمكنك البدء بخطتنا المجانية التي تتيح لك إدارة عدد محدود من العملاء والتعرف على كافة مميزات المنصة قبل الترقية للخطط المدفوعة.</p>
+          <p class="pt-2">{% trans "Yes, you can start with our free plan, which lets you manage a limited number of customers and explore all platform features before upgrading to paid plans." %}</p>
         </div>
       </div>
 
       <div class="collapse collapse-plus bg-[#0c1117] border border-[#00c98d]/10 rounded-2xl transition-all duration-300 hover:border-[#00c98d]/30 group">
         <input type="checkbox" /> 
         <div class="collapse-title text-[17px] font-bold text-[#f0fff8] group-hover:text-[#00c98d] transition-colors">
-          كيف يتم تذكير العملاء بموعد التجديد؟
+          {% trans "How are customers reminded of the renewal date?" %}
         </div>
         <div class="collapse-content text-[15px] text-[#5d8070] leading-relaxed"> 
-          <p class="pt-2">يوفر مُجدد إشعارات تلقائية في لوحة التحكم لمتابعة الاشتراكات التي قاربت على الانتهاء، كما نعمل حالياً على إضافة ميزة إرسال التنبيهات عبر البريد الإلكتروني والواتساب.</p>
+          <p class="pt-2">{% trans "Mujaddid provides automatic dashboard notifications for subscriptions about to expire, and we are working on sending alerts by email and WhatsApp." %}</p>
         </div>
       </div>
 
       <div class="collapse collapse-plus bg-[#0c1117] border border-[#00c98d]/10 rounded-2xl transition-all duration-300 hover:border-[#00c98d]/30 group">
         <input type="checkbox" /> 
         <div class="collapse-title text-[17px] font-bold text-[#f0fff8] group-hover:text-[#00c98d] transition-colors">
-          هل يمكنني تخصيص الباقات والخطط؟
+          {% trans "Can I customise plans?" %}
         </div>
         <div class="collapse-content text-[15px] text-[#5d8070] leading-relaxed"> 
-          <p class="pt-2">بكل تأكيد، يمكنك إنشاء عدد غير محدود من الباقات بأسعار ومدد مختلفة (شهري، سنوي) وإضافات مخصصة بما يتناسب مع نموذج عملك الخاص.</p>
+          <p class="pt-2">{% trans "Absolutely. You can create an unlimited number of plans with different prices and periods (monthly, yearly) and custom add-ons that fit your business model." %}</p>
         </div>
       </div>
     </div>
@@ -286,17 +280,15 @@
       <div
         class="absolute w-[480px] h-[220px] rounded-full bg-[#00c98d]/[6%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
       </div>
-      <h2 class="text-[26px] md:text-[36px] font-bold text-[#f0fff8] tracking-[-1px] mb-[0.9rem] relative">جاهز تبدأ
-        إدارة اشتراكاتك؟</h2>
-      <p class="text-[15px] text-[#5d8070] mb-[2.25rem] relative">انضم الآن وابدأ بإدارة اشتراكاتك باحتراف — منصة واحدة
-        تكفي.</p>
+      <h2 class="text-[26px] md:text-[36px] font-bold text-[#f0fff8] tracking-[-1px] mb-[0.9rem] relative">{% trans "Ready to start managing your subscriptions?" %}</h2>
+      <p class="text-[15px] text-[#5d8070] mb-[2.25rem] relative">{% trans "Join now and manage your subscriptions professionally — one platform is enough." %}</p>
       <div class="flex gap-[14px] justify-center flex-wrap relative">
         {% if request.user.is_authenticated %}
         <a class="px-[34px] py-[14px] rounded-[10px] text-[15px] font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[2px] hover:shadow-[0_8px_30px_rgba(0,201,141,0.25)] active:translate-y-0"
-          href="{% url 'dashboard:dashboard' %}">الذهاب للوحة التحكم</a>
+          href="{% url 'dashboard:dashboard' %}">{% trans "Go to dashboard" %}</a>
         {% else %}
         <a class="px-[34px] py-[14px] rounded-[10px] text-[15px] font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[2px] hover:shadow-[0_8px_30px_rgba(0,201,141,0.25)] active:translate-y-0"
-          href="{% url 'register' %}">ابدأ الآن</a>
+          href="{% url 'register' %}">{% trans "Start now" %}</a>
         {% endif %}
       </div>
     </div>
@@ -305,7 +297,7 @@
   <!-- ─── FOOTER ─── -->
   <footer
     class="border-t border-[#00c98d]/10 p-[1.5rem_1.25rem] md:p-[1.75rem_2.5rem] max-w-[1120px] mx-auto flex justify-center items-center text-[13px] text-[#5d8070]">
-    <span>© 2026 مُجدد — جميع الحقوق محفوظة</span>
+    <span>© 2026 {% trans "Mujaddid" %} — {% trans "All rights reserved" %}</span>
 
   </footer>
 
