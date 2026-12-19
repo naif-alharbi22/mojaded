@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Reports" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-bold">{% trans "MRR / ARR / Churn report" %}</h1>
+  <div class="flex gap-2">
+    <a href="{% url 'reports:export_subscriptions' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export subscriptions (CSV)" %}</a>
+    <a href="{% url 'reports:export_invoices' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export invoices (CSV)" %}</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">MRR</p><p class="text-2xl font-bold" data-testid="mrr">{{ report.mrr }}</p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">ARR</p><p class="text-2xl font-bold" data-testid="arr">{{ report.arr }}</p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Active" %}</p><p class="text-2xl font-bold">{{ report.active_count }}</p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "New this month" %}</p><p class="text-2xl font-bold">{{ report.new_count }}</p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Churned this month" %}</p><p class="text-2xl font-bold">{{ report.churned_count }}</p></div>
+</div>
+
+<div class="bg-dark3 shadow rounded-lg p-4 mb-6 overflow-x-auto">
+  <h2 class="text-lg font-semibold mb-3">{% trans "Churn by month" %}</h2>
+  <table class="w-full text-sm text-start">
+    <thead><tr class="text-muted"><th class="text-start">{% trans "Month" %}</th><th class="text-start">{% trans "Active at start" %}</th><th class="text-start">{% trans "New" %}</th><th class="text-start">{% trans "Churned" %}</th><th class="text-start">{% trans "Churn rate" %}</th></tr></thead>
+    <tbody>
+    {% for m in report.monthly %}
+      <tr><td>{{ m.month }}</td><td>{{ m.start_active }}</td><td>{{ m.new }}</td><td>{{ m.churned }}</td><td>{% if m.churn_rate is None %}—{% else %}{{ m.churn_rate }}%{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="bg-dark3 shadow rounded-lg p-4 overflow-x-auto">
+  <h2 class="text-lg font-semibold mb-3">{% trans "Revenue by plan" %}</h2>
+  <table class="w-full text-sm text-start">
+    <thead><tr class="text-muted"><th class="text-start">{% trans "Plan" %}</th><th class="text-start">{% trans "Active" %}</th><th class="text-start">MRR</th><th class="text-start">ARR</th></tr></thead>
+    <tbody>
+    {% for r in report.revenue_by_plan %}
+      <tr><td>{{ r.plan }}</td><td>{{ r.count }}</td><td>{{ r.mrr }}</td><td>{{ r.arr }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4" class="text-muted">{% trans "No data" %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

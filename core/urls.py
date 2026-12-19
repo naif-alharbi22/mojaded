@@ -35,6 +35,7 @@ urlpatterns = [
     path("reset-password/", reset_password_view, name="reset_password"),
     path("subscriptions/", include("subscriptions.urls")),
     path("dashboard/", include("dashboard.urls")),
+    path("reports/", include("dashboard.report_urls")),
     path("billing/", include("billing.urls")),
     path("internal/run-renewals/", run_renewals_endpoint, name="run_renewals"),
     path("customers/", include("customers.urls")),
