@@ -16,25 +16,23 @@
             method="get"
             hx-get="{% url 'subscriptions:subscriptions' %}"
             hx-trigger="input delay:500ms from:input[name='search'], change from:select, keyup[key=='Enter']"
-            hx-target="#tbody"
+            hx-target="#tbody-subscriptions"
             hx-swap="innerHTML"
             class="flex items-center gap-2">
 
-            <input type="search"
+            <label for="sub-search" class="sr-only">{% trans "Search" %}</label>
+            <input type="search" id="sub-search"
                 placeholder="بحث..."
-                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-64"
+                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-full sm:w-64"
                 name="search"
                 value="{{ search }}" />
                 
-            <select name="status" class="select select-bordered" style="height: 2.5rem; min-height: 2.5rem;">
+            <label for="sub-status-filter" class="sr-only">{% trans "Status" %}</label>
+            <select id="sub-status-filter" name="status" class="select select-bordered" style="height: 2.5rem; min-height: 2.5rem;">
                 <option value="">الكل (الحالة)</option>
-                <option value="active" {% if status == 'active' %}selected{% endif %}>نشط</option>
-                <option value="pending" {% if status == 'pending' %}selected{% endif %}>بانتظار الدفع</option>
-                <option value="past_due" {% if status == 'past_due' %}selected{% endif %}>متأخر</option>
-                <option value="trial" {% if status == 'trial' %}selected{% endif %}>تجريبي</option>
-                <option value="paused" {% if status == 'paused' %}selected{% endif %}>موقوف مؤقتًا</option>
-                <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>ملغي</option>
-                <option value="expired" {% if status == 'expired' %}selected{% endif %}>منتهي</option>
+                {% for st in status_choices %}
+                <option value="{{ st.id }}" {% if status == st.id|stringformat:"s" %}selected{% endif %}>{{ st.name }}</option>
+                {% endfor %}
             </select>
         </form>
 
@@ -70,9 +68,8 @@
             </tr>
         </thead>
 
-        <tbody class="table-body" id="tbody" hx-trigger="refresh from:body"
-                    hx-get="{% url 'subscriptions:subscriptions' %}" hx-target="this" hx-swap="innerHTML"
-                    hx-include="#filters">
+        <tbody class="table-body" id="tbody-subscriptions" hx-trigger="refresh from:body"
+                    hx-get="{% url 'subscriptions:subscriptions' %}" hx-target="this" hx-swap="innerHTML" hx-include="#filters">
                     {% partialdef content %}
             {% for subscription in subscriptions %}
             <tr>
@@ -80,12 +77,12 @@
                 <td>{{ subscription.customer.name }}</td>
                 <td>{{ subscription.plan.name }}</td>
                 <td>{{ subscription.start_date }}</td>
-                <td>{{ subscription.next_billing_date }}</td>
+                <td>{{ subscription.end_date|default_if_none:"—" }}</td>
                 <td>{{ subscription.amount }}</td>
                 <td>{{ subscription.next_billing_date }}</td>
                 <td>
-                    <span class="badge badge-success text-white">
-                        {{ subscription.get_status_display }}
+                    <span class="badge {{ subscription.status_badge_class }}">
+                        {{ subscription.status.name|default:"—" }}
                     </span>
                 </td>
                 <td>
@@ -129,7 +126,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="8" class="text-center py-4">
+                <td colspan="9" class="text-center py-4">
                     لا توجد اشتراكات بعد.
                 </td>
             </tr>
