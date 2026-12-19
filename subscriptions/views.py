@@ -94,7 +94,6 @@ def new_subscriptions(request):
         form = NewSubscriptionForm(organization=org, initial={
             "start_date": timezone.localdate(),
             "status": "active",
-            "subscription_type": "monthly",
             "duration_months": 1,
         })
 
@@ -103,7 +102,7 @@ def new_subscriptions(request):
         "customers": Customer.objects.for_org(org),
         "plans": Plan.objects.for_org(org),
         "status_choices": SubscriptionStatus.objects.filter(
-            Q(Organization=org) | Q(Organization__isnull=True)
+            Q(organization=org) | Q(organization__isnull=True)
         ).order_by("-is_default", "name"),
         "today": timezone.localdate(),
     }
@@ -164,7 +163,7 @@ def edit_subscription(request, subscription_id):
         "plans": Plan.objects.for_org(org),
         "subscription": subscription,
         "status_choices": SubscriptionStatus.objects.filter(
-            Q(Organization=org) | Q(Organization__isnull=True)
+            Q(organization=org) | Q(organization__isnull=True)
         ).order_by("-is_default", "name"),
         "today": timezone.localdate(),
     }

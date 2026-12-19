@@ -22,11 +22,10 @@ def st(name):
 def sub(org, amount, cycle="monthly", status="active", plan="P", cust="C", duration=1):
     c = Customer.objects.create(organization=org, name=cust)
     p = Plan.objects.get_or_create(
-        organization=org, name=plan,
+        organization=org, name=plan if plan != "P" else f"P-{amount}-{cycle}",
         defaults={"amount": amount, "billing_cycle": cycle})[0]
     return Subscription.objects.create(
-        organization=org, customer=c, plan=p, amount=Decimal(amount),
-        subscription_type=cycle, duration_months=duration,
+        organization=org, customer=c, plan=p, duration_months=duration,
         start_date=date(2026, 1, 1), status=st(status))
 
 

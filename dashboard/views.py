@@ -49,7 +49,7 @@ def view_dashboard(request):
     monthly_revenue = subs.filter(
         status__name__iexact="active",
         updated_at__gte=this_month_start,
-    ).aggregate(total=Sum("amount"))["total"] or 0
+    ).aggregate(total=Sum("plan__amount"))["total"] or 0
 
     last_month_revenue = invoices.filter(
         status="paid",

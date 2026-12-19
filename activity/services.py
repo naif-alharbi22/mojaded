@@ -38,7 +38,7 @@ class ActivityLogService:
             ip_address=ip,
             metadata={
                 "client_name": subscription.customer.name,
-                "plan_name":   subscription.plan.name if subscription.plan else None,
+                "plan_name":   subscription.plan.name,
                 "value":       str(subscription.amount),
                 "end_date":    str(subscription.next_billing_date),
             },
@@ -70,7 +70,7 @@ class ActivityLogService:
             entity_id=subscription.id,
             metadata={
                 "client_name": subscription.customer.name,
-                "plan_name":   subscription.plan.name if subscription.plan else None,
+                "plan_name":   subscription.plan.name,
             },
         )
 

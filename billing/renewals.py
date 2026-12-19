@@ -14,7 +14,7 @@ PAST_DUE = "past_due"
 
 def _past_due_status():
     return SubscriptionStatus.objects.get_or_create(
-        name=PAST_DUE, Organization=None
+        name=PAST_DUE, organization=None
     )[0]
 
 

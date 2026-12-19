@@ -35,9 +35,9 @@ class SubscriptionError(Exception):
 def _status(name, organization):
     qs = SubscriptionStatus.objects.filter(name__iexact=name)
     return (
-        qs.filter(Organization_id=organization.id).first()
-        or qs.filter(Organization__isnull=True).first()
-        or SubscriptionStatus.objects.create(name=name)
+        qs.filter(organization_id=organization.id).first()
+        or qs.filter(organization__isnull=True).first()
+        or SubscriptionStatus.objects.create(name=name, organization=organization)
     )
 
 
@@ -142,15 +142,13 @@ def change_plan(sub, new_plan, *, user=None, today=None):
 
     old_plan = sub.plan
     old_amount = sub.amount
-    old_cycle = old_plan.billing_cycle if old_plan else sub.subscription_type
+    old_cycle = old_plan.billing_cycle
     credit, charge, net = compute_proration(
         old_amount=old_amount, old_cycle=old_cycle, new_amount=new_plan.amount,
         new_cycle=new_plan.billing_cycle, period_end=sub.next_billing_date, today=today,
     )
 
     sub.plan = new_plan
-    sub.amount = new_plan.amount
-    sub.subscription_type = new_plan.billing_cycle
     sub._schedule_snapshot = sub._schedule_values()  # keep next_billing_date as is
     invoice = None
     if net > 0:
@@ -166,7 +164,7 @@ def change_plan(sub, new_plan, *, user=None, today=None):
     sub.save()
 
     _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
-        "plan": {"old": old_plan.name if old_plan else None, "new": new_plan.name},
+        "plan": {"old": old_plan.name, "new": new_plan.name},
         "amount": {"old": str(old_amount), "new": str(new_plan.amount)},
     }, proration={"credit": str(credit), "charge": str(charge), "net": str(net)})
     return invoice, net
@@ -175,7 +173,7 @@ def change_plan(sub, new_plan, *, user=None, today=None):
 # ── Trials ────────────────────────────────────────────────────────────────
 def apply_plan_trial(sub):
     """Start a trial when the plan has trial days: no invoice until trial_end."""
-    days = sub.plan.trial_days if sub.plan else 0
+    days = sub.plan.trial_days
     if not days or sub.trial_end or _is_cancelled(sub):
         return sub
     sub.trial_end = sub.start_date + timedelta(days=days)

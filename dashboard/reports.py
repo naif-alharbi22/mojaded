@@ -25,7 +25,7 @@ def _q(value):
 def monthly_value(sub):
     """Subscription amount normalised to a monthly figure (Decimal)."""
     duration = sub.duration_months or 1
-    months = duration * 12 if sub.subscription_type == "yearly" else duration
+    months = duration * 12 if sub.plan.billing_cycle == "yearly" else duration
     return Decimal(sub.amount or 0) / Decimal(months)
 
 

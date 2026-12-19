@@ -38,8 +38,8 @@ class Plan(models.Model):
         return self.name
 
 class SubscriptionStatus(models.Model):
-    name = models.CharField(max_length=20, unique=True)
-    Organization = models.ForeignKey(
+    name = models.CharField(max_length=20)
+    organization = models.ForeignKey(
         Organization,
         on_delete=models.CASCADE,
         null=True,
@@ -48,6 +48,18 @@ class SubscriptionStatus(models.Model):
     )
     is_default = models.BooleanField(default=False)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "name"], name="uniq_status_name_per_org"
+            ),
+            # System-wide defaults (organization is NULL) are unique by name too.
+            models.UniqueConstraint(
+                fields=["name"], condition=models.Q(organization__isnull=True),
+                name="uniq_system_status_name",
+            ),
+        ]
+
     def __str__(self):
         return self.name
 
@@ -55,10 +67,6 @@ class Subscription(models.Model):
     objects = TenantManager()
 
     
-    TYPE_CHOICES = [
-        ("yearly", _("Yearly")),
-        ("monthly", _("Monthly")),
-    ]
     organization = models.ForeignKey(
         Organization,
         on_delete=models.CASCADE,
@@ -70,15 +78,12 @@ class Subscription(models.Model):
         on_delete=models.CASCADE,
         related_name="subscriptions"
     )
-    subscription_type = models.CharField(max_length=50, default="monthly", choices=TYPE_CHOICES)
+    # The plan is the single source of the billing cycle and the price.
     plan = models.ForeignKey(
         Plan,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
+        on_delete=models.PROTECT,
+        related_name="subscriptions",
     )
-
-    amount = models.DecimalField(max_digits=10, decimal_places=2 , default=0)
 
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -109,11 +114,19 @@ class Subscription(models.Model):
         on_delete=models.SET_NULL, related_name="subscriptions",
     )
 
-    _SCHEDULE_FIELDS = ("start_date", "duration_months", "subscription_type")
+    _SCHEDULE_FIELDS = ("start_date", "duration_months", "plan_id")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._schedule_snapshot = self._schedule_values()
+
+    @property
+    def subscription_type(self):
+        return self.plan.billing_cycle if self.plan_id else "monthly"
+
+    @property
+    def amount(self):
+        return self.plan.amount if self.plan_id else 0
 
     def _schedule_values(self):
         return tuple(self.__dict__.get(f) for f in self._SCHEDULE_FIELDS)

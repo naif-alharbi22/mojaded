@@ -142,13 +142,13 @@ def _mark_invoice_paid(invoice, user=None):
 
     statuses = SubscriptionStatus.objects.filter(name__iexact="active")
     active = (
-        statuses.filter(Organization_id=invoice.organization_id).first()
-        or statuses.filter(Organization__isnull=True).first()
+        statuses.filter(organization_id=invoice.organization_id).first()
+        or statuses.filter(organization__isnull=True).first()
     )
     if active is not None:
         subscription.status = active
 
-    cycle = subscription.plan.billing_cycle if subscription.plan else subscription.subscription_type
+    cycle = subscription.plan.billing_cycle
     base = subscription.next_billing_date or timezone.localdate()
     if cycle == "monthly":
         subscription.next_billing_date = base + relativedelta(months=1)

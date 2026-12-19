@@ -19,9 +19,9 @@ def test_subscription_shortcuts_do_not_crash_and_use_customer():
     assert all(l.metadata["client_name"] == "Cust" for l in logs)
 
 
-def test_created_log_works_without_plan():
+def test_created_log_records_plan_name_and_value():
     org, owner = make_org()
     sub = make_subscription(org)
-    sub.plan = None
     ActivityLogService.subscription_created(org.id, sub, owner)
-    assert ActivityLog.objects.get().metadata["plan_name"] is None
+    meta = ActivityLog.objects.get().metadata
+    assert meta["plan_name"] == sub.plan.name and meta["value"] == str(sub.amount)
