@@ -38,6 +38,9 @@
   </p>
 
   <table class="totals">
+    {% if invoice.discount_amount %}
+    <tr><th>الخصم / Discount{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</th><td class="num">-{{ invoice.discount_amount }}</td></tr>
+    {% endif %}
     <tr><th>المجموع قبل الضريبة / Subtotal</th><td class="num">{{ invoice.subtotal }}</td></tr>
     <tr><th>ضريبة القيمة المضافة / VAT ({{ invoice.vat_rate|floatformat:"-2" }}%)</th><td class="num">{{ invoice.tax_amount }}</td></tr>
     <tr><th>الإجمالي / Total</th><td class="num"><strong>{{ invoice.total }}</strong></td></tr>

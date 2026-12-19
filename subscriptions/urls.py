@@ -9,6 +9,7 @@ urlpatterns = [
     path("edit-subscription/<int:subscription_id>/", views.edit_subscription, name="edit_subscription"),
     path("cancel-subscription/<int:subscription_id>/", views.cancel_subscription_view, name="cancel_subscription"),
     path("change-plan/<int:subscription_id>/", views.change_plan_view, name="change_plan"),
+    path("apply-coupon/<int:subscription_id>/", views.apply_coupon_view, name="apply_coupon"),
     path("plans/", views.plans_view, name="plans"),
     path("plans/new/", views.new_plan, name="new_plan"),
     path("plans/edit/<int:plan_id>/", views.edit_plan, name="edit_plan"),

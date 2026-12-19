@@ -6,7 +6,7 @@ from django.utils import timezone
 from billing.models import Invoice
 from billing.services import create_invoice
 from subscriptions.models import Subscription, SubscriptionStatus
-from subscriptions.services import finalize_scheduled_cancellation
+from subscriptions.services import convert_trial, finalize_scheduled_cancellation
 
 GRACE_DAYS = 7
 PAST_DUE = "past_due"
@@ -37,6 +37,24 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
         .select_related("organization")
         .order_by("id")
     )
+    trials = (
+        Subscription.objects.filter(
+            status__name__iexact="trialing", trial_end__lte=today
+        ).order_by("id")
+    )
+    converted = 0
+    for sub in trials:
+        with transaction.atomic():
+            sub = Subscription.objects.select_for_update().get(pk=sub.pk)
+            if sub.status and sub.status.name.lower() == "trialing":
+                if sub.cancel_at_period_end:
+                    finalize_scheduled_cancellation(sub)
+                    cancelled += 1
+                else:
+                    convert_trial(sub)
+                    created += 1
+                    converted += 1
+
     for sub in due:
         with transaction.atomic():
             sub = Subscription.objects.select_for_update().get(pk=sub.pk)
@@ -69,4 +87,5 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
             overdue += 1
 
     return {"invoices_created": created, "invoices_overdue": overdue,
-            "subscriptions_cancelled": cancelled}
+            "subscriptions_cancelled": cancelled,
+            "trials_converted": converted}
