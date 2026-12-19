@@ -25,6 +25,7 @@ from core.views import (
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("i18n/", include("django.conf.urls.i18n")),
     path("healthz/", healthz, name="healthz"),
     path("", landing_page, name="landing"),
     path("login/", login_view, name="login"),

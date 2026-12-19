@@ -1,6 +1,7 @@
+{% load i18n %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,6 +77,7 @@
 
 </head>
 <body class="font-['Cairo',sans-serif] bg-[#07090d] text-[#dff5ec] min-h-screen flex flex-col dir-rtl antialiased">
+<div class="fixed top-3 end-3 z-50">{% include "components/_lang_switcher.html" %}</div>
 
   <!-- ─── NAV ─── -->
   <header>

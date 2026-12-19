@@ -1,8 +1,12 @@
+import zoneinfo
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.conf import settings
 from django.utils import timezone
 
+
+
+DEFAULT_TIMEZONE = "Asia/Riyadh"
 
 
 class TenantMiddleware:
@@ -78,12 +82,21 @@ class PlatformAccessMiddleware:
         return self.get_response(request)
     
 
-class FixedTimezoneMiddleware:
+class OrganizationTimezoneMiddleware:
+    """Activate the current organization's time zone (default Asia/Riyadh)."""
+
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        timezone.activate("Asia/Riyadh")  
-        response = self.get_response(request)
-        timezone.deactivate()
-        return response
+        user = getattr(request, "user", None)
+        org = getattr(user, "organization", None) if user is not None else None
+        name = getattr(org, "timezone", None) or DEFAULT_TIMEZONE
+        try:
+            timezone.activate(zoneinfo.ZoneInfo(name))
+        except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+            timezone.activate(zoneinfo.ZoneInfo(DEFAULT_TIMEZONE))
+        try:
+            return self.get_response(request)
+        finally:
+            timezone.deactivate()

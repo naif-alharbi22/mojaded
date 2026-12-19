@@ -9,7 +9,7 @@ from subscriptions.models import SubscriptionStatus
 class OrganizationForm(forms.ModelForm):
     class Meta:
         model = Organization
-        fields = ["name", "seller_name", "vat_number", "vat_rate"]
+        fields = ["name", "seller_name", "vat_number", "vat_rate", "timezone"]
 
 
 class NewUserForm(forms.Form):

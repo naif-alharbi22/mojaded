@@ -1,10 +1,11 @@
-{% load static %}
+{% load i18n %}
+{% load static i18n %}
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}مُجدد{% endblock %} | إدارة الاشتراكات</title>
+    <title>{% block title %}{% trans 'Mujaddid' %}{% endblock %} | {% trans 'Subscription management' %}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,8 +82,7 @@
     @layer base {
       body {
         @apply font-cairo bg-dark text-textMain antialiased;
-        direction: rtl;
-      }
+              }
     }
     @layer components {
       /* Minimal essential overrides */
@@ -98,7 +98,7 @@
       .text-neutral-800 { @apply !text-white; }
       .text-gray-500 { @apply !text-muted; }
 
-      .table th, .table td { @apply border-b border-g/10 py-3.5 px-4 text-right text-sm; }
+      .table th, .table td { @apply border-b border-g/10 py-3.5 px-4 text-start text-sm; }
       .table thead { @apply bg-black/25; }
       .table thead th { @apply text-[11px] font-semibold tracking-wider text-muted uppercase border-b border-g/20; }
       .table tbody tr { @apply transition-colors hover:bg-g/[4.5%]; }
@@ -121,24 +121,26 @@
     <div class="flex min-h-screen">
 
       <!-- ─── SIDEBAR ─── -->
-      <aside id="sidebar" class="fixed inset-y-0 start-0 z-50 w-[272px] bg-dark2 border-e border-g/10 flex flex-col translate-x-full lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 transition-transform duration-300 [&.open]:translate-x-0">
+      <aside id="sidebar" class="fixed inset-y-0 start-0 z-50 w-[272px] bg-dark2 border-e border-g/10 flex flex-col ltr:-translate-x-full rtl:translate-x-full lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 transition-transform duration-300 [&.open]:translate-x-0">
 
         <!-- Logo -->
         <div class="p-[1.25rem_1.5rem] flex justify-between items-center border-b border-g/10">
-          <span class="text-[20px] font-bold text-g tracking-[-0.5px]">مُجدد</span>
+          <span class="text-[20px] font-bold text-g tracking-[-0.5px]">{% trans 'Mujaddid' %}</span>
         </div>
+
+        <div class="px-6 py-3 border-b border-g/10">{% include "components/_lang_switcher.html" %}</div>
 
         <!-- Menu -->
         <div class="flex-1 p-[1.5rem_1rem] overflow-y-auto flex flex-col gap-6">
 
           <!-- الرئيسية -->
           <div>
-            <p class="text-[11px] font-semibold text-muted2 tracking-widest uppercase mb-2 px-2">الرئيسية</p>
+            <p class="text-[11px] font-semibold text-muted2 tracking-widest uppercase mb-2 px-2">{% trans 'Home' %}</p>
             <ul class="list-none flex flex-col gap-0.5">
               <li>
                 <a href="{% url 'dashboard:dashboard' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium bg-g/[12%] text-g border border-g/20 cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4">
                   <i data-lucide="home"></i>
-                  <span>لوحة التحكم</span>
+                  <span>{% trans 'Dashboard' %}</span>
                 </a>
               </li>
             </ul>
@@ -146,36 +148,36 @@
 
           <!-- الإدارة -->
           <div>
-            <p class="text-[11px] font-semibold text-muted2 tracking-widest uppercase mb-2 px-2">الإدارة</p>
+            <p class="text-[11px] font-semibold text-muted2 tracking-widest uppercase mb-2 px-2">{% trans 'Management' %}</p>
             <ul class="list-none flex flex-col gap-0.5">
               <li>
                 <a href="{% url 'subscriptions:subscriptions' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium text-muted hover:bg-g/[7%] hover:text-textMain cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4">
                   <i data-lucide="credit-card"></i>
-                  <span>الاشتراكات</span>
+                  <span>{% trans 'Subscriptions' %}</span>
                 </a>
               </li>
               <li>
                 <a href="{% url 'reports:reports' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium text-muted hover:bg-g/[7%] hover:text-textMain cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4">
                   <i data-lucide="bar-chart-3"></i>
-                  <span>التقارير</span>
+                  <span>{% trans 'Reports' %}</span>
                 </a>
               </li>
               <li>
                 <a href="{% url 'customers:customers' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium text-muted hover:bg-g/[7%] hover:text-textMain cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4">
                   <i data-lucide="users"></i>
-                  <span>العملاء</span>
+                  <span>{% trans 'Customers' %}</span>
                 </a>
               </li>
               <li>
                 <a href="{% url 'subscriptions:plans' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium text-muted hover:bg-g/[7%] hover:text-textMain cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4">
                   <i data-lucide="box"></i>
-                  <span>الباقات</span>
+                  <span>{% trans 'Plans' %}</span>
                 </a>
               </li>
               <li>
                 <a href="{% url 'customers:customers' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium text-muted hover:bg-g/[7%] hover:text-textMain cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4">
                   <i data-lucide="puzzle"></i>
-                  <span>الإضافات</span>
+                  <span>{% trans 'Add-ons' %}</span>
                 </a>
               </li>
             </ul>
@@ -184,18 +186,18 @@
           <!-- النظام -->
           <div>
             <div class="h-[1px] bg-g/10 my-1"></div>
-            <p class="text-[11px] font-semibold text-muted2 tracking-widest uppercase mb-2 px-2" style="margin-top:.75rem">النظام</p>
+            <p class="text-[11px] font-semibold text-muted2 tracking-widest uppercase mb-2 px-2" style="margin-top:.75rem">{% trans 'System' %}</p>
             <ul class="list-none flex flex-col gap-0.5">
               <li>
                 <a href="{% url 'setting:view_settings' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium text-muted hover:bg-g/[7%] hover:text-textMain cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4">
                   <i data-lucide="settings"></i>
-                  <span>الإعدادات</span>
+                  <span>{% trans 'Settings' %}</span>
                 </a>
               </li>
               <li>
                 <a href="{% url 'logout' %}" class="flex items-center gap-3 p-[0.55rem_0.75rem] rounded-lg text-sm font-medium text-muted hover:bg-g/[7%] hover:text-textMain cursor-pointer transition-all [&_svg,i]:w-4 [&_svg,i]:h-4" style="color: #e57373;">
                   <i data-lucide="log-out"></i>
-                  <span>تسجيل الخروج</span>
+                  <span>{% trans 'Log out' %}</span>
                 </a>
               </li>
             </ul>
@@ -214,43 +216,43 @@
           </div>
           <div>
             <p class="text-sm font-semibold text-textMain">{{ request.user.username }}</p>
-            <p class="text-[12px] text-muted mt-0.5">حساب نشط</p>
+            <p class="text-[12px] text-muted mt-0.5">{% trans 'Active account' %}</p>
           </div>
         </div>
 
       </aside>
 
       <!-- ─── MOBILE BOTTOM NAV ─── -->
-      <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-dark2/95 backdrop-blur-lg border-t border-g/10 z-50 px-2 pb-safe-area-inset-bottom">
+      <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-dark2/95 backdrop-blur-lg border-t border-g/10 z-50 px-2 pb-safe-area-inset-bottom">
         <ul class="flex items-center justify-around h-16">
           <li>
             <a href="{% url 'dashboard:dashboard' %}" class="flex flex-col items-center gap-1 p-2 {% if request.resolver_match.url_name == 'dashboard' %}text-g{% else %}text-muted{% endif %} transition-colors">
               <i data-lucide="home" class="w-5 h-5"></i>
-              <span class="text-[10px] font-medium">الرئيسية</span>
+              <span class="text-[10px] font-medium">{% trans 'Home' %}</span>
             </a>
           </li>
           <li>
             <a href="{% url 'subscriptions:subscriptions' %}" class="flex flex-col items-center gap-1 p-2 {% if request.resolver_match.url_name == 'subscriptions' %}text-g{% else %}text-muted{% endif %} transition-colors">
               <i data-lucide="credit-card" class="w-5 h-5"></i>
-              <span class="text-[10px] font-medium">الاشتراكات</span>
+              <span class="text-[10px] font-medium">{% trans 'Subscriptions' %}</span>
             </a>
           </li>
           <li>
             <a href="{% url 'customers:customers' %}" class="flex flex-col items-center gap-1 p-2 {% if request.resolver_match.url_name == 'customers' %}text-g{% else %}text-muted{% endif %} transition-colors">
               <i data-lucide="users" class="w-5 h-5"></i>
-              <span class="text-[10px] font-medium">العملاء</span>
+              <span class="text-[10px] font-medium">{% trans 'Customers' %}</span>
             </a>
           </li>
           <li>
             <a href="{% url 'subscriptions:plans' %}" class="flex flex-col items-center gap-1 p-2 {% if request.resolver_match.url_name == 'plans' %}text-g{% else %}text-muted{% endif %} transition-colors">
               <i data-lucide="box" class="w-5 h-5"></i>
-              <span class="text-[10px] font-medium">الباقات</span>
+              <span class="text-[10px] font-medium">{% trans 'Plans' %}</span>
             </a>
           </li>
           <li>
             <a href="{% url 'setting:view_settings' %}" class="flex flex-col items-center gap-1 p-2 {% if request.resolver_match.url_name == 'view_settings' %}text-g{% else %}text-muted{% endif %} transition-colors">
               <i data-lucide="settings" class="w-5 h-5"></i>
-              <span class="text-[10px] font-medium">الإعدادات</span>
+              <span class="text-[10px] font-medium">{% trans 'Settings' %}</span>
             </a>
           </li>
         </ul>
@@ -265,15 +267,15 @@
           <button class="hidden" id="hamburger-btn">
           </button>
 
-          <div class="flex-1 text-[16px] font-bold text-g tracking-[-0.3px]">مُجدد</div>
+          <div class="flex-1 text-[16px] font-bold text-g tracking-[-0.3px]">{% trans 'Mujaddid' %}</div>
 
           <!-- User dropdown -->
           <div class="relative">
             <button class="bg-g/[7%] border border-g/20 rounded-lg p-[0.45rem_1rem] text-[13px] font-medium text-textMain cursor-pointer transition-all hover:bg-g/[12%] hover:border-g/35 font-cairo" onclick="toggleUserMenu()" id="user-menu-btn">
               {{ request.user.username }}
             </button>
-            <div class="hidden [&.show]:block absolute top-[calc(100%+8px)] left-0 bg-dark3 border border-g/20 rounded-[10px] min-width-[140px] overflow-hidden z-[99] shadow-[0_8px_30px_rgba(0,0,0,0.4)]" id="user-dropdown">
-              <a href="{% url 'logout' %}" class="block p-[0.65rem_1rem] text-[13px] text-red-400 transition-colors hover:bg-red-500/10">تسجيل الخروج</a>
+            <div class="hidden [&.show]:block absolute top-[calc(100%+8px)] start-0 bg-dark3 border border-g/20 rounded-[10px] min-width-[140px] overflow-hidden z-[99] shadow-[0_8px_30px_rgba(0,0,0,0.4)]" id="user-dropdown">
+              <a href="{% url 'logout' %}" class="block p-[0.65rem_1rem] text-[13px] text-red-400 transition-colors hover:bg-red-500/10">{% trans 'Log out' %}</a>
             </div>
           </div>
         </nav>
@@ -288,7 +290,7 @@
 
     <!-- Mount points for OOB swaps -->
     <div id="permission-modal-mount"></div>
-    <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-2"></div>
+    <div id="toast-container" class="fixed top-4 end-4 z-[100] space-y-2"></div>
 
     <script>
       // Sidebar toggle
@@ -351,14 +353,14 @@
           if (e.target.hasAttribute('hx-confirm')) {
               e.preventDefault();
               Swal.fire({
-                  title: 'تأكيد الحذف',
+                  title: '{% trans 'Confirm deletion' as t %}{{ t|escapejs }}',
                   text: e.detail.question,
                   icon: 'warning',
                   showCancelButton: true,
                   confirmButtonColor: '#e57373',
                   cancelButtonColor: '#5d8070',
-                  confirmButtonText: 'نعم، حذف',
-                  cancelButtonText: 'إلغاء',
+                  confirmButtonText: '{% trans 'Yes, delete' as t %}{{ t|escapejs }}',
+                  cancelButtonText: '{% trans 'Cancel' as t %}{{ t|escapejs }}',
                   background: 'var(--dark3)',
                   color: 'var(--text)',
               }).then((result) => {

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block title %}الإعدادات{% endblock %}
 
@@ -76,6 +77,12 @@
                                     <label class="text-sm font-medium text-muted px-1">نسبة الضريبة % / VAT rate %</label>
                                     <input type="number" step="0.01" min="0" max="100" name="vat_rate" value="{{ form.vat_rate.value|default:'15.00' }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
                                     {% for e in form.vat_rate.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-muted px-1" for="id_timezone">{% trans 'Time zone' %}</label>
+                                    <input type="text" id="id_timezone" name="timezone" list="tz-list" value="{{ form.timezone.value|default:'Asia/Riyadh' }}" dir="ltr" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    <datalist id="tz-list"><option value="Asia/Riyadh"><option value="Asia/Dubai"><option value="Africa/Cairo"><option value="Europe/London"><option value="UTC"></datalist>
+                                    {% for e in form.timezone.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
                                 </div>
                             </div>
 
