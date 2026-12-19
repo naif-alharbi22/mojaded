@@ -32,11 +32,14 @@ def subscriptions(request):
     if search_query:
         subs = subs.filter(customer__name__icontains=search_query)
     
-    if status_query:
-        subs = subs.filter(status=status_query)
+    if status_query.isdigit():
+        subs = subs.filter(status_id=int(status_query))
 
     context = {
-        "subscriptions": subs,
+        "subscriptions": subs.select_related("status"),
+        "status_choices": SubscriptionStatus.objects.filter(
+            Q(organization=request.organization) | Q(organization__isnull=True)
+        ).order_by("-is_default", "name"),
         "search": search_query,
         "status": status_query,
     }

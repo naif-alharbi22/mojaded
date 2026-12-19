@@ -53,9 +53,8 @@
             </tr>
         </thead>
 
-        <tbody class="table-body" id="tbody" hx-trigger="refresh from:body"
-                    hx-get="{% url 'billing:billing' %}" hx-target="this" hx-swap="innerHTML"
-                    hx-include="#filters">
+        <tbody class="table-body" id="tbody-invoices" hx-trigger="refresh from:body"
+                    hx-get="{% url 'billing:billing' %}" hx-target="this" hx-swap="innerHTML">
             {% partialdef content %}
             {% for invoice in invoices %}
             <tr>
