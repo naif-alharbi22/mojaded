@@ -196,3 +196,33 @@ AUTHENTICATION_BACKENDS = [
 # on the number of reminders sent per invoice.
 DUNNING_SCHEDULE = [-3, 0, 3, 7]
 DUNNING_MAX_ATTEMPTS = 4
+
+
+# Logging: one JSON object per line on stdout (Cloud Run / Vercel friendly).
+LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').strip().upper()
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'json': {'()': 'core.logging.JsonFormatter'},
+    },
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'json'},
+    },
+    'root': {'handlers': ['console'], 'level': LOG_LEVEL},
+    'loggers': {
+        'django.request': {'handlers': ['console'], 'level': 'WARNING', 'propagate': False},
+    },
+}
+
+# Error tracking: enabled only when SENTRY_DSN is set. No PII is sent by default.
+SENTRY_DSN = os.environ.get('SENTRY_DSN', '').strip()
+if SENTRY_DSN:
+    import sentry_sdk
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=os.environ.get('SENTRY_ENVIRONMENT', 'production' if not DEBUG else 'development'),
+        traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0') or 0),
+        send_default_pii=False,
+    )
