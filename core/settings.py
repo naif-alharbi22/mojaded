@@ -96,6 +96,9 @@ TEMPLATES = [
     },
 ]
 
+# Number of trusted reverse-proxy hops that append to X-Forwarded-For (0 = ignore header).
+TRUSTED_PROXY_COUNT = int(os.environ.get('TRUSTED_PROXY_COUNT', '0') or 0)
+
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS', 'localhost,127.0.0.1' if DEBUG else '')
 CSRF_TRUSTED_ORIGINS = _env_list('CSRF_TRUSTED_ORIGINS')
 if not DEBUG and not ALLOWED_HOSTS:

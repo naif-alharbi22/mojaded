@@ -85,31 +85,32 @@
                         <span class="badge badge-ghost badge-sm">{% trans "Cancelled" %}</span>
                     {% endif %}
                 </td>
-                <td class="flex items-center gap-2">
+                <td><div class="flex items-center gap-3">
                     <a href="{% url 'billing:invoice_print' invoice.id %}" target="_blank" title="{% trans "Print" %}" aria-label="{% trans "Print" %}">
-                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
                     </a>
                     {% has_perm "billing.edit" as can_edit_invoice %}
                     {% if can_edit_invoice and invoice.status == "pending" or can_edit_invoice and invoice.status == "overdue" %}
-                    <button
+                    <button type="button"
                         title="{% trans "Mark as paid" %}" aria-label="{% trans "Mark as paid" %}"
                         hx-post="{% url 'billing:mark_paid' invoice.id %}"
                         hx-confirm="{% trans "Mark this invoice as paid?" %}"
                         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                         hx-swap="none">
-                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
                     </button>
                     {% endif %}
                     {% has_perm "billing.credit" as can_credit_invoice %}
                     {% if can_credit_invoice and invoice.remaining_amount > 0 %}
-                    <button
+                    <button type="button" class="text-error hover:text-error/80"
                         title="{% if invoice.status == 'paid' %}{% trans "Credit note" %}{% else %}{% trans "Cancel invoice (credit note)" %}{% endif %}" aria-label="{% if invoice.status == 'paid' %}{% trans "Credit note" %}{% else %}{% trans "Cancel invoice (credit note)" %}{% endif %}"
                         hx-get="{% url 'billing:credit_note' invoice.id %}"
                         hx-target="#main-content"
                         hx-swap="beforeend">
-                        <i data-lucide="file-minus" class="w-4 h-4"></i>
+                        <i data-lucide="file-minus" class="w-4 h-4" aria-hidden="true"></i>
                     </button>
                     {% endif %}
+                    </div>
                 </td>
             </tr>
             {% empty %}

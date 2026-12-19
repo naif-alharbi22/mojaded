@@ -9,6 +9,7 @@ from customers.models import Customer
 from subscriptions.forms import NewSubscriptionForm, PlanForm
 from subscriptions.models import Plan, Subscription, SubscriptionStatus
 from activity.services import ActivityLogService
+from django.db import transaction
 from django.db.models import Q
 from django.utils.translation import gettext as _
 from subscriptions import services
@@ -135,9 +136,17 @@ def edit_plan(request, plan_id):
         return permission_denied_response(request, "plans.edit")
 
     if request.method == "POST":
+        # Snapshot before binding: ModelForm validation mutates the instance.
+        old = {"amount": str(plan.amount), "billing_cycle": plan.billing_cycle}
         form = PlanForm(request.POST, instance=plan)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
+                new = {"amount": str(plan.amount), "billing_cycle": plan.billing_cycle}
+                ActivityLogService.plan_pricing_changed(
+                    request.organization.id, plan, request.user, old, new,
+                    ip=request.META.get("REMOTE_ADDR"),
+                )
             return toast_response(_("Plan updated successfully"), type="success")
     else:
         form = PlanForm(instance=plan)
