@@ -52,6 +52,24 @@
     </div>
   </div>
 
+
+  <div class="grid grid-cols-1 md:grid-cols-3 col-span-1 md:col-span-12 gap-6" data-testid="finance-kpis">
+    <div class="bg-dark3 shadow rounded-lg p-6">
+      <h2 class="text-lg font-semibold mb-4">{% trans "MRR" %}</h2>
+      <p class="text-3xl font-bold">{{ mrr|floatformat:2 }} <span class="text-sm font-normal text-muted">{% trans "SAR" %}</span></p>
+      <p class="text-sm text-muted mt-2">{% trans "Monthly recurring revenue from active subscriptions" %}</p>
+    </div>
+    <div class="bg-dark3 shadow rounded-lg p-6">
+      <h2 class="text-lg font-semibold mb-4">{% trans "Churn (last 30 days)" %}</h2>
+      <p class="text-3xl font-bold">{% if churn_pct is None %}—{% else %}{{ churn_pct|floatformat:1 }}%{% endif %}</p>
+      <p class="text-sm text-muted mt-2">{% blocktrans with lost=churn_lost base=churn_base %}{{ lost }} of {{ base }} customers lost{% endblocktrans %}</p>
+    </div>
+    <div class="bg-dark3 shadow rounded-lg p-6">
+      <h2 class="text-lg font-semibold mb-4">{% trans "Overdue receivables" %}</h2>
+      <p class="text-3xl font-bold">{{ overdue_ar|floatformat:2 }} <span class="text-sm font-normal text-muted">{% trans "SAR" %}</span></p>
+      <p class="text-sm text-muted mt-2">{% trans "Unpaid past-due invoices, net of credit notes" %}</p>
+    </div>
+  </div>
   
   <div class="col-span-1 md:col-span-6">
     <div class="flex-col items-center justify-center gap-6 p-4 bg-dark3 border rounded-lg shadow-sm border-g/10">
