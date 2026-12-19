@@ -1,10 +1,10 @@
 {% load i18n %}
-<dialog id="modal" class="modal modal-open">
+<dialog id="modal" class="modal modal-open" role="dialog" aria-modal="true" aria-labelledby="payments-title">
 
 <div class="modal-box max-w-2xl p-0 overflow-hidden rounded-2xl bg-dark2 border border-g/20 shadow-2xl">
 
     <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
-        <h3 class="text-base font-bold px-4 py-1.5 rounded-lg bg-[#00c98d]/10 text-[#00c98d] border border-[#00c98d]/20">
+        <h3 id="payments-title" class="text-base font-bold px-4 py-1.5 rounded-lg bg-[#00c98d]/10 text-[#00c98d] border border-[#00c98d]/20">
             {% trans "Payments for invoice" %} {{ invoice.display_number }}
         </h3>
         <button type="button" onclick="closeModal(this)" aria-label="{% trans "Close" %}">
@@ -14,23 +14,23 @@
 
     <div class="p-6 space-y-5 bg-dark">
         <p class="text-sm text-muted">
-            {% trans "Invoice total:" %} {{ invoice.remaining_amount }} ·
-            {% trans "Paid" %}: {{ invoice.amount_paid }} ·
-            <strong>{% trans "Balance" %}: {{ invoice.balance }}</strong>
+            {% trans "Invoice total:" %} <bdi dir="ltr" class="tabular-nums">{{ invoice.remaining_amount }}</bdi> ·
+            {% trans "Paid" %}: <bdi dir="ltr" class="tabular-nums">{{ invoice.amount_paid }}</bdi> ·
+            <strong>{% trans "Balance" %}: <bdi dir="ltr" class="tabular-nums">{{ invoice.balance }}</bdi></strong>
         </p>
 
         {% if payments %}
         <div class="overflow-x-auto">
         <table class="table table-sm">
             <thead><tr>
-                <th>{% trans "Date" %}</th><th>{% trans "Amount" %}</th>
+                <th>{% trans "Date" %}</th><th class="text-end">{% trans "Amount" %}</th>
                 <th>{% trans "Method" %}</th><th>{% trans "Reference" %}</th><th></th>
             </tr></thead>
             <tbody>
             {% for p in payments %}
             <tr>
                 <td>{{ p.paid_at|date:"Y-m-d" }}</td>
-                <td class="{% if p.amount < 0 %}text-error{% endif %}">{{ p.amount }}</td>
+                <td class="text-end tabular-nums {% if p.amount < 0 %}text-error{% endif %}"><bdi dir="ltr">{{ p.amount }}</bdi></td>
                 <td>{{ p.get_method_display }}</td>
                 <td>{{ p.reference }}{% if p.is_reversal %} <span class="text-xs text-muted">({% trans "Reversal" %}: {{ p.note }})</span>{% endif %}</td>
                 <td>
@@ -57,13 +57,13 @@
               class="space-y-4 border-t border-g/10 pt-4">
             {% csrf_token %}
             {% if form.non_field_errors %}<div class="alert alert-error text-sm" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="form-control">
                     <label class="label" for="pay-amount"><span class="label-text">{% trans "Amount" %}</span></label>
-                    <input id="pay-amount" type="number" step="0.01" min="0.01" max="{{ invoice.balance }}" name="amount" required
+                    <input id="pay-amount" type="number" step="0.01" min="0.01" max="{{ invoice.balance }}" name="amount" required{% if form.amount.errors %} aria-invalid="true" aria-describedby="pay-amount-error"{% endif %}
                            value="{{ form.amount.value|default:invoice.balance }}"
                            class="bg-dark4 border border-g/20 text-textMain rounded-lg px-4 py-2 w-full" />
-                    {% for e in form.amount.errors %}<span class="text-xs text-error">{{ e }}</span>{% endfor %}
+                    {% for e in form.amount.errors %}<span id="pay-amount-error" class="text-xs text-error">{{ e }}</span>{% endfor %}
                 </div>
                 <div class="form-control">
                     <label class="label" for="pay-method"><span class="label-text">{% trans "Method" %}</span></label>
