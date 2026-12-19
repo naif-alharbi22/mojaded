@@ -9,6 +9,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.conf import settings
 import logging
+import os
 
 from accounts.models import User, PasswordResetCode
 from accounts import throttle
@@ -304,3 +305,20 @@ def send_reset_code_email(user, code):
 def logout_view(request):
     logout(request)
     return redirect("landing")
+
+def healthz(request):
+    """Liveness + real DB round trip. Exposes only the vendor, never secrets."""
+    from django.db import connection
+    from django.http import JsonResponse
+    vendor = connection.vendor
+    try:
+        with connection.cursor() as cur:
+            cur.execute("SELECT 1")
+            cur.fetchone()
+    except Exception:
+        logger.exception("healthz: database unreachable")
+        return JsonResponse({"status": "error", "database": "unreachable", "vendor": vendor}, status=503)
+    if not settings.DEBUG and vendor != "postgresql" and os.environ.get("ALLOW_SQLITE", "").lower() not in ("1", "true"):
+        return JsonResponse({"status": "error", "database": "ok", "vendor": vendor,
+                             "detail": "PostgreSQL required in production"}, status=503)
+    return JsonResponse({"status": "ok", "database": "ok", "vendor": vendor})
