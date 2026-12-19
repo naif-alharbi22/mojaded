@@ -128,6 +128,28 @@ class Subscription(models.Model):
     def amount(self):
         return self.plan.amount if self.plan_id else 0
 
+    @property
+    def end_date(self):
+        """Real end of the subscription, or None while it is still running."""
+        if self.cancelled_at:
+            return timezone.localtime(self.cancelled_at).date()
+        if self.cancel_at_period_end:
+            return self.next_billing_date
+        return None
+
+    @property
+    def status_badge_class(self):
+        name = (self.status.name if self.status_id else "").strip().lower()
+        return {
+            "active": "badge-success",
+            "trial": "badge-info",
+            "pending": "badge-warning",
+            "past_due": "badge-error",
+            "cancelled": "badge-ghost",
+            "expired": "badge-ghost",
+            "paused": "badge-warning",
+        }.get(name.replace(" ", "_"), "badge-ghost")
+
     def _schedule_values(self):
         return tuple(self.__dict__.get(f) for f in self._SCHEDULE_FIELDS)
 
