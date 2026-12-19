@@ -111,7 +111,9 @@ class SubscriptionStatusForm(forms.ModelForm):
         name = self.cleaned_data["name"].strip()
         if not name:
             raise forms.ValidationError("الاسم مطلوب")
-        qs = SubscriptionStatus.objects.filter(name__iexact=name)
+        qs = SubscriptionStatus.objects.filter(
+            name__iexact=name, organization=self.organization
+        )
         if self.instance and self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
@@ -120,7 +122,7 @@ class SubscriptionStatusForm(forms.ModelForm):
 
     def save(self, commit=True):
         status = super().save(commit=False)
-        status.Organization = self.organization
+        status.organization = self.organization
         if commit:
             status.save()
         return status

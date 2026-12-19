@@ -17,7 +17,7 @@ class PlanAdmin(TenantModelAdmin):
 @admin.register(Subscription)
 class SubscriptionAdmin(TenantModelAdmin):
     list_display = ["id", "customer", "plan", "status", "start_date", "next_billing_date", "organization"]
-    list_filter = ["status", "subscription_type"]
+    list_filter = ["status", "plan__billing_cycle"]
     search_fields = ["customer__name"]
     inlines = [SubscriptionAddOnInline]
 

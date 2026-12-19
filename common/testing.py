@@ -18,8 +18,8 @@ def make_subscription(org, cycle="monthly", start=date(2026, 1, 15), status=None
     customer = Customer.objects.create(organization=org, name="Cust")
     plan = Plan.objects.create(organization=org, name="P", amount=10, billing_cycle=cycle)
     return Subscription.objects.create(
-        organization=org, customer=customer, plan=plan, amount=10,
-        subscription_type=cycle, start_date=start, status=status,
+        organization=org, customer=customer, plan=plan,
+        start_date=start, status=status,
     )
 
 

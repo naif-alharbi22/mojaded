@@ -19,7 +19,7 @@
                     </div>
                 </td>
                 <td class="px-6 py-4">
-                    {% if s.Organization_id %}
+                    {% if s.organization_id %}
                         <span class="px-2 py-1 rounded-full bg-g/10 text-g text-[10px] font-bold border border-g/20">خاصة بالمنشأة</span>
                     {% else %}
                         <span class="px-2 py-1 rounded-full bg-white/5 text-muted text-[10px] font-bold border border-white/10">عامة</span>
@@ -34,7 +34,7 @@
                 </td>
                 <td class="px-6 py-4 text-left">
                     <div class="flex items-center justify-end gap-2">
-                        {% if s.Organization_id %}
+                        {% if s.organization_id %}
                         <button class="btn btn-ghost btn-sm text-g hover:bg-g/10"
                             hx-get="{% url 'setting:edit_status' s.id %}"
                             hx-target="#main-content" hx-swap="beforeend"

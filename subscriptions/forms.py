@@ -1,5 +1,7 @@
 from django import forms
-from .models import Plan, Subscription
+from django.db.models import Q
+
+from .models import Plan, Subscription, SubscriptionStatus
 from customers.models import Customer
 
 
@@ -9,10 +11,8 @@ class NewSubscriptionForm(forms.ModelForm):
         fields = [
             "customer",
             "plan",
-            "subscription_type",
             "start_date",
             "duration_months",
-            "amount",
             "status",
             "note",
         ]
@@ -20,7 +20,6 @@ class NewSubscriptionForm(forms.ModelForm):
         widgets = {
             "start_date": forms.DateInput(attrs={"type": "date"}),
             "note": forms.Textarea(attrs={"rows": 3}),
-            "subscription_type": forms.RadioSelect,
         }
 
     def __init__(self, *args, organization=None, **kwargs):
@@ -28,6 +27,9 @@ class NewSubscriptionForm(forms.ModelForm):
         if organization:
             self.fields["customer"].queryset = Customer.objects.for_org(organization)
             self.fields["plan"].queryset = Plan.objects.for_org(organization)
+            self.fields["status"].queryset = SubscriptionStatus.objects.filter(
+                Q(organization=organization) | Q(organization__isnull=True)
+            )
 
 
 class PlanForm(forms.ModelForm):

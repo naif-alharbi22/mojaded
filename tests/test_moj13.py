@@ -21,7 +21,7 @@ def _sub(org, trial_days=0, amount=D("100.00"), start=TODAY):
     plan = Plan.objects.create(organization=org, name="P", amount=amount,
                                billing_cycle="monthly", trial_days=trial_days)
     sub = Subscription.objects.create(organization=org, customer=customer, plan=plan,
-                                      amount=amount, start_date=start)
+                                      start_date=start)
     return services.apply_plan_trial(sub)
 
 

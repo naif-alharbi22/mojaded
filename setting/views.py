@@ -45,7 +45,7 @@ def _roles_qs(organization):
 def _statuses_qs(organization):
     return (
         SubscriptionStatus.objects
-        .filter(Q(Organization=organization) | Q(Organization__isnull=True))
+        .filter(Q(organization=organization) | Q(organization__isnull=True))
         .order_by("-is_default", "name")
     )
 
@@ -284,7 +284,7 @@ def new_status(request):
 @require_permission("settings.edit")
 def edit_status(request, status_id):
     org = request.organization
-    status = SubscriptionStatus.objects.filter(id=status_id, Organization=org).first()
+    status = SubscriptionStatus.objects.filter(id=status_id, organization=org).first()
     if status is None:
         return permission_denied_response(request, "settings.edit")
 
@@ -306,7 +306,7 @@ def edit_status(request, status_id):
 @require_permission("settings.edit")
 def delete_status(request, status_id):
     org = request.organization
-    status = SubscriptionStatus.objects.filter(id=status_id, Organization=org).first()
+    status = SubscriptionStatus.objects.filter(id=status_id, organization=org).first()
     if status is None:
         return permission_denied_response(request, "settings.edit")
     if status.subscription_set.exists():

@@ -62,24 +62,6 @@
         <input type="date" name="start_date" value="{{ form.start_date.value|default:today|date:'Y-m-d' }}" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
     </div>
 
-    <!-- Type -->
-<div class="form-control">
-    <label class="label">
-        <span class="label-text">نوع الاشتراك</span>
-    </label>
-    <div class="flex gap-6 mt-2">
-        <label class="flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="subscription_type" value="monthly" class="radio radio-primary" {% if form.subscription_type.value == "monthly" %}checked{% endif %}>
-            <span>شهري</span>
-        </label>
-
-        <label class="flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="subscription_type" value="yearly" class="radio radio-primary" {% if form.subscription_type.value == "yearly" %}checked{% endif %}>
-            <span>سنوي</span>
-        </label>
-    </div>
-</div>
-
     <!-- Duration -->
     <div class="form-control">
         <label class="label">
@@ -87,15 +69,6 @@
         </label>
         <input type="number" name="duration_months" min="1" 
                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10" value="{{ form.duration_months.value|default:1 }}">
-    </div>
-
-    <!-- Amount -->
-    <div class="form-control">
-        <label class="label">
-            <span class="label-text">المبلغ</span>
-        </label>
-        <input type="number" step="0.01" name="amount" value="{{ form.amount.value|default:0 }}"
-               class="input input-bordered w-full text-left">
     </div>
 
     <!-- Status -->
