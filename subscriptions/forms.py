@@ -33,7 +33,7 @@ class NewSubscriptionForm(forms.ModelForm):
 class PlanForm(forms.ModelForm):
     class Meta:
         model = Plan
-        fields = ["name", "description", "amount", "billing_cycle"]
+        fields = ["name", "description", "amount", "billing_cycle", "trial_days"]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
         }

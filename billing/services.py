@@ -81,6 +81,13 @@ def create_invoice(subscription, user=None):
         due_date=subscription.next_billing_date,
     )
     subtotal = subscription.total_amount
+    coupon = subscription.coupon
+    if coupon is not None:
+        discount = coupon.discount_for(subtotal)
+        if discount > 0:
+            subtotal -= discount
+            invoice.discount_amount = discount
+            invoice.coupon_code = coupon.code
     credit = min(subscription.credit_balance or Decimal("0"), subtotal)
     if credit > 0:
         subtotal -= credit
