@@ -20,6 +20,8 @@ class ActivityLog(models.Model):
         STATUS_CHANGED = "status_changed", "تغيّرت الحالة"
         CREDITED = "credited", "إشعار دائن"
         FAILED   = "failed",   "محاولة فاشلة"
+        REMINDER_SENT = "reminder_sent", "أُرسل تذكير"
+        REMINDER_FAILED = "reminder_failed", "فشل إرسال تذكير"
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", "اشتراك"
