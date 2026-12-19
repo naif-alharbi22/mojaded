@@ -66,7 +66,8 @@
                     {% else %}تعديل{% endif %}
                 </td>
                 <td>{{ invoice.amount }}
-                    {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">إشعار دائن / Credited: −{{ invoice.credited_amount }}</div>{% endif %}
+                    {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">إشعار دائن / Credited: −{{ invoice.credited_amount }}</div>
+                    {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a></div>{% endfor %}{% endif %}
                 </td>
                 <td>{{ invoice.issue_date }}</td>
                 <td>{{ invoice.due_date }}</td>
