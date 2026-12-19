@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load static %}
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="roles-grid-wrap"
      hx-trigger="rolesChanged from:body" hx-get="{% url 'setting:roles_list' %}" hx-target="this" hx-swap="outerHTML">
@@ -8,25 +9,25 @@
                 <i data-lucide="{% if role.is_system %}shield-check{% else %}shield{% endif %}" class="w-6 h-6 text-g"></i>
             </div>
             {% if role.is_system %}
-            <span class="text-[10px] px-2 py-1 rounded-full bg-g/10 text-g border border-g/20 font-bold">نظام</span>
+            <span class="text-[10px] px-2 py-1 rounded-full bg-g/10 text-g border border-g/20 font-bold">{% trans "Built-in" %}</span>
             {% endif %}
         </div>
-        <h3 class="font-bold mb-2">{{ role.name }}</h3>
-        <p class="text-xs text-muted mb-4 min-h-[2.5rem]">{{ role.description|default:"—" }}</p>
+        <h3 class="font-bold mb-2">{{ role.display_name }}</h3>
+        <p class="text-xs text-muted mb-4 min-h-[2.5rem]">{{ role.display_description|default:"—" }}</p>
         <div class="flex items-center justify-between text-[11px]">
-            <span class="text-muted">{{ role.user_count }} مستخدم · {{ role.permissions|length }} صلاحية</span>
+            <span class="text-muted">{% blocktrans with u=role.user_count p=role.permissions|length %}{{ u }} users · {{ p }} permissions{% endblocktrans %}</span>
             <div class="flex items-center gap-3">
                 <button class="text-xs text-g hover:underline"
                     hx-get="{% url 'setting:edit_role' role.id %}"
                     hx-target="#main-content" hx-swap="beforeend">
-                    تعديل
+                    {% trans "Edit" %}
                 </button>
                 {% if not role.is_system %}
                 <button class="text-xs text-red-400 hover:underline"
                     hx-delete="{% url 'setting:delete_role' role.id %}"
-                    hx-confirm="حذف الدور؟"
+                    hx-confirm="{% trans "Delete this role?" %}"
                     hx-swap="none">
-                    حذف
+                    {% trans "Delete" %}
                 </button>
                 {% endif %}
             </div>
@@ -39,6 +40,6 @@
         <div class="w-10 h-10 border border-g/30 rounded-full flex items-center justify-center mb-2">
             <span class="text-xl text-g font-light">+</span>
         </div>
-        <span class="text-sm font-medium">إضافة دور جديد</span>
+        <span class="text-sm font-medium">{% trans "Add new role" %}</span>
     </button>
 </div>

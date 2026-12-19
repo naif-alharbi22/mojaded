@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load static %}
 <dialog id="modal" class="modal modal-open">
 <form method="post"
@@ -8,7 +9,7 @@
 
     <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
         <h3 class="text-base font-bold px-4 py-1.5 rounded-lg bg-[#00c98d]/10 text-[#00c98d] border border-[#00c98d]/20">
-            {% if role %}تعديل دور{% else %}إضافة دور{% endif %}
+            {% if role %}{% trans "Edit role" %}{% else %}{% trans "Add role" %}{% endif %}
         </h3>
         <button type="button" onclick="closeModal(this)"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
@@ -16,13 +17,13 @@
     <div class="p-6 space-y-5 bg-dark">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <label class="label"><span class="label-text">اسم الدور</span></label>
+                <label class="label"><span class="label-text">{% trans "Role name" %}</span></label>
                 <input type="text" name="name" value="{{ form.name.value|default:'' }}" required
                        class="input input-bordered w-full" {% if role.is_system %}readonly{% endif %}>
                 {% if form.name.errors %}<span class="text-red-500 text-xs">{{ form.name.errors.0 }}</span>{% endif %}
             </div>
             <div>
-                <label class="label"><span class="label-text">الوصف</span></label>
+                <label class="label"><span class="label-text">{% trans "Description" %}</span></label>
                 <input type="text" name="description" value="{{ form.description.value|default:'' }}"
                        class="input input-bordered w-full">
             </div>
@@ -30,11 +31,11 @@
 
         <div class="space-y-3">
             <div class="flex items-center justify-between">
-                <h4 class="text-sm font-bold">الصلاحيات</h4>
+                <h4 class="text-sm font-bold">{% trans "Permissions" %}</h4>
                 <div class="text-xs text-muted">
-                    <button type="button" onclick="toggleAllPerms(true)" class="text-g hover:underline">تحديد الكل</button>
+                    <button type="button" onclick="toggleAllPerms(true)" class="text-g hover:underline">{% trans "Select all" %}</button>
                     <span class="mx-1">·</span>
-                    <button type="button" onclick="toggleAllPerms(false)" class="text-muted hover:underline">إلغاء الكل</button>
+                    <button type="button" onclick="toggleAllPerms(false)" class="text-muted hover:underline">{% trans "Clear all" %}</button>
                 </div>
             </div>
 
@@ -62,15 +63,15 @@
 
         {% if role.is_system %}
         <div class="text-xs text-muted bg-dark3 p-3 rounded-lg border border-g/10">
-            هذا دور نظام — يمكنك تعديل صلاحياته لكن لا يمكن حذفه أو إعادة تسميته.
+            {% trans "This is a system role — you can edit its permissions, but it cannot be deleted or renamed." %}
         </div>
         {% endif %}
     </div>
 
     <div class="px-6 py-4 border-t border-g/10 bg-dark3 flex justify-end gap-3">
-        <button type="button" onclick="closeModal(this)" class="px-5 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-textMain">إلغاء</button>
+        <button type="button" onclick="closeModal(this)" class="px-5 py-2.5 rounded-lg text-sm font-medium text-muted hover:text-textMain">{% trans "Cancel" %}</button>
         <button type="submit" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2">
-            {% if role %}حفظ{% else %}إنشاء{% endif %}
+            {% if role %}{% trans "Save" %}{% else %}{% trans "Create" %}{% endif %}
         </button>
     </div>
 </form>

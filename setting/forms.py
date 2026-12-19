@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _, gettext_lazy as _l
 from django import forms
 
 from accounts.models import Role, User
@@ -28,13 +29,13 @@ class NewUserForm(forms.Form):
     def clean_username(self):
         username = self.cleaned_data["username"].strip()
         if User.objects.filter(username__iexact=username).exists():
-            raise forms.ValidationError("اسم المستخدم مستخدم بالفعل")
+            raise forms.ValidationError(_("Username is already taken"))
         return username
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip()
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("البريد الإلكتروني مستخدم بالفعل")
+            raise forms.ValidationError(_("Email is already in use"))
         return email
 
 
@@ -72,12 +73,12 @@ class RoleForm(forms.ModelForm):
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
         if not name:
-            raise forms.ValidationError("الاسم مطلوب")
+            raise forms.ValidationError(_("Name is required"))
         qs = Role.objects.filter(organization=self.organization, name__iexact=name)
         if self.instance and self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise forms.ValidationError("يوجد دور بنفس الاسم")
+            raise forms.ValidationError(_("A role with this name already exists"))
         return name
 
     def save(self, commit=True):
@@ -110,14 +111,14 @@ class SubscriptionStatusForm(forms.ModelForm):
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
         if not name:
-            raise forms.ValidationError("الاسم مطلوب")
+            raise forms.ValidationError(_("Name is required"))
         qs = SubscriptionStatus.objects.filter(
             name__iexact=name, organization=self.organization
         )
         if self.instance and self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
-            raise forms.ValidationError("يوجد حالة بنفس الاسم")
+            raise forms.ValidationError(_("A status with this name already exists"))
         return name
 
     def save(self, commit=True):

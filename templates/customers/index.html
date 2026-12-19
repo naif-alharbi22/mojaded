@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load partials %}
 {% load perms %}
-{% block title %}لوحة التحكم{% endblock %}
+{% block title %}{% trans "Dashboard" %}{% endblock %}
 
 {% block content %}
 <div class="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
-    <h1 class="text-2xl font-bold">العملاء</h1>
+    <h1 class="text-2xl font-bold">{% trans "Customers" %}</h1>
     
     <div class="flex items-center gap-2">
         <form id="filters"
@@ -17,7 +18,7 @@
             class="flex items-center gap-2">
 
             <input type="search"
-                placeholder="بحث..."
+                placeholder="{% trans "Search..." %}"
                 class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-64"
                 name="search"
                 value="{{ search }}" />
@@ -27,7 +28,7 @@
         {% if can_create_customer %}
         <button class="px-5 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 hover:-translate-y-[1px] active:translate-y-0 transition-all flex items-center gap-2 shadow-[0_8px_20px_rgba(0,201,141,0.15)]" hx-get="{% url 'customers:new_customer' %}" hx-target="#main-content" hx-swap="beforeend">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            إضافة عميل جديد
+            {% trans "Add new customer" %}
         </button>
         {% endif %}
     </div>
@@ -37,11 +38,11 @@
     <!-- head -->
     <thead>
       <tr>
-        <th>رقم العميل</th>
-        <th>الاسم</th>
-        <th>البريد الإلكتروني</th>
-        <th>رقم الهاتف</th>
-        <th>تاريخ الانضمام</th>
+        <th>{% trans "Customer no." %}</th>
+        <th>{% trans "Name" %}</th>
+        <th>{% trans "Email" %}</th>
+        <th>{% trans "Phone number" %}</th>
+        <th>{% trans "Join date" %}</th>
         <th></th>
       </tr>
     </thead>
@@ -64,7 +65,7 @@
                             hx-get="{% url 'customers:edit_customer' customer.id %}"
                             hx-target="#main-content"
                             hx-swap="beforeend"
-                            title="تعديل" aria-label="تعديل">
+                            title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -72,9 +73,9 @@
                         {% if can_delete_customer %}
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"
                             hx-delete="{% url 'customers:delete_customer' customer.id %}"
-                            hx-confirm="هل أنت متأكد من حذف العميل؟ لن تستطيع التراجع عن هذه الخطوة."
+                            hx-confirm="{% trans "Are you sure you want to delete this customer? This cannot be undone." %}"
                             hx-swap="none"
-                            title="حذف" aria-label="حذف">
+                            title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -83,7 +84,7 @@
       </tr>
       {% empty %}
       <tr>
-        <td colspan="5" class="text-center py-4">لا يوجد عملاء بعد.</td>
+        <td colspan="5" class="text-center py-4">{% trans "No customers yet." %}</td>
       </tr>
       {% endfor %}
       

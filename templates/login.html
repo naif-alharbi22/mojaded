@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تسجيل الدخول | مُجدد</title>
+  <title>{% trans "Log in" %} | {% trans "Mujaddid" %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -83,10 +83,10 @@
   <header>
     <nav class="sticky top-0 z-[100] bg-[#07090d]/85 backdrop-blur-[14px] border-b border-[#00c98d]/10">
       <div class="flex justify-between items-center px-4 md:px-10 py-4 max-w-[1120px] mx-auto">
-        <a href="{% url 'landing' %}" class="text-[22px] font-bold text-[#00c98d] tracking-[-0.5px]">مُجدد</a>
+        <a href="{% url 'landing' %}" class="text-[22px] font-bold text-[#00c98d] tracking-[-0.5px]">{% trans "Mujaddid" %}</a>
         <div class="flex gap-2.5 items-center">
-          <a class="px-5 py-2 border border-[#00c98d]/20 rounded-lg text-sm bg-[#00c98d]/[6%] cursor-pointer inline-block transition-colors duration-200 text-[#dff5ec] hover:border-[#00c98d] hover:bg-[#00c98d]/[6%]" href="{% url 'login' %}">تسجيل الدخول</a>
-          <a class="px-[22px] py-2 rounded-lg text-sm font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[1px] active:translate-y-0" href="{% url 'register' %}">إنشاء حساب</a>
+          <a class="px-5 py-2 border border-[#00c98d]/20 rounded-lg text-sm bg-[#00c98d]/[6%] cursor-pointer inline-block transition-colors duration-200 text-[#dff5ec] hover:border-[#00c98d] hover:bg-[#00c98d]/[6%]" href="{% url 'login' %}">{% trans "Log in" %}</a>
+          <a class="px-[22px] py-2 rounded-lg text-sm font-semibold bg-[#00c98d] text-[#07090d] border-none cursor-pointer inline-block transition-all duration-200 hover:bg-[#00a374] hover:-translate-y-[1px] active:translate-y-0" href="{% url 'register' %}">{% trans "Create account" %}</a>
         </div>
       </div>
     </nav>
@@ -98,8 +98,8 @@
 
       <!-- Logo -->
       <div class="text-center mb-8">
-        <span class="text-[26px] font-bold text-[#00c98d] tracking-[-0.5px] block mb-1.5">مُجدد</span>
-        <span class="text-sm text-[#5d8070]">تسجيل الدخول إلى حسابك</span>
+        <span class="text-[26px] font-bold text-[#00c98d] tracking-[-0.5px] block mb-1.5">{% trans "Mujaddid" %}</span>
+        <span class="text-sm text-[#5d8070]">{% trans "Log in to your account" %}</span>
       </div>
 
       <!-- Messages -->
@@ -116,7 +116,7 @@
       {% endif %}
 
       {% if form.errors %}
-        <div class="bg-red-600/[8%] border border-red-600/20 rounded-[10px] p-[10px_14px] text-[13px] text-[#f87171] mb-1.5">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+        <div class="bg-red-600/[8%] border border-red-600/20 rounded-[10px] p-[10px_14px] text-[13px] text-[#f87171] mb-1.5">{% trans "Incorrect username or password" %}</div>
         {% endif %}
 
       <!-- Form -->
@@ -125,28 +125,28 @@
         <input type="hidden" name="next" value="{{ next|default:'' }}">
 
         <div class="flex flex-col gap-2">
-          <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="username">اسم المستخدم</label>
-          <input id="username" type="text" {% if messages %}aria-invalid="true" aria-describedby="login-error"{% endif %} name="username" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="أدخل اسم المستخدم" required autofocus>
+          <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="username">{% trans "Username" %}</label>
+          <input id="username" type="text" {% if messages %}aria-invalid="true" aria-describedby="login-error"{% endif %} name="username" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="{% trans "Enter username" %}" required autofocus>
         </div>
 
         <div class="flex flex-col gap-2">
-          <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="password">كلمة المرور</label>
-          <input id="password" type="password" {% if messages %}aria-invalid="true" aria-describedby="login-error"{% endif %} name="password" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="أدخل كلمة المرور" required>
+          <label class="text-[13px] font-semibold text-[#dff5ec] tracking-[0.01em]" for="password">{% trans "Password" %}</label>
+          <input id="password" type="password" {% if messages %}aria-invalid="true" aria-describedby="login-error"{% endif %} name="password" class="w-full p-[12px_16px] rounded-[10px] border border-[#00c98d]/20 bg-[#0c1117] text-[#dff5ec] text-sm transition-all outline-none placeholder:text-[#6f9a86] focus:border-[#00c98d] focus:shadow-[0_0_0_3px_rgba(0,201,141,0.10)]" placeholder="{% trans "Enter password" %}" required>
         </div>
 
         <div style="text-align:left;margin-top:-0.5rem;">
           <a href="{% url 'forgot_password' %}" style="font-size:13px;color:var(--g);font-weight:600;">
-            نسيت كلمة المرور؟
+            {% trans "Forgot your password?" %}
           </a>
         </div>
 
 
-        <button type="submit" class="w-full p-[13px] rounded-[10px] text-[15px] font-bold bg-[#00c98d] text-[#07090d] border-none cursor-pointer block transition-all mt-1 hover:bg-[#00a374] hover:-translate-y-[2px] hover:shadow-[0_8px_24px_rgba(0,201,141,0.22)] active:translate-y-0">دخول</button>
+        <button type="submit" class="w-full p-[13px] rounded-[10px] text-[15px] font-bold bg-[#00c98d] text-[#07090d] border-none cursor-pointer block transition-all mt-1 hover:bg-[#00a374] hover:-translate-y-[2px] hover:shadow-[0_8px_24px_rgba(0,201,141,0.22)] active:translate-y-0">{% trans "Login" %}</button>
       </form>
 
       <div class="text-center text-[13.5px] text-[#5d8070] mt-6">
-        ليس لديك حساب؟
-        <a href="{% url 'register' %}" class="text-[#00c98d] font-semibold transition-colors hover:text-[#00a374]">إنشاء حساب جديد</a>
+        {% trans "Don't have an account?" %}
+        <a href="{% url 'register' %}" class="text-[#00c98d] font-semibold transition-colors hover:text-[#00a374]">{% trans "Create a new account" %}</a>
       </div>
 
     </div>
@@ -154,7 +154,7 @@
 
   <!-- ─── FOOTER ─── -->
   <footer class="border-t border-[#00c98d]/10 p-6 md:p-[1.5rem_2.5rem] text-center text-[13px] text-[#5d8070]">
-    © 2026 مُجدد — جميع الحقوق محفوظة
+    © 2026 {% trans "Mujaddid" %} — {% trans "All rights reserved" %}
   </footer>
 
 </body>

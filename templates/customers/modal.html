@@ -15,7 +15,7 @@
     <!-- Header -->
     <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
         <h3 class="text-base font-bold px-4 py-1.5 rounded-lg bg-[#00c98d]/10 text-[#00c98d] border border-[#00c98d]/20">
-            {% if form.instance.id %}تعديل العميل{% else %}إضافة عميل جديد{% endif %}
+            {% if form.instance.id %}{% trans "Edit customer" %}{% else %}{% trans "Add new customer" %}{% endif %}
         </h3>
 
         <button type="button" onclick="closeModal(this)">
@@ -35,7 +35,7 @@
         <!-- Name -->
         <div class="form-control">
             <label class="label">
-                <span class="label-text">الاسم</span>
+                <span class="label-text">{% trans "Name" %}</span>
             </label>
             <input type="text" name="name"
                    value="{{ form.name.value|default:'' }}"
@@ -51,7 +51,7 @@
         <!-- Email -->
         <div class="form-control">
             <label class="label">
-                <span class="label-text">البريد الإلكتروني</span>
+                <span class="label-text">{% trans "Email" %}</span>
             </label>
             <input type="email" name="email"
                    value="{{ form.email.value|default:'' }}"
@@ -66,7 +66,7 @@
         <!-- Phone -->
         <div class="form-control">
             <label class="label">
-                <span class="label-text">رقم الجوال</span>
+                <span class="label-text">{% trans "Mobile number" %}</span>
             </label>
             <input type="text" name="phone"
                    value="{{ form.phone.value|default:'' }}"
@@ -84,7 +84,7 @@
     <div class="px-6 py-4 border-t border-g/10 bg-dark3 flex justify-end gap-3">
         <button type="submit"
             class="px-6 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 hover:-translate-y-[1px] active:translate-y-0 transition-all shadow-[0_4px_15px_rgba(0,201,141,0.2)]">
-            {% if form.instance.id %}تحديث{% else %}إنشاء{% endif %}
+            {% if form.instance.id %}{% trans "Update" %}{% else %}{% trans "Create" %}{% endif %}
         </button>
     </div>
 

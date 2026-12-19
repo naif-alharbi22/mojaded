@@ -15,7 +15,7 @@ from subscriptions import services
 
 
 def paywall(request):
-    return HttpResponse("حسابك موقوف. تواصل مع الإدارة.")
+    return HttpResponse(_("Your account is suspended. Contact the administrator."))
 
 
 def account_inactive(request):
@@ -92,7 +92,7 @@ def new_subscriptions(request):
                 user=request.user,
                 ip=request.META.get("REMOTE_ADDR"),
             )
-            return toast_response("تم إنشاء الاشتراك بنجاح", type="success")
+            return toast_response(_("Subscription created successfully"), type="success")
     else:
         form = NewSubscriptionForm(organization=org, initial={
             "start_date": timezone.localdate(),
@@ -121,7 +121,7 @@ def new_plan(request):
             plan = form.save(commit=False)
             plan.organization = request.organization
             plan.save()
-            return toast_response("تم إضافة الباقة بنجاح", type="success")
+            return toast_response(_("Plan added successfully"), type="success")
     else:
         form = PlanForm()
 
@@ -138,7 +138,7 @@ def edit_plan(request, plan_id):
         form = PlanForm(request.POST, instance=plan)
         if form.is_valid():
             form.save()
-            return toast_response("تم تحديث الباقة بنجاح", type="success")
+            return toast_response(_("Plan updated successfully"), type="success")
     else:
         form = PlanForm(instance=plan)
 
@@ -156,7 +156,7 @@ def edit_subscription(request, subscription_id):
         form = NewSubscriptionForm(request.POST, instance=subscription, organization=org)
         if form.is_valid():
             form.save()
-            return toast_response("تم تحديث الاشتراك بنجاح", type="success")
+            return toast_response(_("Subscription updated successfully"), type="success")
     else:
         form = NewSubscriptionForm(instance=subscription, organization=org)
 
@@ -181,7 +181,7 @@ def delete_subscription(request, subscription_id):
     if subscription is None:
         return permission_denied_response(request, "subscriptions.delete")
     subscription.delete()
-    return toast_response("تم حذف الاشتراك بنجاح", type="success")
+    return toast_response(_("Subscription deleted successfully"), type="success")
 
 
 @require_http_methods(["DELETE"])
@@ -191,7 +191,7 @@ def delete_plan(request, plan_id):
     if plan is None:
         return permission_denied_response(request, "plans.delete")
     plan.delete()
-    return toast_response("تم حذف الباقة بنجاح", type="success")
+    return toast_response(_("Plan deleted successfully"), type="success")
 
 
 def _own_subscription(request, subscription_id, perm):

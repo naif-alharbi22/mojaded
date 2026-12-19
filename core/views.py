@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _, gettext_lazy as _l
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
@@ -20,7 +21,7 @@ logger = logging.getLogger(__name__)
 LOGIN_LIMIT, LOGIN_WINDOW = 5, 15 * 60
 FORGOT_LIMIT, FORGOT_WINDOW = 5, 60 * 60
 VERIFY_LIMIT, VERIFY_WINDOW = 10, 15 * 60
-THROTTLED_MSG = "محاولات كثيرة، يرجى المحاولة لاحقًا"
+THROTTLED_MSG = _l("Too many attempts, please try again later")
 
 
 def landing_page(request):
@@ -49,12 +50,12 @@ def login_view(request):
         if user is None:
             throttle.record_failure(pair_key, LOGIN_WINDOW)
             throttle.record_failure(ip_key, LOGIN_WINDOW)
-            messages.error(request, "اسم المستخدم أو كلمة المرور غير صحيحة")
+            messages.error(request, _("Incorrect username or password"))
             return render(request, "login.html", {"next": next_url})
 
         organization = getattr(user, "organization", None)
         if organization and organization.status != "active":
-            messages.error(request, "حساب مؤسستك غير مفعّل")
+            messages.error(request, _("Your organization's account is not active"))
             return redirect("subscriptions:account_inactive")
 
         throttle.reset(pair_key)
@@ -81,21 +82,21 @@ def register_view(request):
         errors = []
 
         if not org_name:
-            errors.append("اسم المنشأة مطلوب")
+            errors.append(_("Organization name is required"))
         if not username:
-            errors.append("اسم المستخدم مطلوب")
+            errors.append(_("Username is required"))
         if not email:
-            errors.append("البريد الإلكتروني مطلوب")
+            errors.append(_("Email is required"))
         if not password:
-            errors.append("كلمة المرور مطلوبة")
+            errors.append(_("Password is required"))
         if password != password2:
-            errors.append("كلمة المرور غير متطابقة")
+            errors.append(_("Passwords do not match"))
         if len(password) < 6:
-            errors.append("كلمة المرور يجب أن تكون 6 أحرف على الأقل")
+            errors.append(_("Password must be at least 6 characters"))
         if User.objects.filter(username=username).exists():
-            errors.append("اسم المستخدم مستخدم بالفعل")
+            errors.append(_("Username is already taken"))
         if User.objects.filter(email=email).exists():
-            errors.append("البريد الإلكتروني مستخدم بالفعل")
+            errors.append(_("Email is already in use"))
 
         if errors:
             for error in errors:
@@ -146,7 +147,7 @@ def forgot_password_view(request):
         email = request.POST.get("email", "").strip()
 
         if not email:
-            messages.error(request, "البريد الإلكتروني مطلوب")
+            messages.error(request, _("Email is required"))
             return render(request, "forgot_password.html")
 
         ip_key = f"forgot-ip:{throttle.client_ip(request)}"
@@ -165,7 +166,7 @@ def forgot_password_view(request):
             ).exists()
 
             if not recent:
-                _, plain_code = PasswordResetCode.create_for_user(user)
+                _obj, plain_code = PasswordResetCode.create_for_user(user)
                 try:
                     send_reset_code_email(user, plain_code)
                 except Exception:
@@ -176,7 +177,7 @@ def forgot_password_view(request):
         request.session["password_reset_email"] = email
         messages.success(
             request,
-            "إذا كان البريد مسجلًا لدينا، فقد تم إرسال رمز التحقق إليه."
+            _("If the email is registered with us, a verification code has been sent to it.")
         )
         return redirect("verify_code")
 
@@ -195,7 +196,7 @@ def verify_code_view(request):
         code = request.POST.get("code", "").strip()
 
         if not code or len(code) != 6:
-            messages.error(request, "الرمز غير صحيح")
+            messages.error(request, _("Incorrect code"))
             return render(request, "verify_code.html", {"email": email})
 
         ip_key = f"verify-ip:{throttle.client_ip(request)}"
@@ -226,7 +227,7 @@ def verify_code_view(request):
         if not reset_code:
             throttle.record_failure(email_key, VERIFY_WINDOW)
             throttle.record_failure(ip_key, VERIFY_WINDOW)
-            messages.error(request, "الرمز غير صحيح أو منتهي الصلاحية")
+            messages.error(request, _("Incorrect or expired code"))
             return render(request, "verify_code.html", {"email": email})
 
         # Mark code as verified — store the reset_code id in session for the next step
@@ -248,7 +249,7 @@ def reset_password_view(request):
 
     reset_code = PasswordResetCode.objects.filter(id=code_id, used=False).first()
     if not reset_code or not reset_code.is_valid():
-        messages.error(request, "انتهت صلاحية الجلسة، حاول مرة أخرى")
+        messages.error(request, _("Session expired, please try again"))
         request.session.pop("password_reset_code_id", None)
         request.session.pop("password_reset_email", None)
         return redirect("forgot_password")
@@ -259,9 +260,9 @@ def reset_password_view(request):
 
         errors = []
         if len(password) < 6:
-            errors.append("كلمة المرور يجب أن تكون 6 أحرف على الأقل")
+            errors.append(_("Password must be at least 6 characters"))
         if password != password2:
-            errors.append("كلمة المرور غير متطابقة")
+            errors.append(_("Passwords do not match"))
 
         if errors:
             for e in errors:
@@ -279,14 +280,14 @@ def reset_password_view(request):
         request.session.pop("password_reset_code_id", None)
         request.session.pop("password_reset_email", None)
 
-        messages.success(request, "تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن")
+        messages.success(request, _("Password changed successfully, you can now log in"))
         return redirect("login")
 
     return render(request, "reset_password.html")
 
 
 def send_reset_code_email(user, code):
-    subject = "رمز إعادة تعيين كلمة المرور — مُجدد"
+    subject = _("Password reset code — Mujaddid")
     context = {"user": user, "code": code, "ttl_minutes": 10}
 
     text_body = render_to_string("emails/password_reset.txt", context)

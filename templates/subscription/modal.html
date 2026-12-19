@@ -17,7 +17,7 @@
       <h3
         class="text-base font-bold px-4 py-1.5 rounded-lg bg-[#00c98d]/10 text-[#00c98d] border border-[#00c98d]/20"
       >
-        {% if subscription.id %}تعديل الاشتراك{% else %}إضافة اشتراك جديد{% endif %}
+        {% if subscription.id %}{% trans "Edit subscription" %}{% else %}{% trans "Add new subscription" %}{% endif %}
       </h3>
 
 <button type="button" onclick="closeModal(this)">
@@ -31,10 +31,10 @@
     <!-- Customer -->
 <div class="form-control">
     <label class="label">
-        <span class="label-text">العميل</span>
+        <span class="label-text">{% trans "Customer" %}</span>
     </label>
     <select name="customer" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10" required>
-        <option value="" {% if not form.customer.value %}selected{% endif %}>أختيار العميل</option>
+        <option value="" {% if not form.customer.value %}selected{% endif %}>{% trans "Select customer" %}</option>
         {% for customer in customers %}
             <option value="{{ customer.id }}" {% if form.customer.value == customer.id %}selected{% endif %}>{{ customer.name }}</option>
         {% endfor %}
@@ -44,10 +44,10 @@
 <!-- Plan -->
 <div class="form-control">
     <label class="label">
-        <span class="label-text">الخطة</span>
+        <span class="label-text">{% trans "Plan" %}</span>
     </label>
     <select name="plan" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
-        <option value="" {% if not form.plan.value %}selected{% endif %}>أختيار الخطة</option>
+        <option value="" {% if not form.plan.value %}selected{% endif %}>{% trans "Select plan" %}</option>
         {% for plan in plans %}
             <option value="{{ plan.id }}" {% if form.plan.value == plan.id %}selected{% endif %}>{{ plan.name }}</option>
         {% endfor %}
@@ -57,7 +57,7 @@
     <!-- Start Date -->
     <div class="form-control">
         <label class="label">
-            <span class="label-text">تاريخ البداية</span>
+            <span class="label-text">{% trans "Start date" %}</span>
         </label>
         <input type="date" name="start_date" value="{{ form.start_date.value|default:today|date:'Y-m-d' }}" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
     </div>
@@ -65,7 +65,7 @@
     <!-- Duration -->
     <div class="form-control">
         <label class="label">
-            <span class="label-text">المدة</span>
+            <span class="label-text">{% trans "Duration" %}</span>
         </label>
         <input type="number" name="duration_months" min="1" 
                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10" value="{{ form.duration_months.value|default:1 }}">
@@ -74,11 +74,11 @@
     <!-- Status -->
     <div class="form-control md:col-span-2">
     <label class="label">
-        <span class="label-text">الحالة</span>
+        <span class="label-text">{% trans "Status" %}</span>
     </label>
 
     <select name="status" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
-        <option value="" {% if not form.status.value %}selected{% endif %}>اختيار الحالة</option>
+        <option value="" {% if not form.status.value %}selected{% endif %}>{% trans "Select status" %}</option>
         {% for s in status_choices %}
             <option value="{{ s.id }}" {% if form.status.value|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>
                 {{ s.name }}
@@ -90,7 +90,7 @@
     <!-- Note -->
     <div class="form-control md:col-span-2">
         <label class="label">
-            <span class="label-text">ملاحظة</span>
+            <span class="label-text">{% trans "Note" %}</span>
         </label>
         <textarea name="note" value="{{ form.note.value }}"
             class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10"></textarea>
@@ -109,7 +109,7 @@
         type="submit"
         class="px-6 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 hover:-translate-y-[1px] active:translate-y-0 transition-all shadow-[0_4px_15px_rgba(0,201,141,0.2)]"
       >
-        {% if subscription.id %}تحديث{% else %}إنشاء{% endif %}
+        {% if subscription.id %}{% trans "Update" %}{% else %}{% trans "Create" %}{% endif %}
       </button>
     </div>
   </form>

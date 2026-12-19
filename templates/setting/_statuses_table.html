@@ -1,12 +1,13 @@
+{% load i18n %}
 {% load static %}
 <div class="overflow-x-auto" id="statuses-table-wrap" hx-trigger="statusesChanged from:body" hx-get="{% url 'setting:statuses_list' %}" hx-target="this" hx-swap="outerHTML">
     <table class="w-full text-right">
         <thead class="bg-dark3/50 text-muted uppercase text-[11px] font-bold">
             <tr>
-                <th class="px-6 py-4">الحالة</th>
-                <th class="px-6 py-4">النطاق</th>
-                <th class="px-6 py-4">افتراضية</th>
-                <th class="px-6 py-4 text-left">إجراءات</th>
+                <th class="px-6 py-4">{% trans "Status" %}</th>
+                <th class="px-6 py-4">{% trans "Scope" %}</th>
+                <th class="px-6 py-4">{% trans "Default" %}</th>
+                <th class="px-6 py-4 text-left">{% trans "Actions" %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-g/5">
@@ -20,14 +21,14 @@
                 </td>
                 <td class="px-6 py-4">
                     {% if s.organization_id %}
-                        <span class="px-2 py-1 rounded-full bg-g/10 text-g text-[10px] font-bold border border-g/20">خاصة بالمنشأة</span>
+                        <span class="px-2 py-1 rounded-full bg-g/10 text-g text-[10px] font-bold border border-g/20">{% trans "Organization-specific" %}</span>
                     {% else %}
-                        <span class="px-2 py-1 rounded-full bg-white/5 text-muted text-[10px] font-bold border border-white/10">عامة</span>
+                        <span class="px-2 py-1 rounded-full bg-white/5 text-muted text-[10px] font-bold border border-white/10">{% trans "Global" %}</span>
                     {% endif %}
                 </td>
                 <td class="px-6 py-4">
                     {% if s.is_default %}
-                    <span class="px-2 py-1 rounded-full bg-g/10 text-g text-[10px] font-bold border border-g/20">افتراضية</span>
+                    <span class="px-2 py-1 rounded-full bg-g/10 text-g text-[10px] font-bold border border-g/20">{% trans "Default" %}</span>
                     {% else %}
                     <span class="text-muted text-xs">—</span>
                     {% endif %}
@@ -38,24 +39,24 @@
                         <button class="btn btn-ghost btn-sm text-g hover:bg-g/10"
                             hx-get="{% url 'setting:edit_status' s.id %}"
                             hx-target="#main-content" hx-swap="beforeend"
-                            title="تعديل">
+                            title="{% trans "Edit" %}">
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10"
                             hx-delete="{% url 'setting:delete_status' s.id %}"
-                            hx-confirm="حذف الحالة؟ لا يمكن التراجع."
+                            hx-confirm="{% trans "Delete this status? This cannot be undone." %}"
                             hx-swap="none"
-                            title="حذف">
+                            title="{% trans "Delete" %}">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                         {% else %}
-                        <span class="text-muted text-xs">حالة نظام</span>
+                        <span class="text-muted text-xs">{% trans "System status" %}</span>
                         {% endif %}
                     </div>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="4" class="text-center text-muted py-8">لا توجد حالات.</td></tr>
+            <tr><td colspan="4" class="text-center text-muted py-8">{% trans "No statuses." %}</td></tr>
             {% endfor %}
         </tbody>
     </table>

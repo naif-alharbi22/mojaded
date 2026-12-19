@@ -3,11 +3,11 @@
 {% load perms %}
 {% load i18n %}
 
-{% block title %}لوحة التحكم{% endblock %}
+{% block title %}{% trans "Dashboard" %}{% endblock %}
 
 {% block content %}
 <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
-    <h1 class="text-2xl font-bold">الاشتراكات</h1>
+    <h1 class="text-2xl font-bold">{% trans "Subscriptions" %}</h1>
 
     <div class="flex items-center gap-2">
 
@@ -22,14 +22,14 @@
 
             <label for="sub-search" class="sr-only">{% trans "Search" %}</label>
             <input type="search" id="sub-search"
-                placeholder="بحث..."
+                placeholder="{% trans "Search..." %}"
                 class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-full sm:w-64"
                 name="search"
                 value="{{ search }}" />
                 
             <label for="sub-status-filter" class="sr-only">{% trans "Status" %}</label>
             <select id="sub-status-filter" name="status" class="select select-bordered" style="height: 2.5rem; min-height: 2.5rem;">
-                <option value="">الكل (الحالة)</option>
+                <option value="">{% trans "All (status)" %}</option>
                 {% for st in status_choices %}
                 <option value="{{ st.id }}" {% if status == st.id|stringformat:"s" %}selected{% endif %}>{{ st.name }}</option>
                 {% endfor %}
@@ -43,7 +43,7 @@
             hx-target="#main-content"
             hx-swap="beforeend">
             <i data-lucide="plus" class="w-4 h-4"></i>
-            إضافة اشتراك جديد
+            {% trans "Add new subscription" %}
         </button>
         {% endif %}
 
@@ -57,13 +57,13 @@
         <thead>
             <tr>
                 <th>#</th>
-                <th>الاسم</th>
-                <th>الخطة</th>
-                <th>تاريخ البداية</th>
-                <th>تاريخ النهاية</th>
-                <th>مبلغ الاشتراك</th>
-                <th>تاريخ التجديد</th>
-                <th>الحالة</th>
+                <th>{% trans "Name" %}</th>
+                <th>{% trans "Plan" %}</th>
+                <th>{% trans "Start date" %}</th>
+                <th>{% trans "End date" %}</th>
+                <th>{% trans "Subscription amount" %}</th>
+                <th>{% trans "Renewal date" %}</th>
+                <th>{% trans "Status" %}</th>
                 <th></th>
             </tr>
         </thead>
@@ -93,7 +93,7 @@
                             hx-get="{% url 'subscriptions:edit_subscription' subscription.id %}"
                             hx-target="#main-content"
                             hx-swap="beforeend"
-                            title="تعديل" aria-label="تعديل">
+                            title="{% trans "Edit" %}" aria-label="{% trans "Edit" %}">
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -115,9 +115,9 @@
                         {% if can_delete_sub %}
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"
                             hx-delete="{% url 'subscriptions:delete_subscription' subscription.id %}"
-                            hx-confirm="هل أنت متأكد من حذف الاشتراك؟ لن تستطيع التراجع عن هذه الخطوة."
+                            hx-confirm="{% trans "Are you sure you want to delete this subscription? This cannot be undone." %}"
                             hx-swap="none"
-                            title="حذف" aria-label="حذف">
+                            title="{% trans "Delete" %}" aria-label="{% trans "Delete" %}">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
@@ -127,7 +127,7 @@
             {% empty %}
             <tr>
                 <td colspan="9" class="text-center py-4">
-                    لا توجد اشتراكات بعد.
+                    {% trans "No subscriptions yet." %}
                 </td>
             </tr>
             {% endfor %}

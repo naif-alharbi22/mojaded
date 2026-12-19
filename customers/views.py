@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _, gettext_lazy as _l
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.db.models import Q
@@ -40,7 +41,7 @@ def new_customer(request):
             customer = form.save(commit=False)
             customer.organization = request.organization
             customer.save()
-            return toast_response("تم إنشاء العميل بنجاح", type="success")
+            return toast_response(_("Customer created successfully"), type="success")
     else:
         form = CustomerForm()
 
@@ -57,7 +58,7 @@ def edit_customer(request, customer_id):
         form = CustomerForm(request.POST, instance=customer)
         if form.is_valid():
             form.save()
-            return toast_response("تم تحديث العميل بنجاح", type="success")
+            return toast_response(_("Customer updated successfully"), type="success")
     else:
         form = CustomerForm(instance=customer)
 
@@ -71,4 +72,4 @@ def delete_customer(request, customer_id):
     if customer is None:
         return permission_denied_response(request, "customers.delete")
     customer.delete()
-    return toast_response("تم حذف العميل بنجاح", type="success")
+    return toast_response(_("Customer deleted successfully"), type="success")

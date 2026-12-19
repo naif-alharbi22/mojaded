@@ -14,70 +14,71 @@ from functools import wraps
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
+from django.utils.translation import gettext as _, gettext_lazy as _l
 
 PERMISSION_GROUPS = [
     {
         "key": "customers",
-        "label": "العملاء",
+        "label": _l("Customers"),
         "icon": "users",
         "permissions": [
-            ("customers.view",   "عرض العملاء"),
-            ("customers.create", "إضافة عميل"),
-            ("customers.edit",   "تعديل عميل"),
-            ("customers.delete", "حذف عميل"),
+            ("customers.view",   _l("View customers")),
+            ("customers.create", _l("Add customer")),
+            ("customers.edit",   _l("Modify customer")),
+            ("customers.delete", _l("Delete customer")),
         ],
     },
     {
         "key": "subscriptions",
-        "label": "الاشتراكات",
+        "label": _l("Subscriptions"),
         "icon": "credit-card",
         "permissions": [
-            ("subscriptions.view",   "عرض الاشتراكات"),
-            ("subscriptions.create", "إضافة اشتراك"),
-            ("subscriptions.edit",   "تعديل اشتراك"),
-            ("subscriptions.delete", "حذف اشتراك"),
+            ("subscriptions.view",   _l("View subscriptions")),
+            ("subscriptions.create", _l("Add subscription")),
+            ("subscriptions.edit",   _l("Modify subscription")),
+            ("subscriptions.delete", _l("Delete subscription")),
         ],
     },
     {
         "key": "plans",
-        "label": "الباقات",
+        "label": _l("Plans"),
         "icon": "box",
         "permissions": [
-            ("plans.view",   "عرض الباقات"),
-            ("plans.create", "إضافة باقة"),
-            ("plans.edit",   "تعديل باقة"),
-            ("plans.delete", "حذف باقة"),
+            ("plans.view",   _l("View plans")),
+            ("plans.create", _l("Add plan")),
+            ("plans.edit",   _l("Edit plan")),
+            ("plans.delete", _l("Delete plan")),
         ],
     },
     {
         "key": "billing",
-        "label": "الفواتير",
+        "label": _l("Invoices"),
         "icon": "receipt",
         "permissions": [
-            ("billing.view",   "عرض الفواتير"),
-            ("billing.create", "إنشاء فاتورة"),
-            ("billing.edit",   "تعديل فاتورة"),
-            ("billing.credit", "إصدار إشعار دائن / إلغاء فاتورة"),
+            ("billing.view",   _l("View invoices")),
+            ("billing.create", _l("Create invoice")),
+            ("billing.edit",   _l("Edit invoice")),
+            ("billing.credit", _l("Issue credit note / cancel invoice")),
         ],
     },
     {
         "key": "users",
-        "label": "المستخدمون",
+        "label": _l("User accounts"),
         "icon": "user-cog",
         "permissions": [
-            ("users.view",   "عرض المستخدمين"),
-            ("users.create", "إضافة مستخدم"),
-            ("users.edit",   "تعديل مستخدم"),
-            ("users.delete", "حذف مستخدم"),
+            ("users.view",   _l("View users")),
+            ("users.create", _l("Add user")),
+            ("users.edit",   _l("Edit user")),
+            ("users.delete", _l("Delete user")),
         ],
     },
     {
         "key": "settings",
-        "label": "الإعدادات",
+        "label": _l("Settings"),
         "icon": "settings",
         "permissions": [
-            ("settings.view", "عرض الإعدادات"),
-            ("settings.edit", "تعديل الإعدادات"),
+            ("settings.view", _l("View settings")),
+            ("settings.edit", _l("Edit settings")),
         ],
     },
 ]
@@ -166,7 +167,7 @@ def permission_denied_response(request, codename=None, message=None):
     context = {
         "permission": codename,
         "permission_label": label,
-        "message": message or "ليس لديك صلاحية للقيام بهذا الإجراء",
+        "message": message or _("You do not have permission to perform this action"),
     }
 
     if _is_htmx(request):
@@ -217,3 +218,11 @@ def require_any_permission(*codenames):
             return view(request, *args, **kwargs)
         return wrapper
     return decorator
+
+
+# Display names for the built-in roles (stored in Arabic in the database).
+SYSTEM_ROLE_DISPLAY = {
+    "admin": (_l("Administrator"), _l("Full permissions except deleting the organization")),
+    "manager": (_l("Data editor"), _l("Enter and edit data without managing users or settings")),
+    "viewer": (_l("Viewer"), _l("View-only access to data, no editing")),
+}
