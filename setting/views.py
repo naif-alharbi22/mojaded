@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _, gettext_lazy as _l
 import secrets
 import string
 
@@ -62,7 +63,7 @@ def view_settings(request):
         form = OrganizationForm(request.POST, instance=org)
         if form.is_valid():
             form.save()
-            return toast_response("تم تحديث الإعدادات بنجاح", type="success", close_modal=False)
+            return toast_response(_("Settings updated successfully"), type="success", close_modal=False)
     else:
         form = OrganizationForm(instance=org)
 
@@ -144,7 +145,7 @@ def edit_user(request, user_id):
                 target.role = form.cleaned_data.get("role")
                 target.is_active = form.cleaned_data.get("is_active", True)
             target.save()
-            return toast_response("تم تحديث المستخدم بنجاح", type="success", name_trigger="usersChanged")
+            return toast_response(_("User updated successfully"), type="success", name_trigger="usersChanged")
     else:
         form = EditUserForm(
             organization=org,
@@ -174,12 +175,12 @@ def delete_user(request, user_id):
         return permission_denied_response(request, "users.delete")
 
     if is_organization_owner(target):
-        return toast_response("لا يمكن حذف مالك المنشأة", type="error")
+        return toast_response(_("The organization owner cannot be deleted"), type="error")
     if target.id == request.user.id:
-        return toast_response("لا يمكنك حذف حسابك", type="error")
+        return toast_response(_("You cannot delete your own account"), type="error")
 
     target.delete()
-    return toast_response("تم حذف المستخدم بنجاح", type="success", name_trigger="usersChanged")
+    return toast_response(_("User deleted successfully"), type="success", name_trigger="usersChanged")
 
 
 # ---------- roles ----------
@@ -201,7 +202,7 @@ def new_role(request):
         form = RoleForm(request.POST, organization=org)
         if form.is_valid():
             form.save()
-            return toast_response("تم إنشاء الدور بنجاح", type="success", name_trigger="rolesChanged")
+            return toast_response(_("Role created successfully"), type="success", name_trigger="rolesChanged")
     else:
         form = RoleForm(organization=org)
 
@@ -223,7 +224,7 @@ def edit_role(request, role_id):
         form = RoleForm(request.POST, instance=role, organization=org)
         if form.is_valid():
             form.save()
-            return toast_response("تم تحديث الدور بنجاح", type="success", name_trigger="rolesChanged")
+            return toast_response(_("Role updated successfully"), type="success", name_trigger="rolesChanged")
     else:
         form = RoleForm(instance=role, organization=org)
 
@@ -245,12 +246,12 @@ def delete_role(request, role_id):
     if role is None:
         return permission_denied_response(request, "settings.edit")
     if role.is_system:
-        return toast_response("لا يمكن حذف دور النظام", type="error")
+        return toast_response(_("A system role cannot be deleted"), type="error")
     if role.users.exists():
-        return toast_response("هذا الدور مُستخدم — انقل المستخدمين أولًا", type="error")
+        return toast_response(_("This role is in use — move its users first"), type="error")
 
     role.delete()
-    return toast_response("تم حذف الدور بنجاح", type="success", name_trigger="rolesChanged")
+    return toast_response(_("Role deleted successfully"), type="success", name_trigger="rolesChanged")
 
 
 # ---------- subscription statuses ----------
@@ -272,7 +273,7 @@ def new_status(request):
         form = SubscriptionStatusForm(request.POST, organization=org)
         if form.is_valid():
             form.save()
-            return toast_response("تم إنشاء الحالة بنجاح", type="success", name_trigger="statusesChanged")
+            return toast_response(_("Status created successfully"), type="success", name_trigger="statusesChanged")
     else:
         form = SubscriptionStatusForm(organization=org)
 
@@ -292,7 +293,7 @@ def edit_status(request, status_id):
         form = SubscriptionStatusForm(request.POST, instance=status, organization=org)
         if form.is_valid():
             form.save()
-            return toast_response("تم تحديث الحالة بنجاح", type="success", name_trigger="statusesChanged")
+            return toast_response(_("Status updated successfully"), type="success", name_trigger="statusesChanged")
     else:
         form = SubscriptionStatusForm(instance=status, organization=org)
 
@@ -310,7 +311,7 @@ def delete_status(request, status_id):
     if status is None:
         return permission_denied_response(request, "settings.edit")
     if status.subscription_set.exists():
-        return toast_response("هذه الحالة مُستخدمة — انقل الاشتراكات أولًا", type="error")
+        return toast_response(_("This status is in use — move its subscriptions first"), type="error")
 
     status.delete()
-    return toast_response("تم حذف الحالة بنجاح", type="success", name_trigger="statusesChanged")
+    return toast_response(_("Status deleted successfully"), type="success", name_trigger="statusesChanged")

@@ -70,3 +70,698 @@ msgstr "منطقة زمنية غير معروفة"
 
 msgid "e.g. Asia/Riyadh"
 msgstr "مثال: Asia/Riyadh"
+
+msgid "Welcome %(username)s"
+msgstr "مرحبًا بك %(username)s"
+
+msgid "Up %(p)s%% from last month"
+msgstr "زيادة بنسبة %(p)s%% عن الشهر الماضي"
+
+msgid "Down %(p)s%% from last month"
+msgstr "انخفاض بنسبة %(p)s%% عن الشهر الماضي"
+
+msgid "Added a new subscription for"
+msgstr "أضاف اشتراك جديد لـ"
+
+msgid "Added a new customer"
+msgstr "أضاف عميل جديد"
+
+msgid "Renewed subscription"
+msgstr "جدّد اشتراك"
+
+msgid "Subscription ended"
+msgstr "انتهى اشتراك"
+
+msgid "Edited subscription"
+msgstr "عدّل اشتراك"
+
+msgid "Cancelled subscription"
+msgstr "ألغى اشتراك"
+
+msgid "%(t)s ago"
+msgstr "%(t)s مضت"
+
+msgid "%(u)s users · %(p)s permissions"
+msgstr "%(u)s مستخدم · %(p)s صلاحية"
+
+msgid ""
+"User <span class=\"font-bold text-g\">%(u)s</span> was created. This is the "
+"temporary password:"
+msgstr ""
+"تم إنشاء المستخدم <span class=\"font-bold text-g\">%(u)s</span>. هذه كلمة "
+"المرور المؤقتة:"
+
+msgid "Incorrect username or password"
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة"
+
+msgid "Log in to your account"
+msgstr "تسجيل الدخول إلى حسابك"
+
+msgid "Forgot your password?"
+msgstr "نسيت كلمة المرور؟"
+
+msgid "Enter username"
+msgstr "أدخل اسم المستخدم"
+
+msgid "Enter password"
+msgstr "أدخل كلمة المرور"
+
+msgid "Create a new account"
+msgstr "إنشاء حساب جديد"
+
+msgid "Don't have an account?"
+msgstr "ليس لديك حساب؟"
+
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgid "Username"
+msgstr "اسم المستخدم"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Create account"
+msgstr "إنشاء حساب"
+
+msgid "Login"
+msgstr "دخول"
+
+msgid "Create your account and start managing your subscriptions"
+msgstr "أنشئ حسابك وابدأ إدارة اشتراكاتك"
+
+msgid "Al Noor Technology Co."
+msgstr "شركة النور للتقنية"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Confirm password"
+msgstr "تأكيد كلمة المرور"
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "Create the account"
+msgstr "إنشاء الحساب"
+
+msgid "Organization name"
+msgstr "اسم المنشأة"
+
+msgid "New subscriptions in the last 7 days"
+msgstr "الاشتراكات الجديدة خلال آخر 7 أيام"
+
+msgid "No data to compare"
+msgstr "لا توجد بيانات للمقارنة"
+
+msgid "Current month subscriptions"
+msgstr "اشتراكات الشهر الحالي"
+
+msgid "Current month revenue"
+msgstr "إيرادات الشهر الحالي"
+
+msgid "Total subscriptions"
+msgstr "إجمالي الاشتراكات"
+
+msgid "Active subscriptions"
+msgstr "الاشتراكات النشطة"
+
+msgid "No activity yet"
+msgstr "لا توجد أنشطة بعد"
+
+msgid "Recent activity"
+msgstr "آخر الأنشطة"
+
+msgid ""
+"Are you sure you want to delete this subscription? This cannot be undone."
+msgstr "هل أنت متأكد من حذف الاشتراك؟ لن تستطيع التراجع عن هذه الخطوة."
+
+msgid "No subscriptions yet."
+msgstr "لا توجد اشتراكات بعد."
+
+msgid "Add new subscription"
+msgstr "إضافة اشتراك جديد"
+
+msgid "All (status)"
+msgstr "الكل (الحالة)"
+
+msgid "Start date"
+msgstr "تاريخ البداية"
+
+msgid "End date"
+msgstr "تاريخ النهاية"
+
+msgid "Subscription amount"
+msgstr "مبلغ الاشتراك"
+
+msgid "Renewal date"
+msgstr "تاريخ التجديد"
+
+msgid "Search..."
+msgstr "بحث..."
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Plan"
+msgstr "الخطة"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Edit subscription"
+msgstr "تعديل الاشتراك"
+
+msgid "Select customer"
+msgstr "أختيار العميل"
+
+msgid "Select status"
+msgstr "اختيار الحالة"
+
+msgid "Select plan"
+msgstr "أختيار الخطة"
+
+msgid "Customer"
+msgstr "العميل"
+
+msgid "Note"
+msgstr "ملاحظة"
+
+msgid "Duration"
+msgstr "المدة"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Create"
+msgstr "إنشاء"
+
+msgid "Are you sure you want to delete this customer? This cannot be undone."
+msgstr "هل أنت متأكد من حذف العميل؟ لن تستطيع التراجع عن هذه الخطوة."
+
+msgid "No customers yet."
+msgstr "لا يوجد عملاء بعد."
+
+msgid "Add new customer"
+msgstr "إضافة عميل جديد"
+
+msgid "Join date"
+msgstr "تاريخ الانضمام"
+
+msgid "Customer no."
+msgstr "رقم العميل"
+
+msgid "Phone number"
+msgstr "رقم الهاتف"
+
+msgid "Edit customer"
+msgstr "تعديل العميل"
+
+msgid "Mobile number"
+msgstr "رقم الجوال"
+
+msgid "Edit status"
+msgstr "تعديل حالة"
+
+msgid "Add status"
+msgstr "إضافة حالة"
+
+msgid "Status name"
+msgstr "اسم الحالة"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Automatically send alerts to customers before their subscription ends"
+msgstr "إرسال تنبيهات تلقائية للعملاء قبل انتهاء الاشتراك"
+
+msgid "Schedule a database backup every 24 hours"
+msgstr "جدولة نسخة احتياطية من قاعدة البيانات كل 24 ساعة"
+
+msgid "Statuses that can be assigned to customer subscriptions"
+msgstr "الحالات التي يمكن تعيينها لاشتراكات العملاء"
+
+msgid "Customize the system and manage users and preferences"
+msgstr "تخصيص النظام وإدارة المستخدمين والتفضيلات"
+
+msgid "Choose each role's permissions or create a custom role"
+msgstr "اختر صلاحيات كل دور أو أنشئ دورًا مخصصًا"
+
+msgid "Enable external access via an API key"
+msgstr "تمكين الوصول للخارجي عبر مفتاح الـ API"
+
+msgid "Seller name (for invoices)"
+msgstr "اسم البائع (للفاتورة) / Seller name"
+
+msgid "Add users and edit your team's access permissions"
+msgstr "إضافة وتعديل صلاحيات الوصول لفريقك"
+
+msgid "VAT rate %"
+msgstr "نسبة الضريبة % / VAT rate %"
+
+msgid "Application programming interface (API)"
+msgstr "واجهة برمجة التطبيقات (API)"
+
+msgid "VAT number"
+msgstr "الرقم الضريبي / VAT number"
+
+msgid "Basic organization details"
+msgstr "بيانات المنشأة الأساسية"
+
+msgid "Enable smart alerts"
+msgstr "تفعيل التنبيهات الذكية"
+
+msgid "Daily backup"
+msgstr "النسخ الاحتياطي اليومي"
+
+msgid "Permissions and roles"
+msgstr "الصلاحيات والأدوار"
+
+msgid "Roles and permissions"
+msgstr "الأدوار والصلاحيات"
+
+msgid "Advanced options"
+msgstr "الخيارات المتقدمة"
+
+msgid "Delete all data"
+msgstr "حذف جميع البيانات"
+
+msgid "User management"
+msgstr "إدارة المستخدمين"
+
+msgid "Organization info"
+msgstr "معلومات المنشأة"
+
+msgid "Advanced settings"
+msgstr "إعدادات متقدمة"
+
+msgid "Account info"
+msgstr "معلومات الحساب"
+
+msgid "Owner of the organization"
+msgstr "المالك للمنشأة"
+
+msgid "+ Add user"
+msgstr "+ إضافة مستخدم"
+
+msgid "Subscription statuses"
+msgstr "حالات الاشتراك"
+
+msgid "Created on"
+msgstr "تاريخ الإنشاء"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "+ Add status"
+msgstr "+ إضافة حالة"
+
+msgid "Account status"
+msgstr "حالة الحساب"
+
+msgid "Generate key"
+msgstr "توليد مفتاح"
+
+msgid "Danger zone"
+msgstr "منطقة الخطر"
+
+msgid "Users"
+msgstr "المستخدمين"
+
+msgid "Trial"
+msgstr "تجريبي"
+
+msgid "Suspended"
+msgstr "موقوف"
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Delete this user? This cannot be undone."
+msgstr "حذف المستخدم؟ لا يمكن التراجع."
+
+msgid "No users."
+msgstr "لا يوجد مستخدمون."
+
+msgid "Organization owner"
+msgstr "مالك المنشأة"
+
+msgid "No role"
+msgstr "لا يوجد دور"
+
+msgid "User"
+msgstr "المستخدم"
+
+msgid "Actions"
+msgstr "إجراءات"
+
+msgid "Mail"
+msgstr "البريد"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "(you)"
+msgstr "(أنت)"
+
+msgid "Delete this status? This cannot be undone."
+msgstr "حذف الحالة؟ لا يمكن التراجع."
+
+msgid "No statuses."
+msgstr "لا توجد حالات."
+
+msgid "Organization-specific"
+msgstr "خاصة بالمنشأة"
+
+msgid "System status"
+msgstr "حالة نظام"
+
+msgid "Default"
+msgstr "افتراضية"
+
+msgid "Scope"
+msgstr "النطاق"
+
+msgid "Global"
+msgstr "عامة"
+
+msgid "This password will not be shown again. Share it with the user now."
+msgstr "لن تظهر هذه كلمة المرور مرة أخرى. شاركها مع المستخدم الآن."
+
+msgid "User created"
+msgstr "تم إنشاء المستخدم"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Done"
+msgstr "تم"
+
+msgid "Add new role"
+msgstr "إضافة دور جديد"
+
+msgid "Delete this role?"
+msgstr "حذف الدور؟"
+
+msgid "Built-in"
+msgstr "نظام"
+
+msgid ""
+"A temporary password will be shown after the user is created. Share it with "
+"them so they can log in and change it later."
+msgstr ""
+"ستظهر كلمة مرور مؤقتة بعد إنشاء المستخدم. شاركها معه ليُسجل دخوله ثم "
+"يُغيّرها لاحقًا."
+
+msgid ""
+"This user is the organization owner — their role cannot be changed and they "
+"cannot be suspended."
+msgstr "هذا المستخدم هو مالك المنشأة — لا يمكن تعديل دوره أو إيقافه."
+
+msgid "Edit user"
+msgstr "تعديل مستخدم"
+
+msgid "Add user"
+msgstr "إضافة مستخدم"
+
+msgid "Last name"
+msgstr "الاسم الأخير"
+
+msgid "— No role —"
+msgstr "— بدون دور —"
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Account active"
+msgstr "الحساب نشط"
+
+msgid ""
+"This is a system role — you can edit its permissions, but it cannot be "
+"deleted or renamed."
+msgstr "هذا دور نظام — يمكنك تعديل صلاحياته لكن لا يمكن حذفه أو إعادة تسميته."
+
+msgid "Select all"
+msgstr "تحديد الكل"
+
+msgid "Clear all"
+msgstr "إلغاء الكل"
+
+msgid "Edit role"
+msgstr "تعديل دور"
+
+msgid "Add role"
+msgstr "إضافة دور"
+
+msgid "Role name"
+msgstr "اسم الدور"
+
+msgid "Permissions"
+msgstr "الصلاحيات"
+
+msgid "Description"
+msgstr "الوصف"
+
+msgid "Tuesday"
+msgstr "الثلاثاء"
+
+msgid "Wednesday"
+msgstr "الأربعاء"
+
+msgid "Monday"
+msgstr "الإثنين"
+
+msgid "Thursday"
+msgstr "الخميس"
+
+msgid "Friday"
+msgstr "الجمعة"
+
+msgid "Saturday"
+msgstr "السبت"
+
+msgid "Sunday"
+msgstr "الأحد"
+
+msgid "Your account is suspended. Contact the administrator."
+msgstr "حسابك موقوف. تواصل مع الإدارة."
+
+msgid "Subscription created successfully"
+msgstr "تم إنشاء الاشتراك بنجاح"
+
+msgid "Subscription updated successfully"
+msgstr "تم تحديث الاشتراك بنجاح"
+
+msgid "Plan added successfully"
+msgstr "تم إضافة الباقة بنجاح"
+
+msgid "Plan updated successfully"
+msgstr "تم تحديث الباقة بنجاح"
+
+msgid "Subscription deleted successfully"
+msgstr "تم حذف الاشتراك بنجاح"
+
+msgid "Plan deleted successfully"
+msgstr "تم حذف الباقة بنجاح"
+
+msgid "Customer created successfully"
+msgstr "تم إنشاء العميل بنجاح"
+
+msgid "Customer updated successfully"
+msgstr "تم تحديث العميل بنجاح"
+
+msgid "Customer deleted successfully"
+msgstr "تم حذف العميل بنجاح"
+
+msgid "This status is in use — move its subscriptions first"
+msgstr "هذه الحالة مُستخدمة — انقل الاشتراكات أولًا"
+
+msgid "This role is in use — move its users first"
+msgstr "هذا الدور مُستخدم — انقل المستخدمين أولًا"
+
+msgid "Settings updated successfully"
+msgstr "تم تحديث الإعدادات بنجاح"
+
+msgid "The organization owner cannot be deleted"
+msgstr "لا يمكن حذف مالك المنشأة"
+
+msgid "User updated successfully"
+msgstr "تم تحديث المستخدم بنجاح"
+
+msgid "A system role cannot be deleted"
+msgstr "لا يمكن حذف دور النظام"
+
+msgid "User deleted successfully"
+msgstr "تم حذف المستخدم بنجاح"
+
+msgid "Status created successfully"
+msgstr "تم إنشاء الحالة بنجاح"
+
+msgid "Status updated successfully"
+msgstr "تم تحديث الحالة بنجاح"
+
+msgid "Role created successfully"
+msgstr "تم إنشاء الدور بنجاح"
+
+msgid "Role updated successfully"
+msgstr "تم تحديث الدور بنجاح"
+
+msgid "Status deleted successfully"
+msgstr "تم حذف الحالة بنجاح"
+
+msgid "You cannot delete your own account"
+msgstr "لا يمكنك حذف حسابك"
+
+msgid "Role deleted successfully"
+msgstr "تم حذف الدور بنجاح"
+
+msgid "Email is already in use"
+msgstr "البريد الإلكتروني مستخدم بالفعل"
+
+msgid "Username is already taken"
+msgstr "اسم المستخدم مستخدم بالفعل"
+
+msgid "A status with this name already exists"
+msgstr "يوجد حالة بنفس الاسم"
+
+msgid "A role with this name already exists"
+msgstr "يوجد دور بنفس الاسم"
+
+msgid "Name is required"
+msgstr "الاسم مطلوب"
+
+msgid ""
+"If the email is registered with us, a verification code has been sent to it."
+msgstr "إذا كان البريد مسجلًا لدينا، فقد تم إرسال رمز التحقق إليه."
+
+msgid "Password changed successfully, you can now log in"
+msgstr "تم تغيير كلمة المرور بنجاح، يمكنك تسجيل الدخول الآن"
+
+msgid "Password must be at least 6 characters"
+msgstr "كلمة المرور يجب أن تكون 6 أحرف على الأقل"
+
+msgid "Too many attempts, please try again later"
+msgstr "محاولات كثيرة، يرجى المحاولة لاحقًا"
+
+msgid "Password reset code — Mujaddid"
+msgstr "رمز إعادة تعيين كلمة المرور — مُجدد"
+
+msgid "Session expired, please try again"
+msgstr "انتهت صلاحية الجلسة، حاول مرة أخرى"
+
+msgid "Incorrect or expired code"
+msgstr "الرمز غير صحيح أو منتهي الصلاحية"
+
+msgid "Email is required"
+msgstr "البريد الإلكتروني مطلوب"
+
+msgid "Passwords do not match"
+msgstr "كلمة المرور غير متطابقة"
+
+msgid "Your organization's account is not active"
+msgstr "حساب مؤسستك غير مفعّل"
+
+msgid "Username is required"
+msgstr "اسم المستخدم مطلوب"
+
+msgid "Password is required"
+msgstr "كلمة المرور مطلوبة"
+
+msgid "Organization name is required"
+msgstr "اسم المنشأة مطلوب"
+
+msgid "Incorrect code"
+msgstr "الرمز غير صحيح"
+
+msgid "View customers"
+msgstr "عرض العملاء"
+
+msgid "Add customer"
+msgstr "إضافة عميل"
+
+msgid "Delete customer"
+msgstr "حذف عميل"
+
+msgid "View subscriptions"
+msgstr "عرض الاشتراكات"
+
+msgid "Add subscription"
+msgstr "إضافة اشتراك"
+
+msgid "Delete subscription"
+msgstr "حذف اشتراك"
+
+msgid "View plans"
+msgstr "عرض الباقات"
+
+msgid "Add plan"
+msgstr "إضافة باقة"
+
+msgid "Edit plan"
+msgstr "تعديل باقة"
+
+msgid "Delete plan"
+msgstr "حذف باقة"
+
+msgid "Invoices"
+msgstr "الفواتير"
+
+msgid "View invoices"
+msgstr "عرض الفواتير"
+
+msgid "Create invoice"
+msgstr "إنشاء فاتورة"
+
+msgid "Edit invoice"
+msgstr "تعديل فاتورة"
+
+msgid "Issue credit note / cancel invoice"
+msgstr "إصدار إشعار دائن / إلغاء فاتورة"
+
+msgid "View users"
+msgstr "عرض المستخدمين"
+
+msgid "Delete user"
+msgstr "حذف مستخدم"
+
+msgid "View settings"
+msgstr "عرض الإعدادات"
+
+msgid "Edit settings"
+msgstr "تعديل الإعدادات"
+
+msgid "You do not have permission to perform this action"
+msgstr "ليس لديك صلاحية للقيام بهذا الإجراء"
+
+msgid "Administrator"
+msgstr "مسؤول"
+
+msgid "Data editor"
+msgstr "محرر بيانات"
+
+msgid "Viewer"
+msgstr "مشاهد"
+
+msgid "Full permissions except deleting the organization"
+msgstr "صلاحيات كاملة عدا حذف المنشأة"
+
+msgid "Enter and edit data without managing users or settings"
+msgstr "إدخال وتعديل البيانات دون إدارة المستخدمين أو الإعدادات"
+
+msgid "View-only access to data, no editing"
+msgstr "اطلاع فقط على البيانات دون أي تعديل"
+
+msgid "Modify customer"
+msgstr "تعديل عميل"
+
+msgid "Modify subscription"
+msgstr "تعديل اشتراك"
+
+msgid "User accounts"
+msgstr "المستخدمون"

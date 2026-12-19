@@ -31,6 +31,20 @@ class Role(models.Model):
     def __str__(self):
         return f"{self.name} ({self.organization_id})"
 
+    @property
+    def display_name(self):
+        from accounts.permissions import SYSTEM_ROLE_DISPLAY
+        if self.is_system and self.slug in SYSTEM_ROLE_DISPLAY:
+            return SYSTEM_ROLE_DISPLAY[self.slug][0]
+        return self.name
+
+    @property
+    def display_description(self):
+        from accounts.permissions import SYSTEM_ROLE_DISPLAY
+        if self.is_system and self.slug in SYSTEM_ROLE_DISPLAY:
+            return SYSTEM_ROLE_DISPLAY[self.slug][1]
+        return self.description
+
     def clean_permissions(self):
         valid = set(ALL_PERMISSIONS)
         self.permissions = [p for p in (self.permissions or []) if p in valid]

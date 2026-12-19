@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _, gettext_lazy as _l
 from datetime import timedelta
 
 from dateutil.relativedelta import relativedelta
@@ -13,8 +14,8 @@ from subscriptions.models import Subscription
 
 
 WEEKDAY_NAMES_AR = [
-    "الإثنين", "الثلاثاء", "الأربعاء", "الخميس",
-    "الجمعة", "السبت", "الأحد",
+    _l("Monday"), _l("Tuesday"), _l("Wednesday"), _l("Thursday"),
+    _l("Friday"), _l("Saturday"), _l("Sunday"),
 ]
 
 
