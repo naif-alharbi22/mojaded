@@ -35,3 +35,8 @@ archive.zip
 
 # macOS
 .DS_Store
+# Generated / local artifacts
+staticfiles/
+backups_before_ui_changes/
+data.json
+media/
