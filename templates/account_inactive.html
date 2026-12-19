@@ -1,16 +1,17 @@
+{% load i18n %}
 <!DOCTYPE html>
-<html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
-    <title>Account Inactive</title>
+    <title>{% trans "Account inactive" %} | {% trans "Mujaddid" %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
 
 </head>
 <body style="font-family: sans-serif; text-align: center; margin-top: 100px;">
 
-    <h1>حسابك غير مفعّل</h1>
-    <p>يرجى التواصل مع إدارة منصة مُجدد لتفعيل الحساب.</p>
+    <h1>{% trans "Your account is not active" %}</h1>
+    <p>{% trans "Please contact the Mujaddid platform administration to activate your account." %}</p>
 
-    <a href="">تسجيل الخروج</a>
+    <a href="{% url 'logout' %}">{% trans "Log out" %}</a>
 
 </body>
 </html>
