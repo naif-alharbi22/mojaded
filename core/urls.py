@@ -20,11 +20,12 @@ from billing.views import run_renewals_endpoint
 
 from core.views import (
     landing_page, login_view, logout_view, register_view,
-    forgot_password_view, verify_code_view, reset_password_view,
+    forgot_password_view, verify_code_view, reset_password_view, healthz,
 )
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path("healthz/", healthz, name="healthz"),
     path("", landing_page, name="landing"),
     path("login/", login_view, name="login"),
     path("register/", register_view, name="register"),

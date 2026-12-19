@@ -1,0 +1,16 @@
+name: Post-deploy smoke
+
+on:
+  deployment_status:
+
+jobs:
+  smoke:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke check production
+        # The deployment URL is behind Vercel protection; use the stable domain.
+        env:
+          SMOKE_URL: ${{ vars.SMOKE_URL || 'https://mojaded.naif-alharbi.dev' }}
+        run: bash scripts/smoke.sh "$SMOKE_URL"
