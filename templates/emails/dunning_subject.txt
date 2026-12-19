@@ -1,0 +1,1 @@
+{% load i18n %}{% if before %}تذكير: الفاتورة {{ invoice.display_number }} تستحق قريبًا / Reminder: invoice {{ invoice.display_number }} is due soon{% elif on_due %}الفاتورة {{ invoice.display_number }} مستحقة اليوم / Invoice {{ invoice.display_number }} is due today{% else %}فاتورة متأخرة {{ invoice.display_number }} / Overdue invoice {{ invoice.display_number }}{% endif %}
