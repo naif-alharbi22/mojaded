@@ -14,6 +14,8 @@ class ActivityLog(models.Model):
         EXPIRED  = "expired",  "انتهى"
         RENEWED  = "renewed",  "جُدِّد"
         CANCELLED = "cancelled", "أُلغي"
+        REMINDER_SENT = "reminder_sent", "أُرسل تذكير"
+        REMINDER_FAILED = "reminder_failed", "فشل إرسال تذكير"
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", "اشتراك"
@@ -21,6 +23,7 @@ class ActivityLog(models.Model):
         PLAN         = "plan",         "باقة"
         USER         = "user",         "مستخدم"
         NOTIFICATION = "notification", "تنبيه"
+        INVOICE      = "invoice",      "فاتورة"
 
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     org_id      = models.UUIDField(db_index=True)

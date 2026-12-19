@@ -1,11 +1,34 @@
 """Dunning: idempotent reminder emails before, on and after an invoice due date."""
+import logging
+
 from django.conf import settings
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 
+from activity.models import ActivityLog
+from activity.services import ActivityLogService
 from billing.models import Invoice, InvoiceReminder
+
+logger = logging.getLogger(__name__)
+
+
+def _log(invoice, action, offset, recipient, **extra):
+    """System-actor activity entry (user=None) for a reminder event."""
+    ActivityLogService.log(
+        org_id=invoice.organization_id,
+        action=action,
+        entity_type=ActivityLog.EntityType.INVOICE,
+        entity_id=invoice.id,
+        metadata={
+            "invoice_number": getattr(invoice, "number", None),
+            "offset_days": offset,
+            "recipient": recipient,
+            "at": timezone.now().isoformat(),
+            **extra,
+        },
+    )
 
 
 def _schedule():
@@ -70,9 +93,14 @@ def run_dunning(today=None, organization=None):
                     offset_days=offset, recipient=email,
                 )
                 _send(invoice, email, offset)
+                _log(invoice, ActivityLog.Action.REMINDER_SENT, offset, email)
                 sent += 1
         except IntegrityError:
             skipped += 1
-        except Exception:  # SMTP failure: keep going with other invoices
+        except Exception as exc:  # SMTP failure: keep going with other invoices
+            logger.exception("Dunning reminder failed for invoice %s", invoice.pk)
             skipped += 1
+            # Logged outside the atomic block: the reminder row rolled back.
+            _log(invoice, ActivityLog.Action.REMINDER_FAILED, offset, email,
+                 error=str(exc)[:500])
     return {"reminders_sent": sent, "skipped": skipped}

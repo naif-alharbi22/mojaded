@@ -82,3 +82,22 @@ def test_command(org_a, capsys):
     _invoice(org_a)
     call_command("send_dunning")
     assert "Dunning completed" in capsys.readouterr().out
+
+
+def test_activity_log_on_send_and_failure(org_a, monkeypatch):
+    from activity.models import ActivityLog
+    inv = _invoice(org_a)
+    run_dunning(inv.due_date)
+    log = ActivityLog.objects.get(action="reminder_sent")
+    assert log.user is None and log.org_id.int == org_a.id and log.entity_id.int == inv.id
+    assert log.metadata["offset_days"] == 0 and log.metadata["recipient"] == "c@example.com"
+
+    inv2 = _invoice(org_a, "d@example.com")
+    def boom(*a, **k):
+        raise OSError("smtp down")
+    monkeypatch.setattr("billing.dunning.send_mail", boom)
+    run_dunning(inv2.due_date)
+    fail = ActivityLog.objects.get(action="reminder_failed")
+    assert fail.entity_id.int == inv2.id and fail.org_id.int == org_a.id
+    assert "smtp down" in fail.metadata["error"]
+    assert InvoiceReminder.objects.filter(invoice=inv2).count() == 0
