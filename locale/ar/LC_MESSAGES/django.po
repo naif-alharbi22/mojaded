@@ -765,3 +765,24 @@ msgstr "تعديل اشتراك"
 
 msgid "User accounts"
 msgstr "المستخدمون"
+
+msgid "MRR"
+msgstr "الإيراد الشهري المتكرر (MRR)"
+
+msgid "Monthly recurring revenue from active subscriptions"
+msgstr "الإيراد الشهري المتكرر من الاشتراكات النشطة"
+
+msgid "Churn (last 30 days)"
+msgstr "معدل فقدان العملاء (آخر 30 يومًا)"
+
+msgid "%(lost)s of %(base)s customers lost"
+msgstr "فُقد %(lost)s من أصل %(base)s عميلًا"
+
+msgid "Overdue receivables"
+msgstr "المستحقات المتأخرة"
+
+msgid "Unpaid past-due invoices, net of credit notes"
+msgstr "الفواتير غير المسددة المتأخرة، صافية بعد الإشعارات الدائنة"
+
+msgid "SAR"
+msgstr "ر.س"

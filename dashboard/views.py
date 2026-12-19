@@ -12,6 +12,8 @@ from billing.models import CreditNote, Invoice
 from customers.models import Customer
 from subscriptions.models import Subscription
 
+from .metrics import dashboard_metrics
+
 
 WEEKDAY_NAMES_AR = [
     _l("Monday"), _l("Tuesday"), _l("Wednesday"), _l("Thursday"),
@@ -102,6 +104,7 @@ def view_dashboard(request):
         "current_month_subs": current_month_subs,
         "current_month_subs_delta": _pct_change(current_month_subs, last_month_subs_new),
         "weekly_chart": weekly_chart,
+        **dashboard_metrics(org),
     }
 
     return render(request, "dashboard/dashboard.html", context)
