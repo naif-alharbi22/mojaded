@@ -16,6 +16,10 @@ def _truthy(value):
     return str(value or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _missing(name):
+    raise DatabaseConfigError(f"{name} is required when DB_HOST is set.")
+
+
 def parse_database_url(url):
     parts = urlsplit(url)
     if parts.scheme not in {"postgres", "postgresql"}:
@@ -60,7 +64,7 @@ def build_databases(env, base_dir, debug=False, testing=None):
             "ENGINE": "django.db.backends.postgresql",
             "NAME": env.get("DB_NAME", "postgres"),
             "USER": env.get("DB_USER", "postgres"),
-            "PASSWORD": env.get("DB_PASSWORD", "postgres"),
+            "PASSWORD": env.get("DB_PASSWORD") or _missing("DB_PASSWORD"),
             "HOST": env["DB_HOST"],
             "PORT": env.get("DB_PORT", "5432"),
             "CONN_MAX_AGE": int(env.get("DB_CONN_MAX_AGE", 60)),

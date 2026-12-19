@@ -50,8 +50,13 @@ def test_sqlite_allowed_debug_or_optin():
 
 
 def test_db_host_still_works():
-    db = build_databases({"DB_HOST": "db"}, "/b", testing=False)["default"]
+    db = build_databases({"DB_HOST": "db", "DB_PASSWORD": "pw"}, "/b", testing=False)["default"]
     assert db["HOST"] == "db" and db["ENGINE"].endswith("postgresql")
+
+
+def test_db_host_requires_password():
+    with pytest.raises(DatabaseConfigError):
+        build_databases({"DB_HOST": "db"}, "/b", testing=False)
 
 
 @pytest.mark.django_db

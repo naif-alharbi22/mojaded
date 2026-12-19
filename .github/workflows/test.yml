@@ -10,6 +10,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
+      SECRET_KEY: ci-only-not-a-secret
+      DEBUG: "true"
       ALLOW_SQLITE: "true"
 
     steps:
@@ -96,6 +98,8 @@ jobs:
           --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mujaddid?sslmode=disable
+      SECRET_KEY: ci-only-not-a-secret
+      DEBUG: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

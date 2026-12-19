@@ -10,6 +10,8 @@ def _debug_with_env(**env):
     e = {k: v for k, v in os.environ.items() if k != "DEBUG"}
     e.update(env)
     e.setdefault("ALLOW_SQLITE", "true")
+    e.setdefault("SECRET_KEY", "test-only")
+    e.setdefault("ALLOWED_HOSTS", "testserver")
     return subprocess.run([sys.executable, "-c", code], env=e, capture_output=True, text=True).stdout.strip()
 
 
