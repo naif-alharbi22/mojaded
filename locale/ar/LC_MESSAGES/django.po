@@ -67,3 +67,6 @@ msgstr "المنطقة الزمنية"
 
 msgid "Unknown time zone"
 msgstr "منطقة زمنية غير معروفة"
+
+msgid "e.g. Asia/Riyadh"
+msgstr "مثال: Asia/Riyadh"
