@@ -1,0 +1,72 @@
+from datetime import timedelta
+
+from django.db import transaction
+from django.utils import timezone
+
+from billing.models import Invoice
+from billing.services import create_invoice
+from subscriptions.models import Subscription, SubscriptionStatus
+from subscriptions.services import finalize_scheduled_cancellation
+
+GRACE_DAYS = 7
+PAST_DUE = "past_due"
+
+
+def _past_due_status():
+    return SubscriptionStatus.objects.get_or_create(
+        name=PAST_DUE, Organization=None
+    )[0]
+
+
+def run_renewals(today=None, grace_days=GRACE_DAYS):
+    """Idempotent renewal pass across all organizations.
+
+    1. Create a pending invoice for every active subscription whose billing
+       date has arrived and that has no open/paid invoice for that date.
+    2. Mark pending invoices overdue once past the grace period and move the
+       subscription to ``past_due``.
+    Returns a dict of counts.
+    """
+    today = today or timezone.localdate()
+    created = overdue = cancelled = 0
+
+    due = (
+        Subscription.objects.filter(
+            status__name__iexact="active", next_billing_date__lte=today
+        )
+        .select_related("organization")
+        .order_by("id")
+    )
+    for sub in due:
+        with transaction.atomic():
+            sub = Subscription.objects.select_for_update().get(pk=sub.pk)
+            if sub.cancel_at_period_end:
+                finalize_scheduled_cancellation(sub)
+                cancelled += 1
+                continue
+            exists = Invoice.objects.filter(
+                subscription=sub, due_date=sub.next_billing_date,
+                invoice_type="subscription",
+            ).exclude(status="cancelled").exists()
+            if not exists:
+                create_invoice(sub)
+                created += 1
+
+    cutoff = today - timedelta(days=grace_days)
+    late = Invoice.objects.filter(
+        status="pending", due_date__lt=cutoff, subscription__isnull=False
+    ).select_related("subscription")
+    past_due = None
+    for invoice in late:
+        with transaction.atomic():
+            invoice.status = "overdue"
+            invoice.save(update_fields=["status"])
+            past_due = past_due or _past_due_status()
+            sub = invoice.subscription
+            if (sub.status.name.lower() if sub.status else "") == "active":
+                sub.status = past_due
+                sub.save(update_fields=["status", "updated_at"])
+            overdue += 1
+
+    return {"invoices_created": created, "invoices_overdue": overdue,
+            "subscriptions_cancelled": cancelled}

@@ -2,13 +2,14 @@ from datetime import timedelta
 
 from dateutil.relativedelta import relativedelta
 from django.db.models import Count, Sum
+from accounts.permissions import permission_denied_response, require_permission
 from django.shortcuts import render
 from django.utils import timezone
 
 from activity.models import ActivityLog
 from billing.models import Invoice
 from customers.models import Customer
-from subscriptions.models import Subscription, SubscriptionStatus
+from subscriptions.models import Subscription
 
 
 WEEKDAY_NAMES_AR = [
@@ -23,8 +24,11 @@ def _pct_change(current, previous):
     return round(((current - previous) / previous) * 100, 1)
 
 
+@require_permission("subscriptions.view")
 def view_dashboard(request):
     org = request.organization
+    if org is None:
+        return permission_denied_response(request, "subscriptions.view")
     now = timezone.now()
     today = timezone.localdate()
 
@@ -37,13 +41,13 @@ def view_dashboard(request):
     total_subscriptions = subs.count()
     total_subscriptions_last = subs.filter(created_at__lt=this_month_start).count()
 
-    active_subscriptions = subs.filter(status=SubscriptionStatus.objects.get(name="active")).count()
+    active_subscriptions = subs.filter(status__name__iexact="active").count()
     active_subscriptions_last = subs.filter(
-        status=SubscriptionStatus.objects.get(name="active"),
+        status__name__iexact="active",
         created_at__lt=this_month_start,
     ).count()
     monthly_revenue = subs.filter(
-        status=SubscriptionStatus.objects.get(name="active"),
+        status__name__iexact="active",
         updated_at__gte=this_month_start,
     ).aggregate(total=Sum("amount"))["total"] or 0
 

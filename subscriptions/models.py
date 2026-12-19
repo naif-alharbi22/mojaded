@@ -97,10 +97,30 @@ class Subscription(models.Model):
 
     note = models.TextField(blank=True, null=True)
 
-    
-    def save(self, *args, **kwargs):
+    cancel_at_period_end = models.BooleanField(default=False)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancellation_reason = models.TextField(blank=True, default="")
+    # Proration credit carried forward and applied to the next renewal invoice.
+    credit_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
-        if self.start_date:
+    _SCHEDULE_FIELDS = ("start_date", "duration_months", "subscription_type")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._schedule_snapshot = self._schedule_values()
+
+    def _schedule_values(self):
+        return tuple(self.__dict__.get(f) for f in self._SCHEDULE_FIELDS)
+
+    def save(self, *args, **kwargs):
+        # Recompute only when the schedule inputs changed (or no date yet), so a
+        # renewal that advances next_billing_date is not overwritten on save.
+        schedule_changed = (
+            self._state.adding
+            or self.next_billing_date is None
+            or self._schedule_values() != self._schedule_snapshot
+        )
+        if self.start_date and schedule_changed:
 
             duration = self.duration_months or 1
 
@@ -115,7 +135,8 @@ class Subscription(models.Model):
                 )
 
         super().save(*args, **kwargs)
-    
+        self._schedule_snapshot = self._schedule_values()
+
     def clean(self):
         if self.duration_months <= 0:
             raise ValidationError("Duration must be greater than zero.")

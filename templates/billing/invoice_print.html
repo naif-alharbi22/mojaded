@@ -1,0 +1,49 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فاتورة ضريبية / Tax Invoice {{ invoice.display_number }}</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 2rem; color: #111; }
+  .wrap { max-width: 780px; margin-inline: auto; }
+  header { display: flex; justify-content: space-between; gap: 1rem; border-block-end: 2px solid #111; padding-block-end: 1rem; }
+  table { width: 100%; border-collapse: collapse; margin-block: 1.5rem; }
+  th, td { padding: .5rem .75rem; border: 1px solid #ccc; text-align: start; }
+  td.num { text-align: end; font-variant-numeric: tabular-nums; }
+  .totals { margin-inline-start: auto; width: 50%; }
+  .qr { text-align: center; margin-block-start: 1.5rem; }
+  .qr svg { width: 160px; height: 160px; }
+  .no-print button { padding: .5rem 1rem; }
+  @media print { .no-print { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="no-print"><button onclick="window.print()">طباعة / Print</button></p>
+  <header>
+    <div>
+      <h1>فاتورة ضريبية<br>Tax Invoice</h1>
+      <div>{{ invoice.display_number }}</div>
+    </div>
+    <div>
+      <strong>{{ org.seller_name|default:org.name }}</strong><br>
+      الرقم الضريبي / VAT No.: {{ org.vat_number|default:"—" }}
+    </div>
+  </header>
+
+  <p>
+    التاريخ / Date: {{ invoice.issue_date|date:"Y-m-d" }}<br>
+    الاستحقاق / Due: {{ invoice.due_date|date:"Y-m-d" }}<br>
+    العميل / Customer: {% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}—{% endif %}
+  </p>
+
+  <table class="totals">
+    <tr><th>المجموع قبل الضريبة / Subtotal</th><td class="num">{{ invoice.subtotal }}</td></tr>
+    <tr><th>ضريبة القيمة المضافة / VAT ({{ invoice.vat_rate|floatformat:"-2" }}%)</th><td class="num">{{ invoice.tax_amount }}</td></tr>
+    <tr><th>الإجمالي / Total</th><td class="num"><strong>{{ invoice.total }}</strong></td></tr>
+  </table>
+
+  <div class="qr">{{ qr_svg|safe }}</div>
+</div>
+</body>
+</html>

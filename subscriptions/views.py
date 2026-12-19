@@ -10,6 +10,8 @@ from subscriptions.forms import NewSubscriptionForm, PlanForm
 from subscriptions.models import Plan, Subscription, SubscriptionStatus
 from activity.services import ActivityLogService
 from django.db.models import Q
+from django.utils.translation import gettext as _
+from subscriptions import services
 
 
 def paywall(request):
@@ -160,7 +162,9 @@ def edit_subscription(request, subscription_id):
         "customers": Customer.objects.for_org(org),
         "plans": Plan.objects.for_org(org),
         "subscription": subscription,
-        "status_choices": Subscription.STATUS_CHOICES,
+        "status_choices": SubscriptionStatus.objects.filter(
+            Q(Organization=org) | Q(Organization__isnull=True)
+        ).order_by("-is_default", "name"),
         "today": timezone.localdate(),
     }
 
@@ -185,3 +189,48 @@ def delete_plan(request, plan_id):
         return permission_denied_response(request, "plans.delete")
     plan.delete()
     return toast_response("تم حذف الباقة بنجاح", type="success")
+
+
+def _own_subscription(request, subscription_id, perm):
+    return Subscription.objects.for_org(request.organization).filter(id=subscription_id).first()
+
+
+@require_permission("subscriptions.edit")
+def cancel_subscription_view(request, subscription_id):
+    sub = _own_subscription(request, subscription_id, "subscriptions.edit")
+    if sub is None:
+        return permission_denied_response(request, "subscriptions.edit")
+    if request.method == "POST":
+        try:
+            if request.POST.get("action") == "undo":
+                services.undo_scheduled_cancellation(sub, user=request.user)
+                return toast_response(_("Scheduled cancellation removed"), type="success")
+            services.cancel_subscription(
+                sub,
+                reason=request.POST.get("reason", "").strip(),
+                at_period_end=request.POST.get("when") == "period_end",
+                user=request.user,
+            )
+        except services.SubscriptionError as exc:
+            return toast_response(str(exc), type="error")
+        return toast_response(_("Subscription cancelled"), type="success")
+    return render(request, "subscription/cancel_modal.html", {"subscription": sub})
+
+
+@require_permission("subscriptions.edit")
+def change_plan_view(request, subscription_id):
+    sub = _own_subscription(request, subscription_id, "subscriptions.edit")
+    if sub is None:
+        return permission_denied_response(request, "subscriptions.edit")
+    plans = Plan.objects.for_org(request.organization)
+    if request.method == "POST":
+        plan = plans.filter(id=request.POST.get("plan") or 0).first()
+        if plan is None:
+            return toast_response(_("Select a valid plan"), type="error")
+        try:
+            _invoice, net = services.change_plan(sub, plan, user=request.user)
+        except services.SubscriptionError as exc:
+            return toast_response(str(exc), type="error")
+        return toast_response(_("Plan changed"), type="success")
+    return render(request, "subscription/change_plan_modal.html",
+                  {"subscription": sub, "plans": plans})
