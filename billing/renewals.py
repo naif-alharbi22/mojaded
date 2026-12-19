@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from billing.models import Invoice
-from billing.services import create_invoice
+from billing.services import change_invoice_status, create_invoice
 from subscriptions.models import Subscription, SubscriptionStatus
 from subscriptions.services import convert_trial, finalize_scheduled_cancellation
 
@@ -22,7 +22,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
     """Idempotent renewal pass across all organizations.
 
     1. Create a pending invoice for every active subscription whose billing
-       date has arrived and that has no open/paid invoice for that date.
+       date has arrived and that has no invoice (any status, incl. credited/cancelled) for that date.
     2. Mark pending invoices overdue once past the grace period and move the
        subscription to ``past_due``.
     Returns a dict of counts.
@@ -65,7 +65,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
             exists = Invoice.objects.filter(
                 subscription=sub, due_date=sub.next_billing_date,
                 invoice_type="subscription",
-            ).exclude(status="cancelled").exists()
+            ).exists()
             if not exists:
                 create_invoice(sub)
                 created += 1
@@ -77,8 +77,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
     past_due = None
     for invoice in late:
         with transaction.atomic():
-            invoice.status = "overdue"
-            invoice.save(update_fields=["status"])
+            change_invoice_status(invoice, "overdue")
             past_due = past_due or _past_due_status()
             sub = invoice.subscription
             if (sub.status.name.lower() if sub.status else "") == "active":

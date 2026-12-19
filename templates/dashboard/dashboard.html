@@ -102,7 +102,12 @@
           <!-- النص -->
           <div class="flex-1 min-w-0">
             <p class="text-sm text-white leading-snug">
-              {% if log.action == "created" and log.entity_type == "subscription" %}
+              {% if log.entity_type == "invoice" or log.entity_type == "credit_note" %}
+                {{ log.get_action_display }} — {{ log.get_entity_type_display }}
+                <span class="font-medium">{{ log.metadata.credit_note_number|default:log.metadata.invoice_number|default:"—" }}</span>
+                {% if log.metadata.client_name %}<span class="text-muted text-xs">· {{ log.metadata.client_name }}</span>{% endif %}
+                {% if log.action == "failed" %}<span class="text-muted text-xs">· {{ log.metadata.error }}</span>{% endif %}
+              {% elif log.action == "created" and log.entity_type == "subscription" %}
                 أضاف اشتراك جديد لـ <span class="font-medium">{{ log.metadata.client_name|default:"—" }}</span>
                 {% if log.metadata.value %}
                   <span class="text-muted text-xs mr-1">· {{ log.metadata.value }} ريال</span>
@@ -171,6 +176,9 @@
   .activity-badge--renewed   { background: rgba(139,92,246,.15); color: #a78bfa; }
   .activity-badge--expired   { background: rgba(239,68,68,.15);  color: #f87171; }
   .activity-badge--updated   { background: rgba(59,130,246,.15); color: #60a5fa; }
+  .activity-icon--issued, .activity-icon--sent, .activity-icon--paid, .activity-icon--status_changed, .activity-icon--credited, .activity-icon--failed { background: rgba(59,130,246,.15); color: #60a5fa; }
+  .activity-icon--failed, .activity-badge--failed { background: rgba(239,68,68,.15); color: #f87171; }
+  .activity-badge--issued, .activity-badge--sent, .activity-badge--paid, .activity-badge--status_changed, .activity-badge--credited { background: rgba(59,130,246,.15); color: #60a5fa; }
   .activity-badge--cancelled { background: rgba(245,158,11,.15); color: #fbbf24; }
 </style>
 

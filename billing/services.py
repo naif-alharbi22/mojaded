@@ -1,4 +1,5 @@
-from billing.models import Invoice, InvoiceSequence
+from billing.audit import A, log_credit_note, log_invoice, snapshot
+from billing.models import CreditNote, CreditNoteSequence, Invoice, InvoiceSequence
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
 from django.db import transaction
@@ -72,7 +73,7 @@ class PaymentError(Exception):
     pass
 
 @transaction.atomic
-def create_invoice(subscription):
+def create_invoice(subscription, user=None):
     invoice = Invoice(
         organization=subscription.organization,
         subscription=subscription,
@@ -94,18 +95,45 @@ def create_invoice(subscription):
         subscription.save(update_fields=["credit_balance", "updated_at"])
     apply_vat(invoice, subtotal)
     invoice.save()
+    record_issued(invoice, user)
     return invoice
 
 
-@transaction.atomic
-def mark_invoice_paid(invoice):
+def record_issued(invoice, user=None):
+    """Invoices are issued on creation: log both events."""
+    log_invoice(invoice, A.CREATED, user, after=snapshot(invoice))
+    log_invoice(invoice, A.ISSUED, user)
 
+
+def record_invoice_sent(invoice, user=None, channel="email"):
+    """Call when an invoice is delivered to the customer."""
+    return log_invoice(invoice, A.SENT, user, channel=channel)
+
+
+def mark_invoice_paid(invoice, user=None):
+    """Mark paid; failed attempts are logged (outside the rolled-back transaction)."""
+    try:
+        return _mark_invoice_paid(invoice, user)
+    except PaymentError as exc:
+        log_invoice(invoice, A.FAILED, user, attempted="mark_paid", error=str(exc))
+        raise
+
+
+@transaction.atomic
+def _mark_invoice_paid(invoice, user=None):
+    original = invoice
+    invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
     if invoice.status == "paid":
         raise PaymentError("Invoice already paid")
-    
+    if invoice.status in ("cancelled", "credited"):
+        raise PaymentError("Cancelled or credited invoices cannot be paid")
+
+    before = snapshot(invoice)
     invoice.status = "paid"
     invoice.paid_at = timezone.now()
     invoice.save()
+    log_invoice(invoice, A.PAID, user, before=before, after=snapshot(invoice))
+    original.status, original.paid_at = invoice.status, invoice.paid_at
 
     subscription = invoice.subscription
     # Adjustment/manual invoices (e.g. proration) must not advance the cycle.
@@ -143,8 +171,90 @@ def next_invoice_number(organization_id):
 
 
 @transaction.atomic
-def delete_invoice(invoice):
-    """Delete an invoice. Paid invoices are financial records and cannot be deleted."""
+def next_credit_note_number(organization_id):
+    CreditNoteSequence.objects.get_or_create(organization_id=organization_id)
+    seq = CreditNoteSequence.objects.select_for_update().get(organization_id=organization_id)
+    seq.last_number += 1
+    seq.save(update_fields=["last_number"])
+    return seq.last_number
+
+
+@transaction.atomic
+def change_invoice_status(invoice, new_status, user=None):
+    """System status moves (e.g. pending -> overdue), logged with before/after."""
+    before = snapshot(invoice)
+    invoice.status = new_status
+    invoice.save(update_fields=["status"])
+    log_invoice(invoice, A.STATUS_CHANGED, user, before=before, after=snapshot(invoice))
+
+
+class CreditNoteError(PaymentError):
+    pass
+
+
+def create_credit_note(invoice, *, reason, amount=None, user=None):
+    """Credit `amount` (gross, VAT included) of an invoice; None = the full remainder.
+
+    Total credited can never exceed the invoiced amount. A full credit marks an unpaid
+    invoice ``cancelled`` and a paid one ``credited``. Failures are logged.
+    """
+    try:
+        return _create_credit_note(invoice, reason=reason, amount=amount, user=user)
+    except CreditNoteError as exc:
+        log_invoice(invoice, A.FAILED, user, attempted="credit_note", error=str(exc),
+                    requested_amount=None if amount is None else str(amount))
+        raise
+
+
+@transaction.atomic
+def _create_credit_note(invoice, *, reason, amount, user):
+    invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
+    reason = (reason or "").strip()
+    if not reason:
+        raise CreditNoteError("A reason is required")
+    remaining = invoice.remaining_amount
+    if remaining <= 0:
+        raise CreditNoteError("Invoice is already fully credited")
+    if amount is None:
+        amount = remaining
+    try:
+        amount = Decimal(amount).quantize(CENT, rounding=ROUND_HALF_UP)
+    except Exception:
+        raise CreditNoteError("Invalid amount")
+    if amount <= 0:
+        raise CreditNoteError("Credit amount must be positive")
+    if amount > remaining:
+        raise CreditNoteError("Credit exceeds the remaining invoiced amount")
+
+    credited_tax = sum((n.tax_amount for n in invoice.credit_notes.all()), Decimal("0"))
+    remaining_tax = invoice.tax_amount - credited_tax
+    if amount == remaining:
+        tax = remaining_tax  # final credit absorbs rounding so totals reconcile exactly
+    elif invoice.amount:
+        tax = (amount * invoice.tax_amount / invoice.amount).quantize(CENT, rounding=ROUND_HALF_UP)
+        tax = min(tax, remaining_tax)
+    else:
+        tax = Decimal("0.00")
+
+    before = snapshot(invoice)
+    note = CreditNote.objects.create(
+        organization=invoice.organization, invoice=invoice, reason=reason,
+        subtotal=amount - tax, vat_rate=invoice.vat_rate, tax_amount=tax, amount=amount,
+        created_by=user,
+    )
+    if amount == remaining:
+        invoice.status = "credited" if invoice.status == "paid" else "cancelled"
+        invoice.save(update_fields=["status"])
+    log_credit_note(note, user)
+    log_invoice(invoice, A.CREDITED, user, before=before, after=snapshot(invoice),
+                credit_note=note.display_number, credit_amount=str(amount))
+    return note
+
+
+def cancel_invoice(invoice, *, reason, user=None):
+    """Cancelling an unpaid invoice = credit note for the full remaining amount."""
     if invoice.status == "paid":
-        raise PaymentError("Paid invoices cannot be deleted")
-    invoice.delete()
+        err = CreditNoteError("Paid invoices cannot be cancelled; issue a credit note")
+        log_invoice(invoice, A.FAILED, user, attempted="cancel", error=str(err))
+        raise err
+    return create_credit_note(invoice, reason=reason, user=user)

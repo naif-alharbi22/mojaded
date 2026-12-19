@@ -6,21 +6,13 @@ from django.urls import reverse
 
 from billing.models import Invoice
 from billing.renewals import run_renewals
-from billing.services import PaymentError, delete_invoice
+from billing.services import PaymentError
 from common.testing import active_status, make_subscription
 from subscriptions.models import SubscriptionStatus
 
 
 def test_invoice_numbers_sequential_per_org(data_a, data_b, org_a):
     assert data_a[3].number == 1 and data_b[3].number == 1
-    inv = Invoice.objects.create(
-        organization=org_a, amount=Decimal("5"), due_date=date(2026, 3, 1)
-    )
-    assert inv.number == 2
-
-
-def test_number_not_reused_after_delete(data_a, org_a):
-    data_a[3].delete()
     inv = Invoice.objects.create(
         organization=org_a, amount=Decimal("5"), due_date=date(2026, 3, 1)
     )
@@ -59,28 +51,6 @@ def test_within_grace_not_overdue(org_a):
     sub = make_subscription(org_a, status=active_status())
     run_renewals(sub.next_billing_date)
     assert run_renewals(sub.next_billing_date + timedelta(days=3))["invoices_overdue"] == 0
-
-
-def test_delete_paid_rejected(data_a):
-    inv = data_a[3]
-    inv.status = "paid"
-    inv.save()
-    with pytest.raises(PaymentError):
-        delete_invoice(inv)
-
-
-def test_delete_view_and_cross_tenant(owner_client, data_a, data_b):
-    other = data_b[3]
-    owner_client.delete(reverse("billing:delete_invoice", args=[other.id]))
-    assert Invoice.objects.filter(id=other.id).exists()
-    r = owner_client.delete(reverse("billing:delete_invoice", args=[data_a[3].id]))
-    assert r.status_code == 200
-    assert not Invoice.objects.filter(id=data_a[3].id).exists()
-
-
-def test_delete_requires_permission(viewer_client, data_a):
-    viewer_client.delete(reverse("billing:delete_invoice", args=[data_a[3].id]))
-    assert Invoice.objects.filter(id=data_a[3].id).exists()
 
 
 def test_mark_paid_view_and_cross_tenant(owner_client, data_a, data_b):

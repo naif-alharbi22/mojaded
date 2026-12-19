@@ -128,7 +128,7 @@ def compute_proration(*, old_amount, old_cycle, new_amount, new_cycle,
 def change_plan(sub, new_plan, *, user=None, today=None):
     """Switch plan mid-cycle; bill/credit the prorated difference."""
     from billing.models import Invoice
-    from billing.services import apply_vat
+    from billing.services import apply_vat, record_issued
 
     today = today or timezone.localdate()
     if new_plan.organization_id != sub.organization_id:
@@ -160,6 +160,7 @@ def change_plan(sub, new_plan, *, user=None, today=None):
         )
         apply_vat(invoice, net)
         invoice.save()
+        record_issued(invoice, user)
     elif net < 0:
         sub.credit_balance = (sub.credit_balance or Decimal("0")) + (-net)
     sub.save()
