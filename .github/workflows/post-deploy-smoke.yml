@@ -1,0 +1,13 @@
+name: Post-deploy smoke
+
+on:
+  deployment_status:
+
+jobs:
+  smoke:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke check production
+        run: bash scripts/smoke.sh "${{ github.event.deployment_status.environment_url }}"
