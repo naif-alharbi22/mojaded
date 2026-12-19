@@ -1,0 +1,72 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: mujaddid\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+msgid "Mujaddid"
+msgstr "مُجدد"
+
+msgid "Subscription management"
+msgstr "إدارة الاشتراكات"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Management"
+msgstr "الإدارة"
+
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+msgid "Subscriptions"
+msgstr "الاشتراكات"
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Customers"
+msgstr "العملاء"
+
+msgid "Plans"
+msgstr "الباقات"
+
+msgid "Add-ons"
+msgstr "الإضافات"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Log out"
+msgstr "تسجيل الخروج"
+
+msgid "Active account"
+msgstr "حساب نشط"
+
+msgid "Confirm deletion"
+msgstr "تأكيد الحذف"
+
+msgid "Yes, delete"
+msgstr "نعم، حذف"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Time zone"
+msgstr "المنطقة الزمنية"
+
+msgid "Unknown time zone"
+msgstr "منطقة زمنية غير معروفة"
+
+msgid "e.g. Asia/Riyadh"
+msgstr "مثال: Asia/Riyadh"

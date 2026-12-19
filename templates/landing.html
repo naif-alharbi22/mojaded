@@ -1,6 +1,7 @@
+{% load i18n %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 
 <head>
   <meta charset="UTF-8">
@@ -67,7 +68,7 @@
 
 </head>
 
-<body class="font-['Cairo',sans-serif] bg-[#07090d] text-[#dff5ec] min-h-screen flex flex-col dir-rtl antialiased">
+<body class="font-['Cairo',sans-serif] bg-[#07090d] text-[#dff5ec] min-h-screen flex flex-col antialiased">
 
   <!-- ─── NAV ─── -->
   <header>

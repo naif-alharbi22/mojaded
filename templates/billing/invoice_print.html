@@ -1,4 +1,4 @@
-{% load i18n %}<!DOCTYPE html>
+{% load i18n l10n %}<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -17,7 +17,7 @@
   @media print { .no-print { display: none; } body { margin: 0; } }
 </style>
 </head>
-<body>
+<body>{% localize off %}
 <div class="wrap">
   <p class="no-print"><button onclick="window.print()">طباعة / Print</button></p>
   <header>
@@ -48,5 +48,5 @@
 
   <div class="qr">{{ qr_svg|safe }}</div>
 </div>
-</body>
+{% endlocalize %}</body>
 </html>
