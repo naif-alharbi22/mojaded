@@ -14,7 +14,6 @@ from datetime import timedelta
 from urllib.parse import quote
 
 import segno
-from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.sessions.models import Session
@@ -36,20 +35,45 @@ ISSUER = "Mujaddid"
 
 # ── secret encryption ───────────────────────────────────────────────
 
-def _fernet():
-    key = hashlib.sha256(f"2fa-secret:{settings.SECRET_KEY}".encode()).digest()
-    return Fernet(base64.urlsafe_b64encode(key))
+def _keys():
+    base = hashlib.sha256(f"2fa-secret:{settings.SECRET_KEY}".encode()).digest()
+    enc = hmac.new(base, b"enc", hashlib.sha256).digest()
+    mac = hmac.new(base, b"mac", hashlib.sha256).digest()
+    return enc, mac
+
+
+def _keystream(key, nonce, length):
+    out = b""
+    counter = 0
+    while len(out) < length:
+        out += hmac.new(key, nonce + counter.to_bytes(4, "big"), hashlib.sha256).digest()
+        counter += 1
+    return out[:length]
 
 
 def encrypt_secret(secret):
-    return _fernet().encrypt(secret.encode()).decode()
+    """Encrypt-then-MAC with a stdlib HMAC-SHA256 stream (no extra dependency)."""
+    enc, mac = _keys()
+    data = secret.encode()
+    nonce = secrets.token_bytes(16)
+    ct = bytes(x ^ y for x, y in zip(data, _keystream(enc, nonce, len(data))))
+    tag = hmac.new(mac, nonce + ct, hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(nonce + ct + tag).decode()
 
 
 def decrypt_secret(token):
     try:
-        return _fernet().decrypt(token.encode()).decode()
-    except InvalidToken:
+        raw = base64.urlsafe_b64decode(token.encode())
+    except (ValueError, TypeError):
         return None
+    if len(raw) < 48:
+        return None
+    nonce, ct, tag = raw[:16], raw[16:-32], raw[-32:]
+    enc, mac = _keys()
+    if not hmac.compare_digest(tag, hmac.new(mac, nonce + ct, hashlib.sha256).digest()):
+        return None
+    data = bytes(x ^ y for x, y in zip(ct, _keystream(enc, nonce, len(ct))))
+    return data.decode()
 
 
 # ── TOTP ─────────────────────────────────────────────────────────────

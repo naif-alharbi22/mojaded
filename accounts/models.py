@@ -132,7 +132,7 @@ class PasswordResetCode(models.Model):
 
 
 class TwoFactorDevice(models.Model):
-    """TOTP device. The secret is stored Fernet-encrypted (see accounts.twofactor)."""
+    """TOTP device. The secret is stored encrypted (see accounts.twofactor)."""
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="two_factor")
     secret_encrypted = models.TextField()
