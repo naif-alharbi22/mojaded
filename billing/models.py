@@ -380,3 +380,15 @@ class WebhookEvent(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["provider", "event_id"], name="uniq_webhook_event"),
         ]
+
+
+class PortalAccess(models.Model):
+    """Per-customer portal link state. The signed token carries ``epoch``; revoking bumps it."""
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="portal_accesses")
+    customer = models.OneToOneField(
+        "customers.Customer", on_delete=models.CASCADE, related_name="portal_access")
+    epoch = models.PositiveIntegerField(default=1)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

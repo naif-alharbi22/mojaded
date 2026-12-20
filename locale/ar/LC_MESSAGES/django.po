@@ -1274,8 +1274,74 @@ msgstr "فاتورة %(number)s من %(org)s"
 msgid "Tax invoice details (optional)"
 msgstr "بيانات الفاتورة الضريبية (اختياري)"
 
-msgid "15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave blank for simplified invoices. When a VAT number is entered, the address is required."
-msgstr "15 رقمًا، تبدأ وتنتهي بالرقم 3. مطلوب للفواتير الضريبية (B2B)؛ اتركه فارغًا للفواتير المبسطة. عند إدخال الرقم الضريبي يصبح العنوان مطلوبًا."
+msgid "Customer portal"
+msgstr "بوابة العميل"
+
+msgid "Outstanding balance"
+msgstr "الرصيد المستحق"
+
+msgid "Credit notes"
+msgstr "الإشعارات الدائنة"
+
+msgid "Number"
+msgstr "الرقم"
+
+msgid "Due"
+msgstr "الاستحقاق"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Invoice"
+msgstr "الفاتورة"
+
+msgid "No credit notes."
+msgstr "لا توجد إشعارات دائنة."
+
+msgid "Could not send the portal link: the customer has no email"
+msgstr "تعذّر إرسال رابط البوابة: لا يوجد بريد إلكتروني للعميل"
+
+msgid "Could not send the portal link"
+msgstr "تعذّر إرسال رابط البوابة"
+
+msgid "Portal link sent to the customer by email"
+msgstr "أُرسل رابط البوابة إلى العميل بالبريد الإلكتروني"
+
+msgid "Portal link revoked"
+msgstr "تم إلغاء رابط البوابة"
+
+msgid "No active portal link to revoke"
+msgstr "لا يوجد رابط بوابة فعّال للإلغاء"
+
+msgid "Email the customer a link to their portal?"
+msgstr "هل تريد إرسال رابط بوابة العميل إليه بالبريد الإلكتروني؟"
+
+msgid "Revoke this customer's portal link?"
+msgstr "هل تريد إلغاء رابط بوابة هذا العميل؟"
+
+msgid "Send portal link"
+msgstr "إرسال رابط البوابة"
+
+msgid "Revoke portal link"
+msgstr "إلغاء رابط البوابة"
+
+msgid "Your account portal at %(org)s"
+msgstr "بوابة حسابك لدى %(org)s"
+
+msgid ""
+"%(org)s has shared your account portal with you. You can view your invoices,"
+" credit notes, payments and outstanding balance."
+msgstr ""
+"شاركت %(org)s معك بوابة حسابك. يمكنك عرض فواتيرك وإشعاراتك الدائنة ودفعاتك "
+"ورصيدك المستحق."
+
+msgid ""
+"15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave "
+"blank for simplified invoices. When a VAT number is entered, the address is "
+"required."
+msgstr ""
+"15 رقمًا، تبدأ وتنتهي بالرقم 3. مطلوب للفواتير الضريبية (B2B)؛ اتركه فارغًا "
+"للفواتير المبسطة. عند إدخال الرقم الضريبي يصبح العنوان مطلوبًا."
 
 msgid "Incorrect password or verification code"
 msgstr "كلمة المرور أو رمز التحقق غير صحيح"
@@ -1322,10 +1388,12 @@ msgstr "إلزام المسؤولين بالمصادقة الثنائية"
 msgid "Revoke"
 msgstr "إنهاء"
 
-msgid "Save these codes now. Each works once and they will not be shown again."
+msgid ""
+"Save these codes now. Each works once and they will not be shown again."
 msgstr "احفظ هذه الرموز الآن. يعمل كل رمز مرة واحدة ولن تُعرض مرة أخرى."
 
-msgid "Scan this QR code with your authenticator app, then enter the 6-digit code."
+msgid ""
+"Scan this QR code with your authenticator app, then enter the 6-digit code."
 msgstr "امسح رمز QR هذا بتطبيق المصادقة، ثم أدخل الرمز المكوّن من 6 أرقام."
 
 msgid "Security"
@@ -1346,7 +1414,9 @@ msgstr "المصادقة الثنائية"
 msgid "Verify and enable"
 msgstr "تحقق وفعّل"
 
-msgid "Your organization requires two-factor authentication for administrators. Enable it to continue."
+msgid ""
+"Your organization requires two-factor authentication for administrators. "
+"Enable it to continue."
 msgstr "تتطلب مؤسستك المصادقة الثنائية للمسؤولين. فعّلها للمتابعة."
 
 msgid "Verification or recovery code"
@@ -1370,7 +1440,8 @@ msgstr "هل تريد تسجيل الخروج من جميع الجلسات ال�
 msgid "API & webhooks"
 msgstr "واجهة API وWebhooks"
 
-msgid "Read-only REST API (v1) and signed outbound webhooks for your organization."
+msgid ""
+"Read-only REST API (v1) and signed outbound webhooks for your organization."
 msgstr "واجهة REST للقراءة فقط (v1) وإشعارات Webhook موقّعة لمنشأتك."
 
 msgid "Your new API key"
@@ -1402,9 +1473,6 @@ msgstr "آخر استخدام"
 
 msgid "Revoked"
 msgstr "ملغى"
-
-msgid "Revoke"
-msgstr "إلغاء"
 
 msgid "No API keys yet."
 msgstr "لا توجد مفاتيح API بعد."

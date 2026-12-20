@@ -55,6 +55,7 @@ class PlatformAccessMiddleware:
             or path.startswith("/admin/")
             or path == "/favicon.ico"
             or path == "/healthz/"
+            or path.startswith("/billing/portal/")  # signed-token protected in its view
             or path.startswith("/billing/share/")  # signed-token protected in its view
             or path.startswith("/billing/webhooks/")  # provider-signature protected in its view
             or path == "/internal/run-renewals/"  # bearer-token protected in its view

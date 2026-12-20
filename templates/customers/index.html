@@ -69,6 +69,23 @@
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
+                        {% has_perm "billing.edit" as can_portal %}
+                        {% if can_portal %}
+                        <button class="btn btn-ghost btn-sm text-g hover:bg-g/10 hover:text-g2 transition-colors"
+                            hx-post="{% url 'billing:portal_send' customer.id %}"
+                            hx-confirm="{% trans "Email the customer a link to their portal?" %}"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"
+                            title="{% trans "Send portal link" %}" aria-label="{% trans "Send portal link" %}">
+                            <i data-lucide="link" class="w-4 h-4"></i>
+                        </button>
+                        <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"
+                            hx-post="{% url 'billing:portal_revoke' customer.id %}"
+                            hx-confirm="{% trans "Revoke this customer's portal link?" %}"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"
+                            title="{% trans "Revoke portal link" %}" aria-label="{% trans "Revoke portal link" %}">
+                            <i data-lucide="link-2-off" class="w-4 h-4"></i>
+                        </button>
+                        {% endif %}
                         {% has_perm "customers.delete" as can_delete_customer %}
                         {% if can_delete_customer %}
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"

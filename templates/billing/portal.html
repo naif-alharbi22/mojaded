@@ -1,0 +1,53 @@
+{% load i18n l10n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% trans "Customer portal" %} — {{ org.seller_name|default:org.name }}</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 2rem; color: #111; }
+  .wrap { max-width: 900px; margin-inline: auto; }
+  table { width: 100%; border-collapse: collapse; margin-block: .75rem 2rem; }
+  th, td { padding: .5rem .75rem; border: 1px solid #ccc; text-align: start; }
+  td.num { text-align: end; font-variant-numeric: tabular-nums; }
+  .balance { font-size: 1.5rem; margin-block: 1rem; }
+  .table-scroll { overflow-x: auto; }
+  a { color: #15803d; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #15803d; outline-offset: 2px; }
+  @media print { .no-print { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>{% localize off %}
+<main class="wrap">
+  <p class="no-print"><button onclick="window.print()">{% trans "Print" %}</button></p>
+  <h1>{{ org.seller_name|default:org.name }}</h1>
+  <p>{% trans "Customer" %}: <strong>{{ customer.name }}</strong></p>
+  <p class="balance">{% trans "Outstanding balance" %}: <strong>{{ balance }}</strong></p>
+
+  <h2>{% trans "Invoices" %}</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>{% trans "Number" %}</th><th>{% trans "Date" %}</th><th>{% trans "Due" %}</th><th>{% trans "Total" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Balance" %}</th><th>{% trans "Status" %}</th></tr></thead>
+    <tbody>{% for inv in invoices %}
+      <tr><td><a href="{{ inv.portal_url }}">{{ inv.display_number }}</a></td><td>{{ inv.issue_date|date:"Y-m-d" }}</td><td>{{ inv.due_date|date:"Y-m-d" }}</td><td class="num">{{ inv.amount }}</td><td class="num">{{ inv.amount_paid }}</td><td class="num">{{ inv.balance }}</td><td>{{ inv.get_status_display }}</td></tr>
+    {% empty %}<tr><td colspan="7">{% trans "No invoices yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>{% trans "Credit notes" %}</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>{% trans "Number" %}</th><th>{% trans "Invoice" %}</th><th>{% trans "Date" %}</th><th>{% trans "Amount" %}</th></tr></thead>
+    <tbody>{% for note in credit_notes %}
+      <tr><td><a href="{{ note.portal_url }}">{{ note.display_number }}</a></td><td>{{ note.invoice.display_number }}</td><td>{{ note.created_at|date:"Y-m-d" }}</td><td class="num">{{ note.amount }}</td></tr>
+    {% empty %}<tr><td colspan="4">{% trans "No credit notes." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+
+  <h2>{% trans "Payments" %}</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Invoice" %}</th><th>{% trans "Amount" %}</th></tr></thead>
+    <tbody>{% for p in payments %}
+      <tr><td>{{ p.paid_at|date:"Y-m-d" }}</td><td>{{ p.invoice.display_number }}</td><td class="num">{{ p.amount }}</td></tr>
+    {% empty %}<tr><td colspan="3">{% trans "No payments yet." %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</main>{% endlocalize %}
+</body>
+</html>
