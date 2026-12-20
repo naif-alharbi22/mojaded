@@ -3,6 +3,7 @@
 {% block title %}{% trans "API & webhooks" %}{% endblock %}
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-6">
+  <a href="{% url 'setting:view_settings' %}" class="text-sm text-muted hover:underline focus-visible:underline">{% trans "← Settings" %}</a>
   <div>
     <h1 class="text-xl font-bold">{% trans "API & webhooks" %}</h1>
     <p class="text-sm text-muted mt-1">{% trans "Read-only REST API (v1) and signed outbound webhooks for your organization." %}</p>
@@ -15,13 +16,18 @@
     <h2 class="text-lg font-bold">{% trans "Your new API key" %}</h2>
     <p class="text-xs text-red-300">{% trans "Copy it now. It is stored hashed and will not be shown again." %}</p>
     <code id="new-api-key" dir="ltr" class="block p-3 bg-dark3 rounded border border-g/10 break-all select-all text-sm">{{ new_key }}</code>
+    <button type="button" data-copy="new-api-key" aria-label="{% trans 'Copy API key' %}" class="px-3 py-1 rounded-lg border border-g/30 text-sm focus-visible:underline">{% trans "Copy" %}</button>
+    <span class="text-xs text-g ms-2" aria-live="polite" data-copied-msg></span>
   </section>
   {% endif %}
   {% if new_secret %}
   <section role="status" class="bg-dark2 border border-g/40 rounded-2xl p-6 space-y-2">
     <h2 class="text-lg font-bold">{% trans "Webhook signing secret" %}</h2>
+    {% if new_endpoint %}<p class="text-sm"><span class="text-muted">{% trans "Endpoint" %}:</span> <span dir="ltr" class="break-all">{{ new_endpoint.url }}</span></p>{% endif %}
     <p class="text-xs text-red-300">{% trans "Copy it now. It will not be shown again." %}</p>
     <code id="new-webhook-secret" dir="ltr" class="block p-3 bg-dark3 rounded border border-g/10 break-all select-all text-sm">{{ new_secret }}</code>
+    <button type="button" data-copy="new-webhook-secret" aria-label="{% trans 'Copy signing secret' %}" class="px-3 py-1 rounded-lg border border-g/30 text-sm focus-visible:underline">{% trans "Copy" %}</button>
+    <span class="text-xs text-g ms-2" aria-live="polite" data-copied-msg></span>
   </section>
   {% endif %}
 
@@ -31,7 +37,7 @@
       {% csrf_token %}
       <div class="flex-1 min-w-48">
         <label for="key-name" class="text-sm text-muted">{% trans "Key name" %}</label>
-        <input id="key-name" name="name" maxlength="100" required class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-2 text-textMain">
+        <input id="key-name" name="name" maxlength="100" required class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-2 text-textMain focus:outline-none focus:border-g">
       </div>
       <button type="submit" class="px-4 py-2 rounded-xl bg-g text-dark font-medium">{% trans "Create key" %}</button>
     </form>
@@ -39,19 +45,19 @@
     <table class="w-full text-sm">
       <thead><tr class="text-start text-muted">
         <th class="text-start p-2">{% trans "Name" %}</th><th class="text-start p-2">{% trans "Key" %}</th>
-        <th class="text-start p-2">{% trans "Last used" %}</th><th class="text-start p-2">{% trans "Status" %}</th><th></th>
+        <th class="text-start p-2">{% trans "Last used" %}</th><th class="text-start p-2">{% trans "Status" %}</th><th class="p-2"><span class="sr-only">{% trans "Actions" %}</span></th>
       </tr></thead>
       <tbody>
       {% for key in api_keys %}
         <tr class="border-t border-g/10">
           <td class="p-2">{{ key.name }}</td>
           <td class="p-2 font-mono" dir="ltr">{{ key.prefix }}…</td>
-          <td class="p-2">{{ key.last_used_at|default:"—" }}</td>
+          <td class="p-2">{{ key.last_used_at|date:"DATETIME_FORMAT"|default:"—" }}</td>
           <td class="p-2">{% if key.is_active %}{% trans "Active" %}{% else %}{% trans "Revoked" %}{% endif %}</td>
           <td class="p-2 text-end">
             {% if key.is_active %}
-            <form method="post" action="{% url 'api_key_revoke' key.pk %}">{% csrf_token %}
-              <button type="submit" class="text-red-300 hover:underline">{% trans "Revoke" %}</button>
+            <form method="post" action="{% url 'api_key_revoke' key.pk %}" onsubmit="return confirm('{% trans "Revoke this API key? Applications using it will stop working." %}')">{% csrf_token %}
+              <button type="submit" class="text-red-300 hover:underline focus-visible:underline">{% trans "Revoke" %}</button>
             </form>
             {% endif %}
           </td>
@@ -70,7 +76,7 @@
       {% csrf_token %}
       <div>
         <label for="hook-url" class="text-sm text-muted">{% trans "Endpoint URL (https)" %}</label>
-        <input id="hook-url" name="url" type="url" required dir="ltr" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-2 text-textMain">
+        <input id="hook-url" name="url" type="url" required dir="ltr" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-2 text-textMain focus:outline-none focus:border-g">
       </div>
       <fieldset class="flex flex-wrap gap-4">
         <legend class="text-sm text-muted">{% trans "Events" %}</legend>
@@ -82,12 +88,12 @@
     </form>
     <ul class="space-y-2">
       {% for ep in endpoints %}
-      <li class="flex items-center justify-between gap-3 border-t border-g/10 pt-2 text-sm">
-        <span dir="ltr" class="break-all">{{ ep.url }}</span>
+      <li class="flex flex-wrap items-center justify-between gap-3 border-t border-g/10 pt-2 text-sm">
+        <span dir="ltr" class="break-all min-w-0">{{ ep.url }}</span>
         <span class="text-muted">{% if ep.is_active %}{% trans "Active" %}{% else %}{% trans "Disabled" %}{% endif %}</span>
         {% if ep.is_active %}
-        <form method="post" action="{% url 'api_webhook_disable' ep.pk %}">{% csrf_token %}
-          <button type="submit" class="text-red-300 hover:underline">{% trans "Disable" %}</button>
+        <form method="post" action="{% url 'api_webhook_disable' ep.pk %}" onsubmit="return confirm('{% trans "Disable this webhook endpoint?" %}')">{% csrf_token %}
+          <button type="submit" class="text-red-300 hover:underline focus-visible:underline">{% trans "Disable" %}</button>
         </form>
         {% endif %}
       </li>
@@ -114,7 +120,7 @@
           <td class="p-2">{{ d.get_status_display }}</td>
           <td class="p-2">{{ d.attempts }}</td>
           <td class="p-2">{{ d.response_status|default:"—" }}{% if d.last_error %} <span class="text-muted">{{ d.last_error }}</span>{% endif %}</td>
-          <td class="p-2">{{ d.created_at }}</td>
+          <td class="p-2">{{ d.created_at|date:"DATETIME_FORMAT" }}</td>
         </tr>
       {% empty %}
         <tr><td colspan="6" class="p-3 text-muted">{% trans "No deliveries yet." %}</td></tr>
@@ -124,4 +130,15 @@
     </div>
   </section>
 </div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.copy).textContent.trim();
+    var msg = b.parentNode.querySelector('[data-copied-msg]');
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      msg.textContent = '{% trans "Copied" %}';
+    }, function () { msg.textContent = '{% trans "Select the text and copy manually" %}'; });
+  });
+});
+</script>
 {% endblock %}

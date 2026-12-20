@@ -1465,3 +1465,21 @@ msgstr "تعذّر حل اسم مضيف Webhook"
 
 msgid "Webhook URL must not point to a private address"
 msgstr "يجب ألا يشير عنوان Webhook إلى عنوان خاص"
+
+msgid "← Settings"
+msgstr "← الإعدادات"
+
+msgid "Copy API key"
+msgstr "نسخ مفتاح API"
+
+msgid "Copy signing secret"
+msgstr "نسخ سر التوقيع"
+
+msgid "Select the text and copy manually"
+msgstr "حدد النص وانسخه يدويًا"
+
+msgid "Revoke this API key? Applications using it will stop working."
+msgstr "هل تريد إلغاء مفتاح API هذا؟ ستتوقف التطبيقات التي تستخدمه عن العمل."
+
+msgid "Disable this webhook endpoint?"
+msgstr "هل تريد تعطيل نقطة Webhook هذه؟"
