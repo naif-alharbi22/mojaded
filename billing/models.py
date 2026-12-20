@@ -284,7 +284,7 @@ class ZatcaSequence(models.Model):
         "organizations.Organization", on_delete=models.CASCADE, related_name="zatca_sequence",
     )
     last_icv = models.PositiveIntegerField(default=0)
-    last_hash = models.CharField(max_length=64, blank=True, default="")
+    last_hash = models.CharField(max_length=128, blank=True, default="")
 
 
 class ZatcaDocument(models.Model):
@@ -302,8 +302,8 @@ class ZatcaDocument(models.Model):
     )
     uuid = models.UUIDField(editable=False)
     icv = models.PositiveIntegerField()
-    pih = models.CharField(max_length=64)
-    document_hash = models.CharField(max_length=64)
+    pih = models.CharField(max_length=128)
+    document_hash = models.CharField(max_length=128)
     is_standard = models.BooleanField(default=False)
     xml = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
