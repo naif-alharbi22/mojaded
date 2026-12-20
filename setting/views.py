@@ -7,7 +7,9 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
+from accounts import twofactor
 from accounts.models import Role, User
+from organizations.models import Organization
 from accounts.permissions import (
     PERMISSION_GROUPS,
     PERMISSION_LABELS,
@@ -62,7 +64,11 @@ def view_settings(request):
             return permission_denied_response(request, "settings.edit")
         form = OrganizationForm(request.POST, instance=org)
         if form.is_valid():
+            old_2fa = Organization.objects.values_list("require_2fa_for_admins", flat=True).get(pk=org.pk)
             form.save()
+            if old_2fa != org.require_2fa_for_admins:
+                twofactor.log_event(request.user, "org_2fa_requirement_changed", request,
+                                    old=old_2fa, new=org.require_2fa_for_admins)
             return toast_response(_("Settings updated successfully"), type="success", close_modal=False)
     else:
         form = OrganizationForm(instance=org)

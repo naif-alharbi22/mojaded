@@ -50,6 +50,8 @@ class Organization(models.Model):
         validators=[RegexValidator(r"^\d{15}$", "VAT number must be 15 digits")],
     )
 
+    require_2fa_for_admins = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
