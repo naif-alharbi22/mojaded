@@ -31,6 +31,10 @@
                     <i data-lucide="sliders" class="w-4 h-4"></i>
                     <span>{% trans "Advanced settings" %}</span>
                 </button>
+                <a href="{% url 'api_settings' %}" class="settings-tab flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-muted hover:bg-g/5 hover:text-textMain">
+                    <i data-lucide="plug" class="w-4 h-4"></i>
+                    <span>{% trans "API & webhooks" %}</span>
+                </a>
                 <button onclick="switchTab('subscription-statuses')" data-tab="subscription-statuses" class="settings-tab flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-muted hover:bg-g/5 hover:text-textMain">
                     <i data-lucide="flag" class="w-4 h-4"></i>
                     <span>{% trans "Subscription statuses" %}</span>
@@ -85,6 +89,14 @@
                                     {% for e in form.timezone.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
                                 </div>
                             </div>
+
+                            <label class="flex items-center justify-between gap-4 p-4 bg-dark3 rounded-xl border border-g/5">
+                                <span class="text-sm">
+                                    <span class="font-bold block">{% trans "Require two-factor authentication for admins" %}</span>
+                                    <span class="text-xs text-muted">{% trans "Admins must enable an authenticator app before using the app." %}</span>
+                                </span>
+                                <input type="checkbox" name="require_2fa_for_admins" class="toggle toggle-success" {% if form.require_2fa_for_admins.value %}checked{% endif %}>
+                            </label>
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-2">

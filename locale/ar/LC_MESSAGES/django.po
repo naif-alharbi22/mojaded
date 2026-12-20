@@ -1274,14 +1274,6 @@ msgstr "فاتورة %(number)s من %(org)s"
 msgid "Tax invoice details (optional)"
 msgstr "بيانات الفاتورة الضريبية (اختياري)"
 
-msgid ""
-"15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave "
-"blank for simplified invoices. When a VAT number is entered, the address is "
-"required."
-msgstr ""
-"15 رقمًا، تبدأ وتنتهي بالرقم 3. مطلوب للفواتير الضريبية (B2B)؛ اتركه فارغًا "
-"للفواتير المبسطة. عند إدخال الرقم الضريبي يصبح العنوان مطلوبًا."
-
 msgid "Customer portal"
 msgstr "بوابة العميل"
 
@@ -1342,3 +1334,220 @@ msgid ""
 msgstr ""
 "شاركت %(org)s معك بوابة حسابك. يمكنك عرض فواتيرك وإشعاراتك الدائنة ودفعاتك "
 "ورصيدك المستحق."
+
+msgid ""
+"15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave "
+"blank for simplified invoices. When a VAT number is entered, the address is "
+"required."
+msgstr ""
+"15 رقمًا، تبدأ وتنتهي بالرقم 3. مطلوب للفواتير الضريبية (B2B)؛ اتركه فارغًا "
+"للفواتير المبسطة. عند إدخال الرقم الضريبي يصبح العنوان مطلوبًا."
+
+msgid "Incorrect password or verification code"
+msgstr "كلمة المرور أو رمز التحقق غير صحيح"
+
+msgid "Invalid verification code"
+msgstr "رمز التحقق غير صحيح"
+
+msgid "Session revoked"
+msgstr "تم إنهاء الجلسة"
+
+msgid "Signed out %(count)d other session(s)"
+msgstr "تم تسجيل الخروج من %(count)d جلسة أخرى"
+
+msgid "Two-factor authentication disabled"
+msgstr "تم تعطيل المصادقة الثنائية"
+
+msgid "Active sessions"
+msgstr "الجلسات النشطة"
+
+msgid "Admins must enable an authenticator app before using the app."
+msgstr "يجب على المسؤولين تفعيل تطبيق المصادقة قبل استخدام التطبيق."
+
+msgid "Back to log in"
+msgstr "العودة إلى تسجيل الدخول"
+
+msgid "Disable two-factor authentication"
+msgstr "تعطيل المصادقة الثنائية"
+
+msgid "Enter the 6-digit code from your authenticator app, or a recovery code"
+msgstr "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو رمز استرداد"
+
+msgid "Or enter this key manually:"
+msgstr "أو أدخل هذا المفتاح يدويًا:"
+
+msgid "Protect your account with a code from an authenticator app."
+msgstr "احمِ حسابك برمز من تطبيق المصادقة."
+
+msgid "Recovery codes"
+msgstr "رموز الاسترداد"
+
+msgid "Require two-factor authentication for admins"
+msgstr "إلزام المسؤولين بالمصادقة الثنائية"
+
+msgid "Revoke"
+msgstr "إنهاء"
+
+msgid ""
+"Save these codes now. Each works once and they will not be shown again."
+msgstr "احفظ هذه الرموز الآن. يعمل كل رمز مرة واحدة ولن تُعرض مرة أخرى."
+
+msgid ""
+"Scan this QR code with your authenticator app, then enter the 6-digit code."
+msgstr "امسح رمز QR هذا بتطبيق المصادقة، ثم أدخل الرمز المكوّن من 6 أرقام."
+
+msgid "Security"
+msgstr "الأمان"
+
+msgid "Set up two-factor authentication"
+msgstr "إعداد المصادقة الثنائية"
+
+msgid "Sign out other sessions"
+msgstr "تسجيل الخروج من الجلسات الأخرى"
+
+msgid "This session"
+msgstr "هذه الجلسة"
+
+msgid "Two-factor authentication"
+msgstr "المصادقة الثنائية"
+
+msgid "Verify and enable"
+msgstr "تحقق وفعّل"
+
+msgid ""
+"Your organization requires two-factor authentication for administrators. "
+"Enable it to continue."
+msgstr "تتطلب مؤسستك المصادقة الثنائية للمسؤولين. فعّلها للمتابعة."
+
+msgid "Verification or recovery code"
+msgstr "رمز التحقق أو الاسترداد"
+
+msgid "Enabled. %(n)s recovery codes remaining."
+msgstr "مفعّلة. متبقٍ %(n)s من رموز الاسترداد."
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "6-digit code"
+msgstr "الرمز المكوّن من 6 أرقام"
+
+msgid "QR code for your authenticator app"
+msgstr "رمز QR لتطبيق المصادقة"
+
+msgid "Sign out all other sessions?"
+msgstr "هل تريد تسجيل الخروج من جميع الجلسات الأخرى؟"
+
+msgid "API & webhooks"
+msgstr "واجهة API وWebhooks"
+
+msgid ""
+"Read-only REST API (v1) and signed outbound webhooks for your organization."
+msgstr "واجهة REST للقراءة فقط (v1) وإشعارات Webhook موقّعة لمنشأتك."
+
+msgid "Your new API key"
+msgstr "مفتاح API الجديد"
+
+msgid "Copy it now. It is stored hashed and will not be shown again."
+msgstr "انسخه الآن. يُحفظ مشفّراً ولن يُعرض مرة أخرى."
+
+msgid "Webhook signing secret"
+msgstr "سر توقيع Webhook"
+
+msgid "Copy it now. It will not be shown again."
+msgstr "انسخه الآن. لن يُعرض مرة أخرى."
+
+msgid "API keys"
+msgstr "مفاتيح API"
+
+msgid "Key name"
+msgstr "اسم المفتاح"
+
+msgid "Create key"
+msgstr "إنشاء مفتاح"
+
+msgid "Key"
+msgstr "المفتاح"
+
+msgid "Last used"
+msgstr "آخر استخدام"
+
+msgid "Revoked"
+msgstr "ملغى"
+
+msgid "No API keys yet."
+msgstr "لا توجد مفاتيح API بعد."
+
+msgid "Webhook endpoints"
+msgstr "نقاط Webhook"
+
+msgid "Endpoint URL (https)"
+msgstr "عنوان نقطة الاستقبال (https)"
+
+msgid "Events"
+msgstr "الأحداث"
+
+msgid "Add endpoint"
+msgstr "إضافة نقطة"
+
+msgid "Disabled"
+msgstr "معطّل"
+
+msgid "Disable"
+msgstr "تعطيل"
+
+msgid "No webhook endpoints yet."
+msgstr "لا توجد نقاط Webhook بعد."
+
+msgid "Delivery log"
+msgstr "سجل التسليم"
+
+msgid "Event"
+msgstr "الحدث"
+
+msgid "Endpoint"
+msgstr "نقطة الاستقبال"
+
+msgid "Attempts"
+msgstr "المحاولات"
+
+msgid "Response"
+msgstr "الاستجابة"
+
+msgid "Time"
+msgstr "الوقت"
+
+msgid "No deliveries yet."
+msgstr "لا توجد عمليات تسليم بعد."
+
+msgid "A key name is required"
+msgstr "اسم المفتاح مطلوب"
+
+msgid "Webhook URL must be an http(s) URL"
+msgstr "يجب أن يكون عنوان Webhook رابط http(s)"
+
+msgid "Webhook URL must use https"
+msgstr "يجب أن يستخدم عنوان Webhook بروتوكول https"
+
+msgid "Webhook host cannot be resolved"
+msgstr "تعذّر حل اسم مضيف Webhook"
+
+msgid "Webhook URL must not point to a private address"
+msgstr "يجب ألا يشير عنوان Webhook إلى عنوان خاص"
+
+msgid "← Settings"
+msgstr "← الإعدادات"
+
+msgid "Copy API key"
+msgstr "نسخ مفتاح API"
+
+msgid "Copy signing secret"
+msgstr "نسخ سر التوقيع"
+
+msgid "Select the text and copy manually"
+msgstr "حدد النص وانسخه يدويًا"
+
+msgid "Revoke this API key? Applications using it will stop working."
+msgstr "هل تريد إلغاء مفتاح API هذا؟ ستتوقف التطبيقات التي تستخدمه عن العمل."
+
+msgid "Disable this webhook endpoint?"
+msgstr "هل تريد تعطيل نقطة Webhook هذه؟"

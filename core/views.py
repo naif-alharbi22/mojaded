@@ -13,7 +13,9 @@ import logging
 import os
 
 from accounts.models import User, PasswordResetCode
-from accounts import throttle
+from accounts import throttle, twofactor
+from django.contrib.auth import password_validation
+from django.core.exceptions import ValidationError
 from organizations.models import Organization
 
 logger = logging.getLogger(__name__)
@@ -59,6 +61,15 @@ def login_view(request):
             return redirect("subscriptions:account_inactive")
 
         throttle.reset(pair_key)
+
+        if twofactor.has_2fa(user):
+            request.session.flush()  # never carry an unauthenticated session across
+            request.session["2fa_user_id"] = user.pk
+            request.session["2fa_backend"] = user.backend
+            request.session["2fa_started"] = timezone.now().timestamp()
+            request.session["2fa_next"] = next_url or ""
+            return redirect("two_factor_challenge")
+
         login(request, user)
 
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
@@ -67,6 +78,47 @@ def login_view(request):
         return redirect("dashboard:dashboard")
 
     return render(request, "login.html", {"next": next_url})
+
+TWOFA_PENDING_TTL = 10 * 60
+
+
+def two_factor_challenge_view(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard:dashboard")
+    user_id = request.session.get("2fa_user_id")
+    started = request.session.get("2fa_started", 0)
+    user = User.objects.filter(pk=user_id).first() if user_id else None
+    if user is None or timezone.now().timestamp() - started > TWOFA_PENDING_TTL:
+        request.session.flush()
+        return redirect("login")
+
+    if request.method == "POST":
+        ok, blocked = twofactor.verify_challenge(user, request.POST.get("code", ""), request)
+        if blocked:
+            messages.error(request, THROTTLED_MSG)
+            return render(request, "two_factor_challenge.html", status=429)
+        if not ok:
+            messages.error(request, _("Invalid verification code"))
+            return render(request, "two_factor_challenge.html")
+        next_url = request.session.get("2fa_next", "")
+        backend = request.session.get("2fa_backend")
+        request.session.flush()
+        user.backend = backend
+        login(request, user, backend=backend)
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
+        return redirect("dashboard:dashboard")
+
+    return render(request, "two_factor_challenge.html")
+
+
+def _password_errors(password, user=None):
+    try:
+        password_validation.validate_password(password, user)
+    except ValidationError as exc:
+        return list(exc.messages)
+    return []
+
 
 def register_view(request):
     if request.user.is_authenticated:
@@ -91,8 +143,8 @@ def register_view(request):
             errors.append(_("Password is required"))
         if password != password2:
             errors.append(_("Passwords do not match"))
-        if len(password) < 6:
-            errors.append(_("Password must be at least 6 characters"))
+        if password:
+            errors.extend(_password_errors(password, User(username=username, email=email)))
         if User.objects.filter(username=username).exists():
             errors.append(_("Username is already taken"))
         if User.objects.filter(email=email).exists():
@@ -259,8 +311,7 @@ def reset_password_view(request):
         password2 = request.POST.get("password2", "")
 
         errors = []
-        if len(password) < 6:
-            errors.append(_("Password must be at least 6 characters"))
+        errors.extend(_password_errors(password, reset_code.user))
         if password != password2:
             errors.append(_("Passwords do not match"))
 

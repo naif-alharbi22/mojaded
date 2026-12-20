@@ -71,6 +71,9 @@ def cancel_subscription(sub, *, reason="", at_period_end=False, user=None):
     _log(sub, user, ActivityLog.Action.CANCELLED, reason=sub.cancellation_reason,
          at_period_end=at_period_end, effective_date=str(
              sub.next_billing_date if at_period_end else timezone.localdate()))
+    if not at_period_end:
+        from api import webhooks
+        webhooks.subscription_cancelled(sub)
     return sub
 
 
@@ -94,6 +97,8 @@ def finalize_scheduled_cancellation(sub):
     sub.save(update_fields=["cancel_at_period_end", "status", "cancelled_at", "updated_at"])
     _log(sub, None, ActivityLog.Action.CANCELLED, reason=sub.cancellation_reason,
          at_period_end=True, effective_date=str(sub.next_billing_date))
+    from api import webhooks
+    webhooks.subscription_cancelled(sub)
     return sub
 
 

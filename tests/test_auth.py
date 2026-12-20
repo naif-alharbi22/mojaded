@@ -50,7 +50,7 @@ def test_register_creates_org_and_owner(client, db):
     from accounts.models import User
     client.post(reverse("register"), {
         "org_name": "Acme", "username": "acme", "email": "a@acme.test",
-        "password": "secret123", "password2": "secret123",
+        "password": "zebra-lantern-orbit-77", "password2": "zebra-lantern-orbit-77",
     })
     user = User.objects.get(username="acme")
     assert user.organization and user.organization.owner_id == user.id
