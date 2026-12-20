@@ -31,6 +31,10 @@
                     <i data-lucide="sliders" class="w-4 h-4"></i>
                     <span>{% trans "Advanced settings" %}</span>
                 </button>
+                <a href="{% url 'api_settings' %}" class="settings-tab flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-muted hover:bg-g/5 hover:text-textMain">
+                    <i data-lucide="plug" class="w-4 h-4"></i>
+                    <span>{% trans "API & webhooks" %}</span>
+                </a>
                 <button onclick="switchTab('subscription-statuses')" data-tab="subscription-statuses" class="settings-tab flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap text-muted hover:bg-g/5 hover:text-textMain">
                     <i data-lucide="flag" class="w-4 h-4"></i>
                     <span>{% trans "Subscription statuses" %}</span>

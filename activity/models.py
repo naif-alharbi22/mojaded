@@ -29,6 +29,8 @@ class ActivityLog(models.Model):
         PAYMENT_SUCCEEDED = "payment_succeeded", "نجاح دفع إلكتروني"
         PAYMENT_FAILED = "payment_failed", "فشل دفع إلكتروني"
         SECURITY = "security", "حدث أمني"
+        REVOKED = "revoked", "أُلغي المفتاح"
+        DELIVERED = "delivered", "تسليم Webhook"
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", "اشتراك"
@@ -38,6 +40,9 @@ class ActivityLog(models.Model):
         NOTIFICATION = "notification", "تنبيه"
         INVOICE      = "invoice",      "فاتورة"
         CREDIT_NOTE  = "credit_note",  "إشعار دائن"
+        API_KEY      = "api_key",      "مفتاح API"
+        WEBHOOK_ENDPOINT = "webhook_endpoint", "Webhook"
+        WEBHOOK_DELIVERY = "webhook_delivery", "تسليم Webhook"
 
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     org_id      = models.UUIDField(db_index=True)

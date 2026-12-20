@@ -58,6 +58,8 @@ class PlatformAccessMiddleware:
             or path.startswith("/billing/share/")  # signed-token protected in its view
             or path.startswith("/billing/webhooks/")  # provider-signature protected in its view
             or path == "/internal/run-renewals/"  # bearer-token protected in its view
+            or path == "/internal/run-webhooks/"  # bearer-token protected in its view
+            or path.startswith("/api/v1/")  # API-key protected in its views
         ):
             return self.get_response(request)
 

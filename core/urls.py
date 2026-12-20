@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from billing.views import run_renewals_endpoint
+from api import manage_views as api_manage
 
 from core.views import (
     landing_page, login_view, logout_view, register_view,
@@ -41,6 +42,13 @@ urlpatterns = [
     path("reports/", include("dashboard.report_urls")),
     path("billing/", include("billing.urls")),
     path("internal/run-renewals/", run_renewals_endpoint, name="run_renewals"),
+    path("api/v1/", include("api.urls")),
+    path("settings/api/", api_manage.api_settings, name="api_settings"),
+    path("settings/api/keys/new/", api_manage.key_create, name="api_key_create"),
+    path("settings/api/keys/<int:key_id>/revoke/", api_manage.key_revoke, name="api_key_revoke"),
+    path("settings/api/webhooks/new/", api_manage.endpoint_create, name="api_webhook_create"),
+    path("settings/api/webhooks/<int:endpoint_id>/disable/", api_manage.endpoint_disable, name="api_webhook_disable"),
+    path("internal/run-webhooks/", api_manage.run_webhooks_endpoint, name="run_webhooks"),
     path("customers/", include("customers.urls")),
     path("settings/", include("setting.urls")),
     

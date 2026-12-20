@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "template_partials",
     "setting",
     "activity",
+    "api",
 ]
 
 
