@@ -20,11 +20,12 @@
 <body>{% localize off %}
 <div class="wrap">
   <p class="no-print"><button onclick="window.print()">طباعة / Print</button></p>
-  {% if pay_error %}<p class="no-print" role="alert" style="color:#b91c1c">تعذّر بدء الدفع، حاول لاحقًا. / Could not start the payment, please try again later.</p>{% endif %}
+  {% if pay_error %}<p class="no-print" role="alert" style="color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:.375rem;padding:.5rem .75rem">تعذّر بدء الدفع، حاول لاحقًا. / Could not start the payment, please try again later.</p>{% endif %}
+  {% if pay_confirming %}<p class="no-print" role="status" style="color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:.375rem;padding:.5rem .75rem">جارٍ تأكيد الدفع، قد يستغرق ذلك لحظات؛ حدّث الصفحة. / Your payment is being confirmed. This may take a moment — refresh the page.</p>{% endif %}
   {% if invoice.status == "paid" %}<p class="no-print" role="status" style="color:#15803d"><strong>مدفوعة / Paid</strong></p>{% endif %}
   {% if can_pay %}
   <form method="post" action="{{ pay_url }}" class="no-print">{% csrf_token %}
-    <button type="submit" style="background:#15803d;color:#fff;border:0;border-radius:.375rem;cursor:pointer">ادفع الآن / Pay now ({{ invoice.balance }})</button>
+    <button type="submit" style="background:#15803d;color:#fff;border:0;border-radius:.375rem;cursor:pointer">ادفع الآن / Pay now ({{ invoice.balance }} {{ pay_currency }})</button>
   </form>
   {% endif %}
   <header>
