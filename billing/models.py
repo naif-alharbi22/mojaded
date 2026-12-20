@@ -326,3 +326,57 @@ class ZatcaDocument(models.Model):
 
     def delete(self, *args, **kwargs):
         raise ImmutableRecordError("ZATCA documents can never be deleted")
+
+
+class PaymentAttempt(models.Model):
+    """One online payment attempt (hosted checkout) against an invoice.
+
+    Mutable by design (status moves initiated -> succeeded/failed); the money
+    itself only ever lands in the immutable ``Payment`` ledger.
+    """
+    objects = TenantManager()
+
+    STATUS_CHOICES = [("initiated", "Initiated"), ("succeeded", "Succeeded"), ("failed", "Failed")]
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="payment_attempts"
+    )
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="payment_attempts")
+    provider = models.CharField(max_length=20)
+    provider_ref = models.CharField(max_length=100, blank=True, default="")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="initiated")
+    checkout_url = models.URLField(max_length=500, blank=True, default="")
+    payment = models.OneToOneField(
+        Payment, null=True, blank=True, on_delete=models.PROTECT, related_name="attempt"
+    )
+    error = models.CharField(max_length=255, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-id"]
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Payment attempts are part of the audit trail")
+
+
+class WebhookEvent(models.Model):
+    """Provider webhook event ids already handled; the unique key makes replays no-ops."""
+    objects = TenantManager()
+
+    provider = models.CharField(max_length=20)
+    event_id = models.CharField(max_length=100)
+    event_type = models.CharField(max_length=50, blank=True, default="")
+    organization = models.ForeignKey(
+        "organizations.Organization", null=True, blank=True, on_delete=models.PROTECT,
+        related_name="webhook_events",
+    )
+    outcome = models.CharField(max_length=20, blank=True, default="")
+    received_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["provider", "event_id"], name="uniq_webhook_event"),
+        ]

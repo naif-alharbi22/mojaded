@@ -229,3 +229,12 @@ if SENTRY_DSN:
         traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0') or 0),
         send_default_pii=False,
     )
+
+
+# Online payments (MOJ-47). Secrets come from the environment only; the webhook
+# is rejected while MOYASAR_WEBHOOK_SECRET is unset.
+PAYMENTS_PROVIDER = os.environ.get('PAYMENTS_PROVIDER', 'moyasar')
+PAYMENTS_CURRENCY = os.environ.get('PAYMENTS_CURRENCY', 'SAR')
+MOYASAR_API_URL = os.environ.get('MOYASAR_API_URL', 'https://api.moyasar.com/v1')
+MOYASAR_SECRET_KEY = os.environ.get('MOYASAR_SECRET_KEY', '')
+MOYASAR_WEBHOOK_SECRET = os.environ.get('MOYASAR_WEBHOOK_SECRET', '')

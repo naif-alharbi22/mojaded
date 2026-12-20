@@ -25,6 +25,9 @@ class ActivityLog(models.Model):
         REMINDER_SENT = "reminder_sent", "أُرسل تذكير"
         XML_GENERATED = "xml_generated", "إنشاء XML"
         REMINDER_FAILED = "reminder_failed", "فشل إرسال تذكير"
+        PAYMENT_INITIATED = "payment_initiated", "بدء دفع إلكتروني"
+        PAYMENT_SUCCEEDED = "payment_succeeded", "نجاح دفع إلكتروني"
+        PAYMENT_FAILED = "payment_failed", "فشل دفع إلكتروني"
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", "اشتراك"

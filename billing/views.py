@@ -1,9 +1,12 @@
+import logging
 import hmac
 import os
 
-from django.http import Http404, HttpResponse, JsonResponse
+from django.conf import settings
+from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -27,8 +30,11 @@ from billing.services import (
     ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
+from billing import payments
 from billing.zatca import generate_document
 from subscriptions.models import Subscription
+
+logger = logging.getLogger(__name__)
 
 
 @require_permission("billing.view")
@@ -278,7 +284,10 @@ def shared_document(request, token):
     kind, doc = resolved
     if kind == KIND_INVOICE:
         response = render(request, "billing/invoice_print.html", {
-            "invoice": doc, "org": doc.organization, "qr_svg": zatca_qr_svg(doc)})
+            "invoice": doc, "org": doc.organization, "qr_svg": zatca_qr_svg(doc),
+            "can_pay": payments.can_pay_online(doc) and bool(settings.MOYASAR_SECRET_KEY),
+            "pay_url": reverse("billing:shared_pay", args=[token]),
+            "pay_error": request.GET.get("pay") == "error"})
     else:
         response = render(request, "billing/credit_note_print.html", {
             "note": doc, "invoice": doc.invoice, "org": doc.organization,
@@ -314,3 +323,37 @@ def credit_note_xml(request, note_id):
         id=note_id,
     )
     return _xml_response(note, note.display_number)
+
+
+@require_http_methods(["POST"])
+def shared_pay(request, token):
+    """Public "Pay now": start a hosted checkout for the invoice the signed link names."""
+    resolved = resolve_token(token)
+    if resolved is None or resolved[0] != KIND_INVOICE:
+        raise Http404
+    invoice = resolved[1]
+    page = request.build_absolute_uri(reverse("billing:shared_document", args=[token]))
+    try:
+        attempt = payments.initiate_payment(
+            invoice, return_url=page,
+            callback_url=request.build_absolute_uri(reverse("billing:payment_webhook", args=["moyasar"])),
+        )
+    except payments.PaymentsError:
+        return HttpResponseRedirect(page + "?pay=error")
+    return HttpResponseRedirect(attempt.checkout_url)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def payment_webhook(request, provider):
+    """Provider -> us. Authenticated by the provider signature only (no session/CSRF)."""
+    cls = payments.PROVIDERS.get(provider)
+    if cls is None:
+        raise Http404
+    try:
+        outcome = payments.handle_webhook(cls(), request.headers, request.body)
+    except payments.InvalidWebhook as exc:
+        logger.warning("Invalid %s webhook rejected: %s (ip=%s)", provider, exc,
+                       request.META.get("REMOTE_ADDR"))
+        return JsonResponse({"error": "invalid webhook"}, status=400)
+    return JsonResponse({"outcome": outcome}, status=400 if outcome == "rejected" else 200)
