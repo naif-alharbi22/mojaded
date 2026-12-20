@@ -1354,3 +1354,15 @@ msgstr "رمز التحقق أو الاسترداد"
 
 msgid "Enabled. %(n)s recovery codes remaining."
 msgstr "مفعّلة. متبقٍ %(n)s من رموز الاسترداد."
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "6-digit code"
+msgstr "الرمز المكوّن من 6 أرقام"
+
+msgid "QR code for your authenticator app"
+msgstr "رمز QR لتطبيق المصادقة"
+
+msgid "Sign out all other sessions?"
+msgstr "هل تريد تسجيل الخروج من جميع الجلسات الأخرى؟"
