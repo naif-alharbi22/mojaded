@@ -276,3 +276,53 @@ class InvoiceReminder(models.Model):
                 fields=["invoice", "offset_days"], name="uniq_reminder_per_stage"
             )
         ]
+
+
+class ZatcaSequence(models.Model):
+    """Per-organization ZATCA chain head: last ICV and last document hash (PIH source)."""
+    organization = models.OneToOneField(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="zatca_sequence",
+    )
+    last_icv = models.PositiveIntegerField(default=0)
+    last_hash = models.CharField(max_length=64, blank=True, default="")
+
+
+class ZatcaDocument(models.Model):
+    """Immutable UBL 2.1 XML record for one invoice or credit note."""
+    objects = ProtectedManager()
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="zatca_documents"
+    )
+    invoice = models.OneToOneField(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="zatca_document"
+    )
+    credit_note = models.OneToOneField(
+        CreditNote, null=True, blank=True, on_delete=models.PROTECT, related_name="zatca_document"
+    )
+    uuid = models.UUIDField(editable=False)
+    icv = models.PositiveIntegerField()
+    pih = models.CharField(max_length=64)
+    document_hash = models.CharField(max_length=64)
+    is_standard = models.BooleanField(default=False)
+    xml = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["icv"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "icv"], name="uniq_zatca_icv_per_org"),
+            models.CheckConstraint(
+                condition=(models.Q(invoice__isnull=False, credit_note__isnull=True)
+                           | models.Q(invoice__isnull=True, credit_note__isnull=False)),
+                name="zatca_doc_exactly_one_source",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.pk:
+            raise ImmutableRecordError("ZATCA documents are immutable")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("ZATCA documents can never be deleted")

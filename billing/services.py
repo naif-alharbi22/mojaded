@@ -113,6 +113,8 @@ def record_issued(invoice, user=None):
     """Invoices are issued on creation: log both events."""
     log_invoice(invoice, A.CREATED, user, after=snapshot(invoice))
     log_invoice(invoice, A.ISSUED, user)
+    from billing.zatca import generate_document
+    generate_document(invoice, user)
 
 
 def record_invoice_sent(invoice, user=None, channel="email"):
@@ -365,6 +367,8 @@ def _create_credit_note(invoice, *, reason, amount, user):
             invoice.save(update_fields=["status", "paid_at"])
             _advance_subscription(invoice)
     log_credit_note(note, user)
+    from billing.zatca import generate_document
+    generate_document(note, user)
     log_invoice(invoice, A.CREDITED, user, before=before, after=snapshot(invoice),
                 credit_note=note.display_number, credit_amount=str(amount))
     return note

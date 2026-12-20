@@ -78,6 +78,75 @@
             {% endif %}
         </div>
 
+
+        <!-- Buyer tax details (ZATCA) -->
+        <div class="form-control">
+            <label class="label" for="id_vat_number">
+                <span class="label-text">{% trans "VAT number" %}</span>
+            </label>
+            <input type="text" name="vat_number" id="id_vat_number"
+                   value="{{ form.vat_number.value|default:'' }}"
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.vat_number.errors %}
+                <span class="text-red-500 text-sm mt-1">{{ form.vat_number.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_street">
+                <span class="label-text">{% trans "Street" %}</span>
+            </label>
+            <input type="text" name="street" id="id_street"
+                   value="{{ form.street.value|default:'' }}"
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.street.errors %}
+                <span class="text-red-500 text-sm mt-1">{{ form.street.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_building_number">
+                <span class="label-text">{% trans "Building number" %}</span>
+            </label>
+            <input type="text" name="building_number" id="id_building_number"
+                   value="{{ form.building_number.value|default:'' }}"
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.building_number.errors %}
+                <span class="text-red-500 text-sm mt-1">{{ form.building_number.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_city">
+                <span class="label-text">{% trans "City" %}</span>
+            </label>
+            <input type="text" name="city" id="id_city"
+                   value="{{ form.city.value|default:'' }}"
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.city.errors %}
+                <span class="text-red-500 text-sm mt-1">{{ form.city.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_postal_code">
+                <span class="label-text">{% trans "Postal code" %}</span>
+            </label>
+            <input type="text" name="postal_code" id="id_postal_code"
+                   value="{{ form.postal_code.value|default:'' }}"
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.postal_code.errors %}
+                <span class="text-red-500 text-sm mt-1">{{ form.postal_code.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_country">
+                <span class="label-text">{% trans "Country (ISO code)" %}</span>
+            </label>
+            <input type="text" name="country" id="id_country"
+                   value="{{ form.country.value|default:'' }}"
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.country.errors %}
+                <span class="text-red-500 text-sm mt-1">{{ form.country.errors.0 }}</span>
+            {% endif %}
+        </div>
+
     </div>
 
     <!-- Footer -->
