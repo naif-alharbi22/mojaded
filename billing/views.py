@@ -287,7 +287,9 @@ def shared_document(request, token):
             "invoice": doc, "org": doc.organization, "qr_svg": zatca_qr_svg(doc),
             "can_pay": payments.can_pay_online(doc) and bool(settings.MOYASAR_SECRET_KEY),
             "pay_url": reverse("billing:shared_pay", args=[token]),
-            "pay_error": request.GET.get("pay") == "error"})
+            "pay_error": request.GET.get("pay") == "error",
+            "pay_currency": settings.PAYMENTS_CURRENCY,
+            "pay_confirming": request.GET.get("pay") == "return" and doc.status != "paid"})
     else:
         response = render(request, "billing/credit_note_print.html", {
             "note": doc, "invoice": doc.invoice, "org": doc.organization,
@@ -335,7 +337,7 @@ def shared_pay(request, token):
     page = request.build_absolute_uri(reverse("billing:shared_document", args=[token]))
     try:
         attempt = payments.initiate_payment(
-            invoice, return_url=page,
+            invoice, return_url=page + "?pay=return",
             callback_url=request.build_absolute_uri(reverse("billing:payment_webhook", args=["moyasar"])),
         )
     except payments.PaymentsError:
