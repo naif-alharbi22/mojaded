@@ -1366,3 +1366,102 @@ msgstr "رمز QR لتطبيق المصادقة"
 
 msgid "Sign out all other sessions?"
 msgstr "هل تريد تسجيل الخروج من جميع الجلسات الأخرى؟"
+
+msgid "API & webhooks"
+msgstr "واجهة API وWebhooks"
+
+msgid "Read-only REST API (v1) and signed outbound webhooks for your organization."
+msgstr "واجهة REST للقراءة فقط (v1) وإشعارات Webhook موقّعة لمنشأتك."
+
+msgid "Your new API key"
+msgstr "مفتاح API الجديد"
+
+msgid "Copy it now. It is stored hashed and will not be shown again."
+msgstr "انسخه الآن. يُحفظ مشفّراً ولن يُعرض مرة أخرى."
+
+msgid "Webhook signing secret"
+msgstr "سر توقيع Webhook"
+
+msgid "Copy it now. It will not be shown again."
+msgstr "انسخه الآن. لن يُعرض مرة أخرى."
+
+msgid "API keys"
+msgstr "مفاتيح API"
+
+msgid "Key name"
+msgstr "اسم المفتاح"
+
+msgid "Create key"
+msgstr "إنشاء مفتاح"
+
+msgid "Key"
+msgstr "المفتاح"
+
+msgid "Last used"
+msgstr "آخر استخدام"
+
+msgid "Revoked"
+msgstr "ملغى"
+
+msgid "Revoke"
+msgstr "إلغاء"
+
+msgid "No API keys yet."
+msgstr "لا توجد مفاتيح API بعد."
+
+msgid "Webhook endpoints"
+msgstr "نقاط Webhook"
+
+msgid "Endpoint URL (https)"
+msgstr "عنوان نقطة الاستقبال (https)"
+
+msgid "Events"
+msgstr "الأحداث"
+
+msgid "Add endpoint"
+msgstr "إضافة نقطة"
+
+msgid "Disabled"
+msgstr "معطّل"
+
+msgid "Disable"
+msgstr "تعطيل"
+
+msgid "No webhook endpoints yet."
+msgstr "لا توجد نقاط Webhook بعد."
+
+msgid "Delivery log"
+msgstr "سجل التسليم"
+
+msgid "Event"
+msgstr "الحدث"
+
+msgid "Endpoint"
+msgstr "نقطة الاستقبال"
+
+msgid "Attempts"
+msgstr "المحاولات"
+
+msgid "Response"
+msgstr "الاستجابة"
+
+msgid "Time"
+msgstr "الوقت"
+
+msgid "No deliveries yet."
+msgstr "لا توجد عمليات تسليم بعد."
+
+msgid "A key name is required"
+msgstr "اسم المفتاح مطلوب"
+
+msgid "Webhook URL must be an http(s) URL"
+msgstr "يجب أن يكون عنوان Webhook رابط http(s)"
+
+msgid "Webhook URL must use https"
+msgstr "يجب أن يستخدم عنوان Webhook بروتوكول https"
+
+msgid "Webhook host cannot be resolved"
+msgstr "تعذّر حل اسم مضيف Webhook"
+
+msgid "Webhook URL must not point to a private address"
+msgstr "يجب ألا يشير عنوان Webhook إلى عنوان خاص"

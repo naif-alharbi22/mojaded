@@ -115,6 +115,8 @@ def record_issued(invoice, user=None):
     log_invoice(invoice, A.ISSUED, user)
     from billing.zatca import generate_document
     generate_document(invoice, user)
+    from api import webhooks
+    webhooks.invoice_issued(invoice)
 
 
 def record_invoice_sent(invoice, user=None, channel="email"):
@@ -204,6 +206,8 @@ def _record_payment(invoice, amount, user, method, reference, paid_at, note):
     if invoice.status == "paid" and not was_paid:
         log_invoice(invoice, A.PAID, user, before=before, after=snapshot(invoice))
         _advance_subscription(invoice)
+        from api import webhooks
+        webhooks.invoice_paid(invoice)
     payment.invoice = invoice
     return payment
 
@@ -366,9 +370,13 @@ def _create_credit_note(invoice, *, reason, amount, user):
             invoice.status, invoice.paid_at = "paid", timezone.now()
             invoice.save(update_fields=["status", "paid_at"])
             _advance_subscription(invoice)
+            from api import webhooks
+            webhooks.invoice_paid(invoice)
     log_credit_note(note, user)
     from billing.zatca import generate_document
     generate_document(note, user)
+    from api import webhooks
+    webhooks.credit_note_issued(note)
     log_invoice(invoice, A.CREDITED, user, before=before, after=snapshot(invoice),
                 credit_note=note.display_number, credit_amount=str(amount))
     return note
