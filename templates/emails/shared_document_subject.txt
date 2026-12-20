@@ -1,0 +1,1 @@
+{% load i18n %}{% if is_credit_note %}{% blocktrans with number=document.display_number org=organization.name %}Credit note {{ number }} from {{ org }}{% endblocktrans %}{% else %}{% blocktrans with number=document.display_number org=organization.name %}Invoice {{ number }} from {{ org }}{% endblocktrans %}{% endif %}

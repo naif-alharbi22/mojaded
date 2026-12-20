@@ -70,7 +70,13 @@
                 </td>
                 <td>{{ invoice.amount }}
                     {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">{% trans "Credited" %} −{{ invoice.credited_amount }}</div>
-                    {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a></div>{% endfor %}{% endif %}
+                    {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a>
+                        {% has_perm "billing.edit" as can_send_cn %}{% if can_send_cn %}<button type="button" class="ms-1 align-middle"
+                            title="{% trans "Send by email" %}" aria-label="{% trans "Send by email" %}"
+                            hx-post="{% url 'billing:send_credit_note' cn.id %}"
+                            hx-confirm="{% trans "Send this credit note to the customer by email?" %}"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                            hx-swap="none"><i data-lucide="mail" class="w-3 h-3" aria-hidden="true"></i></button>{% endif %}</div>{% endfor %}{% endif %}
                 </td>
                 <td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td>
                 <td class="text-end tabular-nums {% if invoice.balance > 0 %}font-bold{% endif %}"><bdi dir="ltr">{{ invoice.balance }}</bdi></td>
@@ -103,6 +109,14 @@
                         hx-target="#main-content"
                         hx-swap="beforeend">
                         <i data-lucide="banknote" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <button type="button"
+                        title="{% trans "Send by email" %}" aria-label="{% trans "Send by email" %}"
+                        hx-post="{% url 'billing:send_invoice' invoice.id %}"
+                        hx-confirm="{% trans "Send this invoice to the customer by email?" %}"
+                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                        hx-swap="none">
+                        <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>
                     </button>
                     {% if invoice.balance > 0 and invoice.status != "cancelled" and invoice.status != "credited" %}
                     <button type="button"

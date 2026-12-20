@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}{% blocktrans with name=customer.name %}Hello {{ name }},{% endblocktrans %}
+
+{% if is_credit_note %}{% blocktrans with number=document.display_number org=organization.name %}{{ org }} has issued you credit note {{ number }}.{% endblocktrans %}{% else %}{% blocktrans with number=document.display_number org=organization.name %}{{ org }} has issued you invoice {{ number }}.{% endblocktrans %}{% endif %}
+{% trans "Amount" %}: {{ document.amount }}
+
+{% trans "View or print the document:" %}
+{{ link }}
+
+{% blocktrans %}This link is valid for {{ days }} days.{% endblocktrans %}
+
+— {{ organization.name }}
+{% endautoescape %}

@@ -11,5 +11,8 @@ urlpatterns = [
     path("payments/reverse/<int:payment_id>/", views.reverse_payment_view, name="reverse_payment"),
     path("credit/<int:invoice_id>/", views.credit_note_view, name="credit_note"),
     path("credit-note/<int:note_id>/print/", views.credit_note_print, name="credit_note_print"),
+    path("<int:invoice_id>/send/", views.send_invoice_view, name="send_invoice"),
+    path("credit-note/<int:note_id>/send/", views.send_credit_note_view, name="send_credit_note"),
+    path("share/<str:token>/", views.shared_document, name="shared_document"),
     path("<int:invoice_id>/print/", views.invoice_print, name="invoice_print"),
 ]
