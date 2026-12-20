@@ -1241,6 +1241,9 @@ msgstr "تم إرسال المستند إلى العميل بالبريد الإ
 msgid "Send by email"
 msgstr "إرسال بالبريد الإلكتروني"
 
+msgid "Send by email: %(n)s"
+msgstr "إرسال بالبريد الإلكتروني: %(n)s"
+
 msgid "Send this invoice to the customer by email?"
 msgstr "إرسال هذه الفاتورة إلى العميل بالبريد الإلكتروني؟"
 

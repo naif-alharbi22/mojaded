@@ -71,8 +71,8 @@
                 <td>{{ invoice.amount }}
                     {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">{% trans "Credited" %} −{{ invoice.credited_amount }}</div>
                     {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a>
-                        {% has_perm "billing.edit" as can_send_cn %}{% if can_send_cn %}<button type="button" class="ms-1 align-middle"
-                            title="{% trans "Send by email" %}" aria-label="{% trans "Send by email" %}"
+                        {% has_perm "billing.edit" as can_send_cn %}{% if can_send_cn %}{% blocktrans with n=cn.display_number asvar send_cn_label %}Send by email: {{ n }}{% endblocktrans %}<button type="button" class="ms-1 align-middle inline-flex items-center justify-center p-1.5 -m-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-g"
+                            title="{{ send_cn_label }}" aria-label="{{ send_cn_label }}"
                             hx-post="{% url 'billing:send_credit_note' cn.id %}"
                             hx-confirm="{% trans "Send this credit note to the customer by email?" %}"
                             hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
@@ -110,8 +110,9 @@
                         hx-swap="beforeend">
                         <i data-lucide="banknote" class="w-4 h-4" aria-hidden="true"></i>
                     </button>
+                    {% blocktrans with n=invoice.display_number asvar send_inv_label %}Send by email: {{ n }}{% endblocktrans %}
                     <button type="button"
-                        title="{% trans "Send by email" %}" aria-label="{% trans "Send by email" %}"
+                        title="{{ send_inv_label }}" aria-label="{{ send_inv_label }}"
                         hx-post="{% url 'billing:send_invoice' invoice.id %}"
                         hx-confirm="{% trans "Send this invoice to the customer by email?" %}"
                         hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
