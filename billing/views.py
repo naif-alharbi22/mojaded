@@ -15,6 +15,7 @@ from common.toast_utils import toast_response
 from billing.forms import CreditNoteForm, InvoiceForm, PaymentForm
 from billing.models import CreditNote, Invoice, Payment
 from billing.renewals import run_renewals
+from billing.sharing import ShareError, resolve_token, send_document, KIND_INVOICE
 from billing.services import (
     PaymentError,
     apply_vat,
@@ -228,3 +229,60 @@ def run_renewals_endpoint(request):
     if not hmac.compare_digest(supplied.encode(), expected.encode()):
         return JsonResponse({"detail": "forbidden"}, status=403)
     return JsonResponse(run_renewals())
+
+
+def _client_ip(request):
+    return request.META.get("REMOTE_ADDR")
+
+
+def _send_view(request, document):
+    from django.utils import translation
+    lang = request.POST.get("language") or translation.get_language() or "ar"
+    try:
+        send_document(
+            document, user=request.user, base_url=request.build_absolute_uri("/"),
+            language=lang[:2], ip=_client_ip(request),
+        )
+    except ShareError:
+        return toast_response(_("Could not send the document by email"), type="error", close_modal=False)
+    return toast_response(_("Document sent to the customer by email"), type="success", close_modal=False)
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def send_invoice_view(request, invoice_id):
+    invoice = Invoice.objects.for_org(request.organization).filter(id=invoice_id).select_related(
+        "organization", "subscription__customer").first()
+    if invoice is None:
+        return permission_denied_response(request, "billing.edit")
+    return _send_view(request, invoice)
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def send_credit_note_view(request, note_id):
+    note = CreditNote.objects.filter(organization=request.organization, id=note_id).select_related(
+        "organization", "invoice__subscription__customer").first()
+    if note is None:
+        return permission_denied_response(request, "billing.edit")
+    return _send_view(request, note)
+
+
+@require_http_methods(["GET"])
+def shared_document(request, token):
+    """Public, login-free, read-only view of exactly the document the token names."""
+    resolved = resolve_token(token)
+    if resolved is None:
+        raise Http404
+    kind, doc = resolved
+    if kind == KIND_INVOICE:
+        response = render(request, "billing/invoice_print.html", {
+            "invoice": doc, "org": doc.organization, "qr_svg": zatca_qr_svg(doc)})
+    else:
+        response = render(request, "billing/credit_note_print.html", {
+            "note": doc, "invoice": doc.invoice, "org": doc.organization,
+            "type_code": ZATCA_CREDIT_NOTE_TYPE_CODE, "qr_svg": zatca_qr_svg(doc)})
+    response["Cache-Control"] = "private, no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    response["X-Robots-Tag"] = "noindex"
+    return response

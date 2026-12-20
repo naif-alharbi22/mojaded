@@ -1231,3 +1231,42 @@ msgstr "تم عكس هذه الدفعة مسبقًا"
 
 msgid "A reason is required"
 msgstr "السبب مطلوب"
+
+msgid "Could not send the document by email"
+msgstr "تعذّر إرسال المستند بالبريد الإلكتروني"
+
+msgid "Document sent to the customer by email"
+msgstr "تم إرسال المستند إلى العميل بالبريد الإلكتروني"
+
+msgid "Send by email"
+msgstr "إرسال بالبريد الإلكتروني"
+
+msgid "Send by email: %(n)s"
+msgstr "إرسال بالبريد الإلكتروني: %(n)s"
+
+msgid "Send this invoice to the customer by email?"
+msgstr "إرسال هذه الفاتورة إلى العميل بالبريد الإلكتروني؟"
+
+msgid "Send this credit note to the customer by email?"
+msgstr "إرسال إشعار الدائن هذا إلى العميل بالبريد الإلكتروني؟"
+
+msgid "Hello %(name)s,"
+msgstr "مرحبًا %(name)s،"
+
+msgid "%(org)s has issued you credit note %(number)s."
+msgstr "أصدرت %(org)s إشعار دائن رقم %(number)s لك."
+
+msgid "%(org)s has issued you invoice %(number)s."
+msgstr "أصدرت %(org)s فاتورة رقم %(number)s لك."
+
+msgid "View or print the document:"
+msgstr "عرض المستند أو طباعته:"
+
+msgid "This link is valid for %(days)s days."
+msgstr "هذا الرابط صالح لمدة %(days)s يومًا."
+
+msgid "Credit note %(number)s from %(org)s"
+msgstr "إشعار دائن %(number)s من %(org)s"
+
+msgid "Invoice %(number)s from %(org)s"
+msgstr "فاتورة %(number)s من %(org)s"
