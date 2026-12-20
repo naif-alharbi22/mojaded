@@ -30,7 +30,9 @@ from billing.services import (
     ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
-from billing import payments
+from billing import payments, portal
+from accounts.throttle import client_ip as throttle_client_ip
+from customers.models import Customer
 from billing.zatca import generate_document
 from subscriptions.models import Subscription
 
@@ -357,3 +359,129 @@ def payment_webhook(request, provider):
                        request.META.get("REMOTE_ADDR"))
         return JsonResponse({"error": "invalid webhook"}, status=400)
     return JsonResponse({"outcome": outcome}, status=400 if outcome == "rejected" else 200)
+
+
+# ---------------------------------------------------------------- customer portal
+
+def _portal_guard(request, token):
+    """Resolve the portal token or raise 404 / return a 429 response. Never leaks data."""
+    ip = throttle_client_ip(request)
+    if portal.rate_limited(ip):
+        return None, None, HttpResponse(status=429, headers={"Retry-After": str(portal.RATE_WINDOW)})
+    resolved = portal.resolve_token(token)
+    if resolved is None:
+        raise Http404
+    return resolved[1], ip, None
+
+
+def _portal_response(response):
+    response["Cache-Control"] = "private, no-store"
+    response["Referrer-Policy"] = "no-referrer"
+    response["X-Robots-Tag"] = "noindex"
+    return response
+
+
+@require_http_methods(["GET"])
+def portal_home(request, token):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    portal.log_view(customer, ip, request.path)
+    data = portal.portal_data(customer)
+    for inv in data["invoices"]:
+        inv.portal_url = reverse("billing:portal_invoice", args=[token, inv.pk])
+    for note in data["credit_notes"]:
+        note.portal_url = reverse("billing:portal_credit_note", args=[token, note.pk])
+    return _portal_response(render(request, "billing/portal.html", {
+        "customer": customer, "org": customer.organization, **data}))
+
+
+@require_http_methods(["GET"])
+def portal_invoice(request, token, invoice_id):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    doc = get_object_or_404(
+        Invoice.objects.filter(organization_id=customer.organization_id, subscription__customer=customer)
+        .select_related("organization", "subscription__customer"), pk=invoice_id)
+    portal.log_view(customer, ip, request.path)
+    return _portal_response(render(request, "billing/invoice_print.html", {
+        "invoice": doc, "org": doc.organization, "qr_svg": zatca_qr_svg(doc),
+        "can_pay": payments.can_pay_online(doc) and bool(settings.MOYASAR_SECRET_KEY),
+        "pay_url": reverse("billing:portal_pay", args=[token, doc.pk]),
+        "pay_error": request.GET.get("pay") == "error",
+        "back_url": reverse("billing:portal_home", args=[token])}))
+
+
+@require_http_methods(["GET"])
+def portal_credit_note(request, token, note_id):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    note = get_object_or_404(
+        CreditNote.objects.filter(organization_id=customer.organization_id, invoice__subscription__customer=customer)
+        .select_related("organization", "invoice__subscription__customer"), pk=note_id)
+    portal.log_view(customer, ip, request.path)
+    return _portal_response(render(request, "billing/credit_note_print.html", {
+        "note": note, "invoice": note.invoice, "org": note.organization,
+        "type_code": ZATCA_CREDIT_NOTE_TYPE_CODE, "qr_svg": zatca_qr_svg(note),
+        "back_url": reverse("billing:portal_home", args=[token])}))
+
+
+@require_http_methods(["POST"])
+def portal_pay(request, token, invoice_id):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    invoice = get_object_or_404(
+        Invoice.objects.filter(organization_id=customer.organization_id, subscription__customer=customer),
+        pk=invoice_id)
+    page = request.build_absolute_uri(reverse("billing:portal_invoice", args=[token, invoice.pk]))
+    try:
+        attempt = payments.initiate_payment(
+            invoice, return_url=page,
+            callback_url=request.build_absolute_uri(reverse("billing:payment_webhook", args=["moyasar"])))
+    except payments.PaymentsError:
+        return HttpResponseRedirect(page + "?pay=error")
+    return HttpResponseRedirect(attempt.checkout_url)
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def portal_send(request, customer_id):
+    from billing.sharing import LANGUAGES, link_max_age_days
+    from django.core.mail import send_mail
+    from django.template.loader import render_to_string
+    from django.utils import translation
+    customer = Customer.objects.filter(organization=request.organization, id=customer_id).first()
+    if customer is None:
+        return permission_denied_response(request, "billing.edit")
+    if not (customer.email or "").strip():
+        return toast_response(_("Could not send the portal link: the customer has no email"),
+                              type="error", close_modal=False)
+    lang = (request.POST.get("language") or translation.get_language() or "ar")[:2]
+    lang = lang if lang in LANGUAGES else "ar"
+    token = portal.issue_link(customer, request.user, ip=_client_ip(request))
+    link = request.build_absolute_uri(reverse("billing:portal_home", args=[token]))
+    try:
+        with translation.override(lang):
+            subject = render_to_string("emails/portal_link_subject.txt", {"organization": request.organization}).strip().replace("\n", " ")
+            body = render_to_string("emails/portal_link.txt", {
+                "customer": customer, "organization": request.organization, "link": link,
+                "days": link_max_age_days()})
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [customer.email])
+    except Exception:
+        logger.exception("Sending portal link failed")
+        return toast_response(_("Could not send the portal link"), type="error", close_modal=False)
+    return toast_response(_("Portal link sent to the customer by email"), type="success", close_modal=False)
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def portal_revoke(request, customer_id):
+    customer = Customer.objects.filter(organization=request.organization, id=customer_id).first()
+    if customer is None:
+        return permission_denied_response(request, "billing.edit")
+    if portal.revoke_link(customer, request.user, ip=_client_ip(request)):
+        return toast_response(_("Portal link revoked"), type="success", close_modal=False)
+    return toast_response(_("No active portal link to revoke"), type="error", close_modal=False)

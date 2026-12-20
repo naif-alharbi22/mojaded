@@ -28,6 +28,8 @@ class ActivityLog(models.Model):
         PAYMENT_INITIATED = "payment_initiated", "بدء دفع إلكتروني"
         PAYMENT_SUCCEEDED = "payment_succeeded", "نجاح دفع إلكتروني"
         PAYMENT_FAILED = "payment_failed", "فشل دفع إلكتروني"
+        PORTAL_VIEWED = "portal_viewed", "دخول بوابة العميل"
+        PORTAL_REVOKED = "portal_revoked", "إلغاء رابط البوابة"
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", "اشتراك"

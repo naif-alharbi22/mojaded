@@ -19,7 +19,7 @@
 </head>
 <body>{% localize off %}
 <div class="wrap">
-  <p class="no-print"><button onclick="window.print()">طباعة / Print</button></p>
+  <p class="no-print">{% if back_url %}<a href="{{ back_url }}">&larr; بوابة العميل / Customer portal</a> {% endif %}<button onclick="window.print()">طباعة / Print</button></p>
   {% if pay_error %}<p class="no-print" role="alert" style="color:#b91c1c">تعذّر بدء الدفع، حاول لاحقًا. / Could not start the payment, please try again later.</p>{% endif %}
   {% if invoice.status == "paid" %}<p class="no-print" role="status" style="color:#15803d"><strong>مدفوعة / Paid</strong></p>{% endif %}
   {% if can_pay %}

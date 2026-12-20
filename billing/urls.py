@@ -17,6 +17,12 @@ urlpatterns = [
     path("credit-note/<int:note_id>/xml/", views.credit_note_xml, name="credit_note_xml"),
     path("share/<str:token>/", views.shared_document, name="shared_document"),
     path("share/<str:token>/pay/", views.shared_pay, name="shared_pay"),
+    path("portal/<str:token>/", views.portal_home, name="portal_home"),
+    path("portal/<str:token>/invoice/<int:invoice_id>/", views.portal_invoice, name="portal_invoice"),
+    path("portal/<str:token>/invoice/<int:invoice_id>/pay/", views.portal_pay, name="portal_pay"),
+    path("portal/<str:token>/credit-note/<int:note_id>/", views.portal_credit_note, name="portal_credit_note"),
+    path("customer/<int:customer_id>/portal/send/", views.portal_send, name="portal_send"),
+    path("customer/<int:customer_id>/portal/revoke/", views.portal_revoke, name="portal_revoke"),
     path("webhooks/<str:provider>/", views.payment_webhook, name="payment_webhook"),
     path("<int:invoice_id>/print/", views.invoice_print, name="invoice_print"),
 ]

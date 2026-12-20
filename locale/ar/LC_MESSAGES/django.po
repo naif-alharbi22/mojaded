@@ -1274,5 +1274,71 @@ msgstr "فاتورة %(number)s من %(org)s"
 msgid "Tax invoice details (optional)"
 msgstr "بيانات الفاتورة الضريبية (اختياري)"
 
-msgid "15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave blank for simplified invoices. When a VAT number is entered, the address is required."
-msgstr "15 رقمًا، تبدأ وتنتهي بالرقم 3. مطلوب للفواتير الضريبية (B2B)؛ اتركه فارغًا للفواتير المبسطة. عند إدخال الرقم الضريبي يصبح العنوان مطلوبًا."
+msgid ""
+"15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave "
+"blank for simplified invoices. When a VAT number is entered, the address is "
+"required."
+msgstr ""
+"15 رقمًا، تبدأ وتنتهي بالرقم 3. مطلوب للفواتير الضريبية (B2B)؛ اتركه فارغًا "
+"للفواتير المبسطة. عند إدخال الرقم الضريبي يصبح العنوان مطلوبًا."
+
+msgid "Customer portal"
+msgstr "بوابة العميل"
+
+msgid "Outstanding balance"
+msgstr "الرصيد المستحق"
+
+msgid "Credit notes"
+msgstr "الإشعارات الدائنة"
+
+msgid "Number"
+msgstr "الرقم"
+
+msgid "Due"
+msgstr "الاستحقاق"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Invoice"
+msgstr "الفاتورة"
+
+msgid "No credit notes."
+msgstr "لا توجد إشعارات دائنة."
+
+msgid "Could not send the portal link: the customer has no email"
+msgstr "تعذّر إرسال رابط البوابة: لا يوجد بريد إلكتروني للعميل"
+
+msgid "Could not send the portal link"
+msgstr "تعذّر إرسال رابط البوابة"
+
+msgid "Portal link sent to the customer by email"
+msgstr "أُرسل رابط البوابة إلى العميل بالبريد الإلكتروني"
+
+msgid "Portal link revoked"
+msgstr "تم إلغاء رابط البوابة"
+
+msgid "No active portal link to revoke"
+msgstr "لا يوجد رابط بوابة فعّال للإلغاء"
+
+msgid "Email the customer a link to their portal?"
+msgstr "هل تريد إرسال رابط بوابة العميل إليه بالبريد الإلكتروني؟"
+
+msgid "Revoke this customer's portal link?"
+msgstr "هل تريد إلغاء رابط بوابة هذا العميل؟"
+
+msgid "Send portal link"
+msgstr "إرسال رابط البوابة"
+
+msgid "Revoke portal link"
+msgstr "إلغاء رابط البوابة"
+
+msgid "Your account portal at %(org)s"
+msgstr "بوابة حسابك لدى %(org)s"
+
+msgid ""
+"%(org)s has shared your account portal with you. You can view your invoices,"
+" credit notes, payments and outstanding balance."
+msgstr ""
+"شاركت %(org)s معك بوابة حسابك. يمكنك عرض فواتيرك وإشعاراتك الدائنة ودفعاتك "
+"ورصيدك المستحق."

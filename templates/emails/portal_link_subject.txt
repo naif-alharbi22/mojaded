@@ -1,0 +1,1 @@
+{% load i18n %}{% blocktrans with org=organization.name %}Your account portal at {{ org }}{% endblocktrans %}

@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktrans with name=customer.name %}Hello {{ name }},{% endblocktrans %}
+
+{% blocktrans with org=organization.name %}{{ org }} has shared your account portal with you. You can view your invoices, credit notes, payments and outstanding balance.{% endblocktrans %}
+
+{{ link }}
+
+{% blocktrans %}This link is valid for {{ days }} days.{% endblocktrans %}
+
+— {{ organization.name }}
+{% endautoescape %}
