@@ -1,7 +1,7 @@
 import hmac
 import os
 
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -27,6 +27,7 @@ from billing.services import (
     ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
+from billing.zatca import generate_document
 from subscriptions.models import Subscription
 
 
@@ -286,3 +287,30 @@ def shared_document(request, token):
     response["Referrer-Policy"] = "no-referrer"
     response["X-Robots-Tag"] = "noindex"
     return response
+
+
+def _xml_response(doc, filename):
+    record = generate_document(doc)  # legacy documents get their record on first download
+    resp = HttpResponse(record.xml, content_type="application/xml; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="{filename}.xml"'
+    return resp
+
+
+@require_permission("billing.view")
+def invoice_xml(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice.objects.for_org(request.organization).select_related(
+            "organization", "subscription", "subscription__customer"),
+        id=invoice_id,
+    )
+    return _xml_response(invoice, invoice.display_number)
+
+
+@require_permission("billing.view")
+def credit_note_xml(request, note_id):
+    note = get_object_or_404(
+        CreditNote.objects.filter(organization=request.organization).select_related(
+            "organization", "invoice", "invoice__subscription", "invoice__subscription__customer"),
+        id=note_id,
+    )
+    return _xml_response(note, note.display_number)

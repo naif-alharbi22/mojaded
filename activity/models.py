@@ -23,6 +23,7 @@ class ActivityLog(models.Model):
         PAYMENT_REVERSED = "payment_reversed", "عكس دفعة"
         FAILED   = "failed",   "محاولة فاشلة"
         REMINDER_SENT = "reminder_sent", "أُرسل تذكير"
+        XML_GENERATED = "xml_generated", "إنشاء XML"
         REMINDER_FAILED = "reminder_failed", "فشل إرسال تذكير"
 
     class EntityType(models.TextChoices):

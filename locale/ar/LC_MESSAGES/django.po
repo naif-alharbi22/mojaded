@@ -1270,3 +1270,9 @@ msgstr "إشعار دائن %(number)s من %(org)s"
 
 msgid "Invoice %(number)s from %(org)s"
 msgstr "فاتورة %(number)s من %(org)s"
+
+msgid "Tax invoice details (optional)"
+msgstr "بيانات الفاتورة الضريبية (اختياري)"
+
+msgid "15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave blank for simplified invoices. When a VAT number is entered, the address is required."
+msgstr "15 رقمًا، تبدأ وتنتهي بالرقم 3. مطلوب للفواتير الضريبية (B2B)؛ اتركه فارغًا للفواتير المبسطة. عند إدخال الرقم الضريبي يصبح العنوان مطلوبًا."

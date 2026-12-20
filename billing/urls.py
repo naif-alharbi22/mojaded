@@ -13,6 +13,8 @@ urlpatterns = [
     path("credit-note/<int:note_id>/print/", views.credit_note_print, name="credit_note_print"),
     path("<int:invoice_id>/send/", views.send_invoice_view, name="send_invoice"),
     path("credit-note/<int:note_id>/send/", views.send_credit_note_view, name="send_credit_note"),
+    path("<int:invoice_id>/xml/", views.invoice_xml, name="invoice_xml"),
+    path("credit-note/<int:note_id>/xml/", views.credit_note_xml, name="credit_note_xml"),
     path("share/<str:token>/", views.shared_document, name="shared_document"),
     path("<int:invoice_id>/print/", views.invoice_print, name="invoice_print"),
 ]

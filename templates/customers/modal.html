@@ -78,6 +78,93 @@
             {% endif %}
         </div>
 
+
+        <!-- Buyer tax details (ZATCA) -->
+        <div class="border-t border-g/10 pt-5 space-y-5">
+        <h4 class="text-sm font-bold">{% trans "Tax invoice details (optional)" %}</h4>
+        <div class="form-control">
+            <label class="label" for="id_vat_number">
+                <span class="label-text">{% trans "VAT number" %}</span>
+            </label>
+            <input type="text" name="vat_number" id="id_vat_number" dir="ltr"
+                   value="{{ form.vat_number.value|default:'' }}" inputmode="numeric" maxlength="15"
+                   aria-describedby="{% if form.vat_number.errors %}hint_vat_number err_vat_number{% else %}hint_vat_number{% endif %}"
+                   {% if form.vat_number.errors %}aria-invalid="true"{% endif %}
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10 text-start">
+            <span id="hint_vat_number" class="text-xs opacity-70 mt-1">{% trans "15 digits, starts and ends with 3. Required for tax (B2B) invoices; leave blank for simplified invoices. When a VAT number is entered, the address is required." %}</span>
+            {% if form.vat_number.errors %}
+                <span id="err_vat_number" role="alert" class="text-red-500 text-sm mt-1">{{ form.vat_number.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_street">
+                <span class="label-text">{% trans "Street" %}</span>
+            </label>
+            <input type="text" name="street" id="id_street"
+                   value="{{ form.street.value|default:'' }}" autocomplete="address-line1"
+                   aria-describedby="{% if form.street.errors %}err_street{% endif %}"
+                   {% if form.street.errors %}aria-invalid="true"{% endif %}
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.street.errors %}
+                <span id="err_street" role="alert" class="text-red-500 text-sm mt-1">{{ form.street.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_city">
+                <span class="label-text">{% trans "City" %}</span>
+            </label>
+            <input type="text" name="city" id="id_city"
+                   value="{{ form.city.value|default:'' }}" autocomplete="address-level2"
+                   aria-describedby="{% if form.city.errors %}err_city{% endif %}"
+                   {% if form.city.errors %}aria-invalid="true"{% endif %}
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10">
+            {% if form.city.errors %}
+                <span id="err_city" role="alert" class="text-red-500 text-sm mt-1">{{ form.city.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="form-control">
+            <label class="label" for="id_building_number">
+                <span class="label-text">{% trans "Building number" %}</span>
+            </label>
+            <input type="text" name="building_number" id="id_building_number" dir="ltr"
+                   value="{{ form.building_number.value|default:'' }}"
+                   aria-describedby="{% if form.building_number.errors %}err_building_number{% endif %}"
+                   {% if form.building_number.errors %}aria-invalid="true"{% endif %}
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10 text-start">
+            {% if form.building_number.errors %}
+                <span id="err_building_number" role="alert" class="text-red-500 text-sm mt-1">{{ form.building_number.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_postal_code">
+                <span class="label-text">{% trans "Postal code" %}</span>
+            </label>
+            <input type="text" name="postal_code" id="id_postal_code" dir="ltr"
+                   value="{{ form.postal_code.value|default:'' }}" autocomplete="postal-code"
+                   aria-describedby="{% if form.postal_code.errors %}err_postal_code{% endif %}"
+                   {% if form.postal_code.errors %}aria-invalid="true"{% endif %}
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10 text-start">
+            {% if form.postal_code.errors %}
+                <span id="err_postal_code" role="alert" class="text-red-500 text-sm mt-1">{{ form.postal_code.errors.0 }}</span>
+            {% endif %}
+        </div>
+        <div class="form-control">
+            <label class="label" for="id_country">
+                <span class="label-text">{% trans "Country (ISO code)" %}</span>
+            </label>
+            <input type="text" name="country" id="id_country" dir="ltr"
+                   value="{{ form.country.value|default:'SA' }}" maxlength="2" autocapitalize="characters" placeholder="SA"
+                   aria-describedby="{% if form.country.errors %}err_country{% endif %}"
+                   {% if form.country.errors %}aria-invalid="true"{% endif %}
+                   class="input input-bordered w-full focus:border-g focus:ring-2 focus:ring-g/10 text-start">
+            {% if form.country.errors %}
+                <span id="err_country" role="alert" class="text-red-500 text-sm mt-1">{{ form.country.errors.0 }}</span>
+            {% endif %}
+        </div>
+        </div>
+        </div>
+
     </div>
 
     <!-- Footer -->
