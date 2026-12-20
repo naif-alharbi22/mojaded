@@ -16,5 +16,7 @@ urlpatterns = [
     path("<int:invoice_id>/xml/", views.invoice_xml, name="invoice_xml"),
     path("credit-note/<int:note_id>/xml/", views.credit_note_xml, name="credit_note_xml"),
     path("share/<str:token>/", views.shared_document, name="shared_document"),
+    path("share/<str:token>/pay/", views.shared_pay, name="shared_pay"),
+    path("webhooks/<str:provider>/", views.payment_webhook, name="payment_webhook"),
     path("<int:invoice_id>/print/", views.invoice_print, name="invoice_print"),
 ]
