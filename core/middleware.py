@@ -64,6 +64,7 @@ class PlatformAccessMiddleware:
         public_paths = {
             reverse("landing"),
             reverse("login"),
+            reverse("two_factor_challenge"),
             reverse("register"),
             reverse("forgot_password"),
             reverse("verify_code"),
@@ -102,3 +103,29 @@ class OrganizationTimezoneMiddleware:
             return self.get_response(request)
         finally:
             timezone.deactivate()
+
+
+class TwoFactorMiddleware:
+    """Tracks login sessions (so revoked ones are listed) and forces admins of
+    organizations that require 2FA to enroll before using the app."""
+
+    EXEMPT_PREFIXES = ("/security/", "/i18n/", "/healthz/")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        user = request.user
+        if user.is_authenticated:
+            from accounts import twofactor
+            twofactor.touch_session(request)
+            path = request.path
+            if (
+                not path.startswith(self.EXEMPT_PREFIXES)
+                and not path.startswith(settings.STATIC_URL)
+                and not path.startswith(settings.MEDIA_URL)
+                and path != reverse("logout")
+                and twofactor.must_enroll(user)
+            ):
+                return redirect("security")
+        return self.get_response(request)

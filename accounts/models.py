@@ -129,3 +129,46 @@ class PasswordResetCode(models.Model):
             expires_at=timezone.now() + timedelta(minutes=ttl_minutes),
         )
         return obj, code
+
+
+class TwoFactorDevice(models.Model):
+    """TOTP device. The secret is stored encrypted (see accounts.twofactor)."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="two_factor")
+    secret_encrypted = models.TextField()
+    confirmed = models.BooleanField(default=False)
+    last_used_step = models.BigIntegerField(default=0)  # replay protection
+    created_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"2fa:{self.user_id}:{'on' if self.confirmed else 'pending'}"
+
+
+class RecoveryCode(models.Model):
+    """Single-use recovery code; only a hash is stored."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recovery_codes")
+    code_hash = models.CharField(max_length=64)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    @staticmethod
+    def hash_code(code):
+        normalized = code.strip().replace("-", "").lower()
+        return hmac.new(
+            settings.SECRET_KEY.encode(), f"recovery:{normalized}".encode(), hashlib.sha256
+        ).hexdigest()
+
+
+class UserSession(models.Model):
+    """Tracks a login session so the user can see and revoke it."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="login_sessions")
+    session_key = models.CharField(max_length=40, unique=True)
+    user_agent = models.CharField(max_length=255, blank=True, default="")
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-last_seen"]

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Security" %}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  <h1 class="text-xl font-bold">{% trans "Security" %}</h1>
+
+  {% if messages %}
+    {% for message in messages %}
+      {% if 'error' in message.tags or 'warning' in message.tags %}
+      <div role="alert" class="p-3 rounded-lg border border-red-500/30 bg-red-500/5 text-sm text-red-300">{{ message }}</div>
+      {% else %}
+      <div role="status" class="p-3 rounded-lg border {% if 'success' in message.tags %}border-g/40 text-g{% else %}border-g/20{% endif %} bg-dark3 text-sm">{{ message }}</div>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
+  {% if must_enroll %}
+    <div role="alert" class="p-3 rounded-lg border border-red-500/30 bg-red-500/5 text-sm text-red-300">
+      {% trans "Your organization requires two-factor authentication for administrators. Enable it to continue." %}
+    </div>
+  {% endif %}
+
+  {% if recovery_codes %}
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3">
+    <h2 class="text-lg font-bold">{% trans "Recovery codes" %}</h2>
+    <p class="text-xs text-red-300">{% trans "Save these codes now. Each works once and they will not be shown again." %}</p>
+    <ul id="recovery-codes" class="grid grid-cols-2 gap-2 font-mono text-sm" dir="ltr">
+      {% for c in recovery_codes %}<li class="p-2 bg-dark3 rounded border border-g/10">{{ c }}</li>{% endfor %}
+    </ul>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="copy-codes" data-done="{% trans 'Copied' %}" class="px-4 py-2 rounded-lg text-sm font-bold bg-g/10 text-g border border-g/20">{% trans "Copy" %}</button>
+      <a href="{% url 'security' %}" class="inline-block px-4 py-2 rounded-lg text-sm font-bold bg-g text-dark">{% trans "Done" %}</a>
+    </div>
+    <script>
+      document.getElementById('copy-codes').addEventListener('click', function () {
+        var btn = this, text = Array.from(document.querySelectorAll('#recovery-codes li')).map(function (li) { return li.textContent.trim(); }).join('\n');
+        if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { btn.textContent = btn.dataset.done; }); }
+      });
+    </script>
+  </section>
+  {% else %}
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-4">
+    <h2 class="text-lg font-bold">{% trans "Two-factor authentication" %}</h2>
+    {% if has_2fa %}
+      <p class="text-sm text-muted">{% blocktrans with n=recovery_remaining %}Enabled. {{ n }} recovery codes remaining.{% endblocktrans %}</p>
+      <form method="post" action="{% url 'security_2fa_disable' %}" class="space-y-3">
+        {% csrf_token %}
+        <label for="id_disable_password" class="block text-xs text-muted">{% trans "Password" %}</label>
+        <input type="password" id="id_disable_password" name="password" required autocomplete="current-password" class="w-full p-3 rounded-lg border border-g/20 bg-dark text-sm">
+        <label for="id_disable_code" class="block text-xs text-muted">{% trans "Verification or recovery code" %}</label>
+        <input type="text" id="id_disable_code" name="code" required autocomplete="one-time-code" class="w-full p-3 rounded-lg border border-g/20 bg-dark text-sm" dir="ltr">
+        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-red-500/10 text-red-400 border border-red-500/20">{% trans "Disable two-factor authentication" %}</button>
+      </form>
+    {% elif pending_secret %}
+      <p class="text-sm text-muted">{% trans "Scan this QR code with your authenticator app, then enter the 6-digit code." %}</p>
+      <div role="img" aria-label="{% trans 'QR code for your authenticator app' %}" class="bg-white p-3 block rounded-lg w-56 h-56 [&>svg]:w-full [&>svg]:h-full">{{ qr_svg|safe }}</div>
+      <p class="text-xs text-muted">{% trans "Or enter this key manually:" %} <code class="select-all font-mono break-all" dir="ltr">{{ pending_secret }}</code></p>
+      <form method="post" action="{% url 'security_2fa_confirm' %}" class="space-y-3">
+        {% csrf_token %}
+        <label for="id_confirm_code" class="block text-xs text-muted">{% trans "6-digit code" %}</label>
+        <input type="text" id="id_confirm_code" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus class="w-full p-3 rounded-lg border border-g/20 bg-dark text-sm text-center tracking-widest font-mono" dir="ltr">
+        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-g text-dark">{% trans "Verify and enable" %}</button>
+      </form>
+    {% else %}
+      <p class="text-sm text-muted">{% trans "Protect your account with a code from an authenticator app." %}</p>
+      <form method="post" action="{% url 'security_2fa_start' %}">{% csrf_token %}
+        <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold bg-g text-dark">{% trans "Set up two-factor authentication" %}</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-lg font-bold">{% trans "Active sessions" %}</h2>
+      <form method="post" action="{% url 'security_sessions_revoke_others' %}" onsubmit="return confirm('{% trans "Sign out all other sessions?" %}')">{% csrf_token %}
+        <button type="submit" class="text-xs px-3 py-1.5 rounded-lg bg-g/10 text-g border border-g/20">{% trans "Sign out other sessions" %}</button>
+      </form>
+    </div>
+    <ul class="space-y-2">
+      {% for s in sessions %}
+      <li class="flex items-center justify-between gap-3 p-3 bg-dark3 rounded-lg border border-g/5 text-xs">
+        <div class="min-w-0 break-words">
+          <div class="font-bold" dir="ltr">{{ s.user_agent|truncatechars:60|default:"-" }}</div>
+          <div class="text-muted" dir="ltr">{{ s.ip_address|default:"-" }} · {{ s.last_seen|date:"Y-m-d H:i" }}</div>
+        </div>
+        {% if s.session_key == current_session_key %}
+          <span class="text-g">{% trans "This session" %}</span>
+        {% else %}
+          <form method="post" action="{% url 'security_session_revoke' s.id %}">{% csrf_token %}
+            <button type="submit" class="text-red-400 px-3 py-1.5 rounded-lg border border-red-500/20">{% trans "Revoke" %}</button>
+          </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
