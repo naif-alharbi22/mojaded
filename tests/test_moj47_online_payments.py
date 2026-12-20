@@ -253,3 +253,30 @@ def test_no_pay_button_without_provider_key(client, org_a, settings):
 @pytest.mark.django_db
 def test_pay_with_bad_token_404(client):
     assert client.post(reverse("billing:shared_pay", args=["garbage"])).status_code == 404
+
+
+@pytest.mark.django_db
+def test_pay_button_shows_currency(client, org_a):
+    *_, inv = make_data(org_a, "a")
+    page = client.get(reverse("billing:shared_document", args=[make_token(KIND_INVOICE, inv)]))
+    assert f"{inv.balance} SAR" in page.content.decode()
+
+
+@pytest.mark.django_db
+def test_confirming_note_only_when_returned_and_unpaid(client, org_a):
+    *_, inv = make_data(org_a, "a")
+    url = reverse("billing:shared_document", args=[make_token(KIND_INVOICE, inv)])
+    assert "being confirmed" not in client.get(url).content.decode()
+    assert "being confirmed" in client.get(url + "?pay=return").content.decode()
+    inv.mark_as_paid()
+    assert "being confirmed" not in client.get(url + "?pay=return").content.decode()
+
+
+@pytest.mark.django_db
+def test_return_url_marks_return_and_error_banner_styled(client, org_a, fake_checkout):
+    *_, inv = make_data(org_a, "a")
+    token = make_token(KIND_INVOICE, inv)
+    client.post(reverse("billing:shared_pay", args=[token]))
+    assert fake_checkout[0]["success_url"].endswith("?pay=return")
+    html = client.get(reverse("billing:shared_document", args=[token]) + "?pay=error").content.decode()
+    assert 'role="alert"' in html and "background:#fef2f2" in html and "border:1px solid #fecaca" in html
