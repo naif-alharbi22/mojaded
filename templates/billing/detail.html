@@ -22,10 +22,10 @@
         {% if can_edit %}
         <button type="button" class="btn btn-sm btn-outline" hx-post="{% url 'billing:send_invoice' invoice.id %}" hx-confirm="{% trans 'Send this invoice to the customer by email?' %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"><i data-lucide="mail" class="w-4 h-4"></i>{% trans "Send by email" %}</button>
         <button type="button" class="btn btn-sm btn-outline" data-share-url="{% url 'billing:share_link' invoice.id %}" data-copied="{% trans 'Link copied' %}" data-failed="{% trans 'Could not create the link' %}" onclick="shareInvoiceLink(this)"><i data-lucide="link" class="w-4 h-4"></i>{% trans "Copy share link" %}</button>
-        <button type="button" class="btn btn-sm btn-outline" hx-get="{% url 'billing:payments' invoice.id %}" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="banknote" class="w-4 h-4"></i>{% trans "Payments" %}</button>
+        <button type="button" class="btn btn-sm btn-outline" hx-get="{% url 'billing:payments' invoice.id %}" hx-select="unset" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="banknote" class="w-4 h-4"></i>{% trans "Payments" %}</button>
         {% endif %}
         {% if can_credit_perm and can_credit %}
-        <button type="button" class="btn btn-sm btn-error btn-outline" hx-get="{% url 'billing:credit_note' invoice.id %}" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="file-minus" class="w-4 h-4"></i>{% trans "Create credit note" %}</button>
+        <button type="button" class="btn btn-sm btn-error btn-outline" hx-get="{% url 'billing:credit_note' invoice.id %}" hx-select="unset" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="file-minus" class="w-4 h-4"></i>{% trans "Create credit note" %}</button>
         {% endif %}
     </div>
 </div>

@@ -29,6 +29,8 @@ class InvoiceForm(forms.ModelForm):
         data = super().clean()
         if data.get("vat_treatment", "standard") != "standard" and not (data.get("vat_exemption_reason") or "").strip():
             self.add_error("vat_exemption_reason", _("A reason is required for zero-rated or exempt invoices"))
+        if data.get("invoice_type") == "subscription" and not data.get("subscription"):
+            self.add_error("subscription", _("Select a subscription for a subscription invoice"))
         return data
 
 
