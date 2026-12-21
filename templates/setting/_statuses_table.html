@@ -1,7 +1,7 @@
 {% load i18n %}
 {% load static %}
 <div class="overflow-x-auto" id="statuses-table-wrap" hx-trigger="statusesChanged from:body" hx-get="{% url 'setting:statuses_list' %}" hx-target="this" hx-swap="outerHTML">
-    <table class="w-full text-right">
+    <table class="w-full text-right table-cards">
         <thead class="bg-dark3/50 text-muted uppercase text-[11px] font-bold">
             <tr>
                 <th class="px-6 py-4">{% trans "Status" %}</th>
@@ -13,27 +13,27 @@
         <tbody class="divide-y divide-g/5">
             {% for s in subscription_statuses %}
             <tr class="hover:bg-g/[2%] transition-colors">
-                <td class="px-6 py-4">
+                <td data-label="{% trans "Status" %}" data-primary class="px-6 py-4">
                     <div class="flex items-center gap-3">
                         <span class="w-2 h-2 rounded-full bg-g"></span>
                         <span class="text-sm font-medium">{{ s.name }}</span>
                     </div>
                 </td>
-                <td class="px-6 py-4">
+                <td data-label="{% trans "Scope" %}" class="px-6 py-4">
                     {% if s.organization_id %}
                         <span class="px-2 py-1 rounded-full bg-g/10 text-g text-[10px] font-bold border border-g/20">{% trans "Organization-specific" %}</span>
                     {% else %}
                         <span class="px-2 py-1 rounded-full bg-white/5 text-muted text-[10px] font-bold border border-white/10">{% trans "Global" %}</span>
                     {% endif %}
                 </td>
-                <td class="px-6 py-4">
+                <td data-label="{% trans "Default" %}" class="px-6 py-4">
                     {% if s.is_default %}
                     <span class="px-2 py-1 rounded-full bg-g/10 text-g text-[10px] font-bold border border-g/20">{% trans "Default" %}</span>
                     {% else %}
                     <span class="text-muted text-xs">—</span>
                     {% endif %}
                 </td>
-                <td class="px-6 py-4 text-left">
+                <td data-label="{% trans "Actions" %}" data-actions class="px-6 py-4 text-left">
                     <div class="flex items-center justify-end gap-2">
                         {% if s.organization_id %}
                         <button class="btn btn-ghost btn-sm text-g hover:bg-g/10"

@@ -53,7 +53,7 @@
 <div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
 
     
-    <table class="table" id="table-subscriptions">
+    <table class="table table-cards" id="table-subscriptions">
         <thead>
             <tr>
                 <th>#</th>
@@ -73,19 +73,19 @@
                     {% partialdef content %}
             {% for subscription in subscriptions %}
             <tr>
-                <th>{{ forloop.counter }}</th>
-                <td>{{ subscription.customer.name }}</td>
-                <td>{{ subscription.plan.name }}</td>
-                <td>{{ subscription.start_date }}</td>
-                <td>{{ subscription.end_date|default_if_none:"—" }}</td>
-                <td>{{ subscription.amount }}</td>
-                <td>{{ subscription.next_billing_date }}</td>
-                <td>
+                <th data-label="#">{{ forloop.counter }}</th>
+                <td data-label="{% trans "Name" %}" data-primary>{{ subscription.customer.name }}</td>
+                <td data-label="{% trans "Plan" %}">{{ subscription.plan.name }}</td>
+                <td data-label="{% trans "Start date" %}">{{ subscription.start_date }}</td>
+                <td data-label="{% trans "End date" %}">{{ subscription.end_date|default_if_none:"—" }}</td>
+                <td data-label="{% trans "Subscription amount" %}">{{ subscription.amount }}</td>
+                <td data-label="{% trans "Renewal date" %}">{{ subscription.next_billing_date }}</td>
+                <td data-label="{% trans "Status" %}">
                     <span class="badge {{ subscription.status_badge_class }}">
                         {{ subscription.status.name|default:"—" }}
                     </span>
                 </td>
-                <td>
+                <td data-actions>
                     <div class="flex items-center gap-3">
                         {% has_perm "subscriptions.edit" as can_edit_sub %}
                         {% if can_edit_sub %}
