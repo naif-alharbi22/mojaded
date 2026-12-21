@@ -1,11 +1,11 @@
 {% load i18n %}
-<dialog id="modal" class="modal modal-open">
+<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20">
 
 <form
     method="post"
     hx-post="{% url 'billing:credit_note' invoice.id %}"
     hx-target="#modal"
-    hx-swap="innerHTML"
+    hx-swap="outerHTML"
     class="modal-box max-w-xl p-0 overflow-hidden rounded-2xl bg-dark2 border border-g/20 shadow-2xl">
 
     {% csrf_token %}

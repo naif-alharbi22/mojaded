@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n l10n %}
 {% load partials %}
 {% load perms %}
 
 {% block title %}{% trans "Invoices" %}{% endblock %}
 
 {% block content %}
-<div class="flex flex-col md:flex-row items-center justify-between mb-6 gap-4">
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
     <h1 class="text-2xl font-bold">{% trans "Invoices" %}</h1>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
 
         <form
             method="get"
@@ -17,18 +17,18 @@
             hx-target="#table-invoices"
             hx-select="#table-invoices"
             hx-swap="outerHTML"
-            class="flex items-center gap-2">
+            class="flex items-center gap-2 w-full sm:w-auto">
 
             <input type="search"
                 placeholder="{% trans "Search..." %}"
-                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-64"
+                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-full sm:w-64"
                 name="search"
                 value="{{ search }}" />
         </form>
 
         {% has_perm "billing.create" as can_create_invoice %}
         {% if can_create_invoice %}
-        <button class="px-5 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 hover:-translate-y-[1px] active:translate-y-0 transition-all flex items-center gap-2 shadow-[0_8px_20px_rgba(0,201,141,0.15)]"
+        <button class="px-5 py-2.5 rounded-lg text-sm font-bold whitespace-nowrap justify-center bg-g text-dark hover:bg-g2 hover:-translate-y-[1px] active:translate-y-0 transition-all flex items-center gap-2 shadow-[0_8px_20px_rgba(0,201,141,0.15)]"
             hx-get="{% url 'billing:new_invoices' %}"
             hx-target="#main-content"
             hx-swap="beforeend">
@@ -39,18 +39,19 @@
     </div>
 </div>
 
-<div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
+<div class="rounded-box border border-g/10 bg-dark3">
     <table class="table" id="table-invoices">
         <thead>
             <tr>
                 <th>#</th>
-                <th>{% trans "Subscriber" %}</th>
-                <th>{% trans "Type" %}</th>
+                <th class="hidden md:table-cell">{% trans "Subscriber" %}</th>
+                <th class="hidden xl:table-cell">{% trans "Type" %}</th>
                 <th>{% trans "Amount" %}</th>
-                <th>{% trans "Paid" %}</th>
-                <th>{% trans "Balance" %}</th>
-                <th>{% trans "Issue date" %}</th>
-                <th>{% trans "Due date" %}</th>
+                <th class="hidden lg:table-cell">{% trans "VAT" %}</th>
+                <th class="hidden lg:table-cell">{% trans "Paid" %}</th>
+                <th class="hidden md:table-cell">{% trans "Balance" %}</th>
+                <th class="hidden xl:table-cell">{% trans "Issue date" %}</th>
+                <th class="hidden md:table-cell">{% trans "Due date" %}</th>
                 <th>{% trans "Status" %}</th>
                 <th>{% trans "Actions" %}</th>
             </tr>
@@ -58,17 +59,18 @@
 
         <tbody class="table-body" id="tbody-invoices" hx-trigger="refresh from:body"
                     hx-get="{% url 'billing:billing' %}" hx-target="this" hx-swap="innerHTML">
-            {% partialdef content %}
+            {% partialdef content %}{% localize off %}
             {% for invoice in invoices %}
             <tr>
-                <th>{{ invoice.display_number }}</th>
-                <td>{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}-{% endif %}</td>
-                <td>
+                <th><a class="link" href="{% url 'billing:invoice_detail' invoice.id %}">{{ invoice.display_number }}</a>
+                    <div class="md:hidden text-xs font-normal text-muted">{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% endif %}</div></th>
+                <td class="hidden md:table-cell">{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}-{% endif %}</td>
+                <td class="hidden xl:table-cell">
                     {% if invoice.invoice_type == "subscription" %}{% trans "Subscription" %}
                     {% elif invoice.invoice_type == "manual" %}{% trans "Manual" %}
                     {% else %}{% trans "Adjustment" %}{% endif %}
                 </td>
-                <td>{{ invoice.amount }}
+                <td class="whitespace-nowrap">{{ invoice.amount }}
                     {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">{% trans "Credited" %} −{{ invoice.credited_amount }}</div>
                     {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a>
                         {% blocktrans with n=cn.display_number asvar xml_cn_label %}Download XML: {{ n }}{% endblocktrans %}<a href="{% url 'billing:credit_note_xml' cn.id %}" class="ms-1 align-middle inline-flex items-center justify-center p-1.5 -m-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-g" title="{{ xml_cn_label }}" aria-label="{{ xml_cn_label }}"><i data-lucide="file-code" class="w-3 h-3" aria-hidden="true"></i></a>
@@ -79,82 +81,56 @@
                             hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                             hx-swap="none"><i data-lucide="mail" class="w-3 h-3" aria-hidden="true"></i></button>{% endif %}</div>{% endfor %}{% endif %}
                 </td>
-                <td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td>
-                <td class="text-end tabular-nums {% if invoice.balance > 0 %}font-bold{% endif %}"><bdi dir="ltr">{{ invoice.balance }}</bdi></td>
-                <td>{{ invoice.issue_date }}</td>
-                <td>{{ invoice.due_date }}</td>
+                <td class="hidden lg:table-cell text-end tabular-nums"><bdi dir="ltr">{{ invoice.tax_amount }}</bdi></td>
+                <td class="hidden lg:table-cell text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td>
+                <td class="hidden md:table-cell text-end tabular-nums {% if invoice.balance > 0 %}font-bold{% endif %}"><bdi dir="ltr">{{ invoice.balance }}</bdi></td>
+                <td class="hidden xl:table-cell whitespace-nowrap">{{ invoice.issue_date }}</td>
+                <td class="hidden md:table-cell whitespace-nowrap">{{ invoice.due_date }}</td>
                 <td>
                     {% if invoice.status == "pending" %}
-                        <span class="badge badge-warning badge-sm">{% trans "Awaiting payment" %}</span>
+                        <span class="badge badge-warning badge-sm whitespace-nowrap">{% trans "Awaiting payment" %}</span>
                     {% elif invoice.status == "partially_paid" %}
-                        <span class="badge badge-info badge-sm">{% trans "Partially paid" %}</span>
+                        <span class="badge badge-info badge-sm whitespace-nowrap">{% trans "Partially paid" %}</span>
                     {% elif invoice.status == "paid" %}
-                        <span class="badge badge-success badge-sm">{% trans "Paid" %}</span>
+                        <span class="badge badge-success badge-sm whitespace-nowrap">{% trans "Paid" %}</span>
                     {% elif invoice.status == "overdue" %}
-                        <span class="badge badge-error badge-sm">{% trans "Overdue" %}</span>
+                        <span class="badge badge-error badge-sm whitespace-nowrap">{% trans "Overdue" %}</span>
                     {% elif invoice.status == "credited" %}
-                        <span class="badge badge-info badge-sm">{% trans "Refunded by credit note" %}</span>
+                        <span class="badge badge-info badge-sm whitespace-nowrap">{% trans "Refunded by credit note" %}</span>
                     {% else %}
-                        <span class="badge badge-ghost badge-sm">{% trans "Cancelled" %}</span>
+                        <span class="badge badge-ghost badge-sm whitespace-nowrap">{% trans "Cancelled" %}</span>
                     {% endif %}
                 </td>
-                <td><div class="flex items-center gap-3">
-                    <a href="{% url 'billing:invoice_print' invoice.id %}" target="_blank" title="{% trans "Print" %}" aria-label="{% trans "Print" %}">
-                        <i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>
-                    </a>
-                    {% blocktrans with n=invoice.display_number asvar xml_label %}Download XML: {{ n }}{% endblocktrans %}
-                    <a href="{% url 'billing:invoice_xml' invoice.id %}" title="{{ xml_label }}" aria-label="{{ xml_label }}"
-                       class="inline-flex items-center justify-center p-1.5 -m-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-g">
-                        <i data-lucide="file-code" class="w-4 h-4" aria-hidden="true"></i>
-                    </a>
-                    {% has_perm "billing.edit" as can_edit_invoice %}
-                    {% if can_edit_invoice %}
-                    <button type="button"
-                        title="{% trans "Payments" %}" aria-label="{% trans "Payments" %}"
-                        hx-get="{% url 'billing:payments' invoice.id %}"
-                        hx-target="#main-content"
-                        hx-swap="beforeend">
-                        <i data-lucide="banknote" class="w-4 h-4" aria-hidden="true"></i>
-                    </button>
-                    {% blocktrans with n=invoice.display_number asvar send_inv_label %}Send by email: {{ n }}{% endblocktrans %}
-                    <button type="button"
-                        title="{{ send_inv_label }}" aria-label="{{ send_inv_label }}"
-                        hx-post="{% url 'billing:send_invoice' invoice.id %}"
-                        hx-confirm="{% trans "Send this invoice to the customer by email?" %}"
-                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                        hx-swap="none">
-                        <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>
-                    </button>
-                    {% if invoice.balance > 0 and invoice.status != "cancelled" and invoice.status != "credited" %}
-                    <button type="button"
-                        title="{% trans "Mark as paid" %}" aria-label="{% trans "Mark as paid" %}"
-                        hx-post="{% url 'billing:mark_paid' invoice.id %}"
-                        hx-confirm="{% trans "Mark this invoice as paid?" %}"
-                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
-                        hx-swap="none">
-                        <i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>
-                    </button>
-                    {% endif %}
-                    {% endif %}
-                    {% has_perm "billing.credit" as can_credit_invoice %}
-                    {% if can_credit_invoice and invoice.remaining_amount > 0 %}
-                    <button type="button" class="text-error hover:text-error/80"
-                        title="{% if invoice.status == 'paid' %}{% trans "Credit note" %}{% else %}{% trans "Cancel invoice (credit note)" %}{% endif %}" aria-label="{% if invoice.status == 'paid' %}{% trans "Credit note" %}{% else %}{% trans "Cancel invoice (credit note)" %}{% endif %}"
-                        hx-get="{% url 'billing:credit_note' invoice.id %}"
-                        hx-target="#main-content"
-                        hx-swap="beforeend">
-                        <i data-lucide="file-minus" class="w-4 h-4" aria-hidden="true"></i>
-                    </button>
-                    {% endif %}
-                    </div>
+                <td class="whitespace-nowrap"><div class="flex items-center gap-2">
+                    <a href="{% url 'billing:invoice_detail' invoice.id %}" class="btn btn-xs btn-outline" aria-label="{% trans "View" %}"><i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i><span class="hidden sm:inline">{% trans "View" %}</span></a>
+                    <details class="dropdown dropdown-end">
+                        <summary class="btn btn-xs btn-ghost list-none" aria-label="{% trans "More actions" %}" title="{% trans "More actions" %}"><i data-lucide="more-vertical" class="w-4 h-4" aria-hidden="true"></i></summary>
+                        <ul class="dropdown-content menu menu-sm bg-dark2 border border-g/10 rounded-box z-30 w-56 p-2 shadow-lg">
+                            <li><a href="{% url 'billing:invoice_print' invoice.id %}" target="_blank"><i data-lucide="printer" class="w-4 h-4" aria-hidden="true"></i>{% trans "Print" %}</a></li>
+                            <li><a href="{% url 'billing:invoice_xml' invoice.id %}"><i data-lucide="file-code" class="w-4 h-4" aria-hidden="true"></i>XML</a></li>
+                            {% has_perm "billing.edit" as can_edit_invoice %}
+                            {% if can_edit_invoice %}
+                            <li><button type="button" hx-get="{% url 'billing:payments' invoice.id %}" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="banknote" class="w-4 h-4" aria-hidden="true"></i>{% trans "Payments" %}</button></li>
+                            <li><button type="button" hx-post="{% url 'billing:send_invoice' invoice.id %}" hx-confirm="{% trans "Send this invoice to the customer by email?" %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"><i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>{% trans "Send by email" %}</button></li>
+                            {% if invoice.balance > 0 and invoice.status != "cancelled" and invoice.status != "credited" %}
+                            <li><button type="button" hx-post="{% url 'billing:mark_paid' invoice.id %}" hx-confirm="{% trans "Mark this invoice as paid?" %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"><i data-lucide="check-circle" class="w-4 h-4" aria-hidden="true"></i>{% trans "Mark as paid" %}</button></li>
+                            {% endif %}
+                            {% endif %}
+                            {% has_perm "billing.credit" as can_credit_invoice %}
+                            {% if can_credit_invoice and invoice.remaining_amount > 0 %}
+                            <li><button type="button" class="text-error" hx-get="{% url 'billing:credit_note' invoice.id %}" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="file-minus" class="w-4 h-4" aria-hidden="true"></i>{% if invoice.status == 'paid' %}{% trans "Credit note" %}{% else %}{% trans "Cancel invoice (credit note)" %}{% endif %}</button></li>
+                            {% endif %}
+                        </ul>
+                    </details>
+                </div>
                 </td>
             </tr>
             {% empty %}
             <tr>
-                <td colspan="10" class="text-center py-4">{% trans "No invoices yet." %}</td>
+                <td colspan="11" class="text-center py-4">{% trans "No invoices yet." %}</td>
             </tr>
             {% endfor %}
-            {% endpartialdef %}{% partial content %}
+            {% endlocalize %}{% endpartialdef %}{% partial content %}
         </tbody>
     </table>
 </div>

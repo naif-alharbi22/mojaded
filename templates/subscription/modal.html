@@ -1,6 +1,6 @@
 {% load i18n %} {% load static %}
 
-<dialog id="modal" class="modal modal-open">
+<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20">
   <form
     method="post"
     hx-post="{% if subscription.id %} {% url 'subscriptions:edit_subscription' subscription.id %} {% else %} {% url 'subscriptions:new_subscriptions' %} {% endif %}"

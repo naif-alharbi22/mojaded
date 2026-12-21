@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load i18n l10n %}
+{% load perms %}
+
+{% block title %}{% trans "Invoice" %} {{ invoice.display_number }}{% endblock %}
+
+{% block content %}
+{% localize off %}
+<div id="invoice-detail" hx-get="{% url 'billing:invoice_detail' invoice.id %}" hx-trigger="refresh from:body" hx-select="#invoice-detail" hx-target="this" hx-swap="outerHTML">
+{% has_perm "billing.edit" as can_edit %}
+{% has_perm "billing.credit" as can_credit_perm %}
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
+    <div>
+        <a href="{% url 'billing:billing' %}" class="text-sm text-muted hover:text-g inline-flex items-center gap-1"><i data-lucide="arrow-right" class="w-4 h-4 rtl:inline hidden"></i><i data-lucide="arrow-left" class="w-4 h-4 rtl:hidden"></i>{% trans "Invoices" %}</a>
+        <h1 class="text-2xl font-bold mt-1">{% trans "Invoice" %} <bdi dir="ltr">{{ invoice.display_number }}</bdi>
+            <span class="badge badge-sm align-middle ms-2 {% if invoice.status == 'paid' %}badge-success{% elif invoice.status == 'overdue' %}badge-error{% elif invoice.status == 'pending' %}badge-warning{% else %}badge-info{% endif %}">{{ invoice.get_status_display }}</span>
+        </h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2" id="invoice-actions">
+        <a class="btn btn-sm btn-outline" target="_blank" href="{% url 'billing:invoice_print' invoice.id %}"><i data-lucide="printer" class="w-4 h-4"></i>{% trans "Print / PDF" %}</a>
+        <a class="btn btn-sm btn-outline" href="{% url 'billing:invoice_xml' invoice.id %}"><i data-lucide="file-code" class="w-4 h-4"></i>XML</a>
+        {% if can_edit %}
+        <button type="button" class="btn btn-sm btn-outline" hx-post="{% url 'billing:send_invoice' invoice.id %}" hx-confirm="{% trans 'Send this invoice to the customer by email?' %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"><i data-lucide="mail" class="w-4 h-4"></i>{% trans "Send by email" %}</button>
+        <button type="button" class="btn btn-sm btn-outline" data-share-url="{% url 'billing:share_link' invoice.id %}" data-copied="{% trans 'Link copied' %}" data-failed="{% trans 'Could not create the link' %}" onclick="shareInvoiceLink(this)"><i data-lucide="link" class="w-4 h-4"></i>{% trans "Copy share link" %}</button>
+        <button type="button" class="btn btn-sm btn-outline" hx-get="{% url 'billing:payments' invoice.id %}" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="banknote" class="w-4 h-4"></i>{% trans "Payments" %}</button>
+        {% endif %}
+        {% if can_credit_perm and can_credit %}
+        <button type="button" class="btn btn-sm btn-error btn-outline" hx-get="{% url 'billing:credit_note' invoice.id %}" hx-target="#main-content" hx-swap="beforeend"><i data-lucide="file-minus" class="w-4 h-4"></i>{% trans "Create credit note" %}</button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+    <section class="rounded-box border border-g/10 bg-dark3 p-4" aria-labelledby="seller-h">
+        <h2 id="seller-h" class="font-bold mb-2">{% trans "Seller" %}</h2>
+        <div class="text-sm space-y-1">
+            <div class="font-semibold">{{ org.seller_name|default:org.name }}</div>
+            {% if org.seller_name_ar %}<div dir="rtl">{{ org.seller_name_ar }}</div>{% endif %}
+            <div>{% trans "VAT number" %}: <bdi dir="ltr">{{ org.vat_number|default:"—" }}</bdi></div>
+            <div>{% trans "Commercial registration" %}: <bdi dir="ltr">{{ org.commercial_registration|default:"—" }}</bdi></div>
+            {% if org.address %}<div>{{ org.address }}</div>{% endif %}
+            {% if org.phone %}<div><bdi dir="ltr">{{ org.phone }}</bdi></div>{% endif %}
+            {% if org.email %}<div><bdi dir="ltr">{{ org.email }}</bdi></div>{% endif %}
+            {% if not org.vat_number or not org.seller_name %}<a class="link text-warning" href="{% url 'setting:view_settings' %}">{% trans "Complete company information in Settings" %}</a>{% endif %}
+        </div>
+    </section>
+    <section class="rounded-box border border-g/10 bg-dark3 p-4" aria-labelledby="buyer-h">
+        <h2 id="buyer-h" class="font-bold mb-2">{% trans "Buyer" %}</h2>
+        <div class="text-sm space-y-1">
+            {% if customer %}
+            <div class="font-semibold">{{ customer.name }}</div>
+            <div>{% trans "VAT number" %}: <bdi dir="ltr">{{ customer.vat_number|default:"—" }}</bdi></div>
+            <div>{{ customer.street }} {{ customer.building_number }} {{ customer.city }} {{ customer.postal_code }}</div>
+            {% if customer.email %}<div><bdi dir="ltr">{{ customer.email }}</bdi></div>{% endif %}
+            {% else %}—{% endif %}
+        </div>
+    </section>
+</div>
+
+<section class="rounded-box border border-g/10 bg-dark3 p-4 mb-4 overflow-x-auto">
+    <h2 class="font-bold mb-2">{% trans "Line items" %}</h2>
+    <table class="table table-sm">
+        <thead><tr><th>{% trans "Description" %}</th><th class="text-end">{% trans "Amount" %}</th></tr></thead>
+        <tbody>
+            <tr>
+                <td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"-" }}{% else %}{% trans "Manual" %}{% endif %}</td>
+                <td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal|add:invoice.discount_amount|floatformat:2 }}</bdi></td>
+            </tr>
+            {% if invoice.discount_amount %}<tr><td>{% trans "Discount" %}{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</td><td class="text-end tabular-nums"><bdi dir="ltr">-{{ invoice.discount_amount }}</bdi></td></tr>{% endif %}
+        </tbody>
+        <tfoot class="text-sm">
+            <tr><td class="text-end">{% trans "Subtotal" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal }}</bdi></td></tr>
+            <tr><td class="text-end">{% trans "VAT" %} (<bdi dir="ltr">{{ invoice.vat_rate|floatformat:"-2" }}%</bdi>{% if invoice.vat_treatment == "zero_rated" %} · {% trans "Zero-rated" %}{% elif invoice.vat_treatment == "exempt" %} · {% trans "Exempt" %}{% endif %})</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.tax_amount }}</bdi></td></tr>
+            {% if invoice.vat_exemption_reason %}<tr><td class="text-end text-muted">{% trans "Reason" %}</td><td class="text-end">{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
+            <tr class="font-bold"><td class="text-end">{% trans "Total" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount }}</bdi></td></tr>
+            <tr><td class="text-end">{% trans "Paid" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td></tr>
+            <tr><td class="text-end">{% trans "Balance" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.balance }}</bdi></td></tr>
+        </tfoot>
+    </table>
+</section>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+    <section class="rounded-box border border-g/10 bg-dark3 p-4">
+        <h2 class="font-bold mb-2">{% trans "Credit notes" %}</h2>
+        {% for cn in credit_notes %}
+        <div class="text-sm flex justify-between py-1 border-b border-g/5"><a class="link" target="_blank" href="{% url 'billing:credit_note_print' cn.id %}">{{ cn.display_number }}</a><span class="tabular-nums"><bdi dir="ltr">−{{ cn.amount }}</bdi></span></div>
+        <div class="text-xs text-muted">{{ cn.reason }}</div>
+        {% empty %}<p class="text-sm text-muted">{% trans "No credit notes." %}</p>{% endfor %}
+    </section>
+    <section class="rounded-box border border-g/10 bg-dark3 p-4">
+        <h2 class="font-bold mb-2">{% trans "Payments" %}</h2>
+        {% for pay in payments %}
+        <div class="text-sm flex justify-between py-1 border-b border-g/5"><span>{{ pay.paid_at|date:"Y-m-d" }} · {{ pay.get_method_display }}</span><span class="tabular-nums"><bdi dir="ltr">{{ pay.amount }}</bdi></span></div>
+        {% empty %}<p class="text-sm text-muted">{% trans "No payments yet." %}</p>{% endfor %}
+    </section>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+    <section class="rounded-box border border-g/10 bg-dark3 p-4 text-center">
+        <h2 class="font-bold mb-2">{% trans "ZATCA QR code" %}</h2>
+        <div class="inline-block bg-white p-2 rounded [&_svg]:w-40 [&_svg]:h-40">{{ qr_svg|safe }}</div>
+    </section>
+    <section class="rounded-box border border-g/10 bg-dark3 p-4">
+        <h2 class="font-bold mb-2">{% trans "Activity log" %}</h2>
+        <ul class="text-sm space-y-1 max-h-64 overflow-y-auto">
+            {% for log in logs %}
+            <li class="flex justify-between gap-2"><span>{{ log.get_action_display }}{% if log.user %} · {{ log.user.get_full_name|default:log.user.username }}{% endif %}</span><span class="text-xs text-muted"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i" }}</bdi></span></li>
+            {% empty %}<li class="text-muted">{% trans "No activity yet." %}</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+</div>
+{% endlocalize %}
+<script>
+async function shareInvoiceLink(btn) {
+    try {
+        const r = await fetch(btn.dataset.shareUrl, {method: "POST", headers: {"X-CSRFToken": "{{ csrf_token }}"}});
+        if (!r.ok) throw new Error();
+        const data = await r.json();
+        try { await navigator.clipboard.writeText(data.url); } catch (e) { window.prompt(btn.dataset.copied, data.url); }
+        btn.textContent = btn.dataset.copied;
+    } catch (e) { btn.textContent = btn.dataset.failed; }
+}
+</script>
+{% endblock %}

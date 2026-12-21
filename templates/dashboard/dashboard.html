@@ -119,7 +119,7 @@
             <p class="text-sm text-white leading-snug">
               {% if log.entity_type == "invoice" or log.entity_type == "credit_note" %}
                 {{ log.get_action_display }} — {{ log.get_entity_type_display }}
-                <span class="font-medium">{{ log.metadata.credit_note_number|default:log.metadata.invoice_number|default:"—" }}</span>
+                <span class="font-medium">{% firstof log.metadata.credit_note_number log.metadata.invoice_number "—" %}</span>
                 {% if log.metadata.client_name %}<span class="text-muted text-xs">· {{ log.metadata.client_name }}</span>{% endif %}
                 {% if log.action == "failed" %}<span class="text-muted text-xs">· {{ log.metadata.error }}</span>{% endif %}
               {% elif log.action == "created" and log.entity_type == "subscription" %}

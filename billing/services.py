@@ -25,7 +25,8 @@ def apply_vat(invoice, subtotal=None):
     """Set subtotal/vat_rate/tax_amount/amount (total) from the org VAT rate."""
     if subtotal is None:
         subtotal = invoice.subtotal
-    rate = invoice.organization.vat_rate
+    treatment = getattr(invoice, "vat_treatment", "standard")
+    rate = invoice.organization.vat_rate if treatment == "standard" else Decimal("0")
     tax, total = compute_vat(subtotal, rate)
     invoice.subtotal = Decimal(subtotal).quantize(CENT, rounding=ROUND_HALF_UP)
     invoice.vat_rate = rate
@@ -82,11 +83,35 @@ def zatca_qr_svg(invoice):
 class PaymentError(Exception):
     pass
 
+
+class SellerDetailsError(PaymentError):
+    """The organization lacks the legal name / VAT number needed to issue a tax invoice."""
+
+
+def missing_seller_details(org):
+    import re
+    missing = []
+    if not (org.seller_name or "").strip():
+        missing.append("seller_name")
+    if not re.fullmatch(r"3\d{13}3", org.vat_number or ""):
+        missing.append("vat_number")
+    return missing
+
+
+def ensure_seller_ready(org):
+    if missing_seller_details(org):
+        raise SellerDetailsError(gettext_noop(
+            "Add your company legal name and a valid VAT number in Settings before issuing invoices"))
+
 @transaction.atomic
 def create_invoice(subscription, user=None):
+    ensure_seller_ready(subscription.organization)
+    customer = subscription.customer
     invoice = Invoice(
         organization=subscription.organization,
         subscription=subscription,
+        vat_treatment=customer.vat_treatment,
+        vat_exemption_reason=customer.vat_exemption_reason,
         issue_date=timezone.now().date(),
         due_date=subscription.next_billing_date,
     )

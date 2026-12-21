@@ -329,7 +329,7 @@ msgid "Application programming interface (API)"
 msgstr "واجهة برمجة التطبيقات (API)"
 
 msgid "VAT number"
-msgstr "الرقم الضريبي / VAT number"
+msgstr "الرقم الضريبي"
 
 msgid "Basic organization details"
 msgstr "بيانات المنشأة الأساسية"
@@ -1438,7 +1438,7 @@ msgid "Sign out all other sessions?"
 msgstr "هل تريد تسجيل الخروج من جميع الجلسات الأخرى؟"
 
 msgid "API & webhooks"
-msgstr "واجهة API وWebhooks"
+msgstr "الواجهة البرمجية والخطافات"
 
 msgid ""
 "Read-only REST API (v1) and signed outbound webhooks for your organization."
@@ -1551,3 +1551,208 @@ msgstr "هل تريد إلغاء مفتاح API هذا؟ ستتوقف التطب
 
 msgid "Disable this webhook endpoint?"
 msgstr "هل تريد تعطيل نقطة Webhook هذه؟"
+
+msgid "VAT treatment"
+msgstr "المعاملة الضريبية"
+
+msgid "Standard rate"
+msgstr "النسبة القياسية"
+
+msgid "Zero-rated"
+msgstr "صفرية"
+
+msgid "Exempt"
+msgstr "معفاة"
+
+msgid "Reason (required if zero-rated or exempt)"
+msgstr "السبب (مطلوب عند الصفرية أو الإعفاء)"
+
+msgid "A reason is required for zero-rated or exempt invoices"
+msgstr "السبب مطلوب للفواتير الصفرية أو المعفاة"
+
+msgid "A reason is required for zero-rated or exempt customers"
+msgstr "السبب مطلوب للعملاء ذوي النسبة الصفرية أو المعفيين"
+
+msgid ""
+"Add your company legal name and a valid VAT number in Settings before "
+"issuing invoices"
+msgstr ""
+"أضف الاسم القانوني للشركة ورقمًا ضريبيًا صحيحًا في الإعدادات قبل إصدار "
+"الفواتير"
+
+msgid "VAT number must be 15 digits starting and ending with 3"
+msgstr "يجب أن يتكون الرقم الضريبي من 15 رقمًا يبدأ وينتهي بالرقم 3"
+
+msgid "Company information (shown on invoices)"
+msgstr "معلومات الشركة (تظهر في الفواتير)"
+
+msgid "Legal name (Arabic)"
+msgstr "الاسم القانوني (عربي)"
+
+msgid "Commercial registration"
+msgstr "السجل التجاري"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Company email"
+msgstr "البريد الإلكتروني للشركة"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Logo URL"
+msgstr "رابط الشعار"
+
+msgid "Print / PDF"
+msgstr "طباعة / PDF"
+
+msgid "Copy share link"
+msgstr "نسخ رابط المشاركة"
+
+msgid "Link copied"
+msgstr "تم نسخ الرابط"
+
+msgid "Could not create the link"
+msgstr "تعذر إنشاء الرابط"
+
+msgid "Create credit note"
+msgstr "إنشاء إشعار دائن"
+
+msgid "Seller"
+msgstr "البائع"
+
+msgid "Buyer"
+msgstr "المشتري"
+
+msgid "Complete company information in Settings"
+msgstr "أكمل معلومات الشركة في الإعدادات"
+
+msgid "Line items"
+msgstr "بنود الفاتورة"
+
+msgid "Discount"
+msgstr "الخصم"
+
+msgid "Subtotal"
+msgstr "المجموع قبل الضريبة"
+
+msgid "VAT"
+msgstr "ضريبة القيمة المضافة"
+
+msgid "ZATCA QR code"
+msgstr "رمز QR لهيئة الزكاة"
+
+msgid "Activity log"
+msgstr "سجل النشاط"
+
+msgid "No activity yet."
+msgstr "لا يوجد نشاط بعد."
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Open settings"
+msgstr "فتح الإعدادات"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Created"
+msgstr "أُنشئ"
+
+msgid "Updated"
+msgstr "عُدِّل"
+
+msgid "Deleted"
+msgstr "حُذف"
+
+msgid "Expired"
+msgstr "انتهى"
+
+msgid "Renewed"
+msgstr "جُدِّد"
+
+msgid "Issued"
+msgstr "أُصدرت"
+
+msgid "Sent"
+msgstr "أُرسلت"
+
+msgid "Status changed"
+msgstr "تغيّرت الحالة"
+
+msgid "Payment recorded"
+msgstr "تسجيل دفعة"
+
+msgid "Failed attempt"
+msgstr "محاولة فاشلة"
+
+msgid "Reminder sent"
+msgstr "أُرسل تذكير"
+
+msgid "XML generated"
+msgstr "إنشاء XML"
+
+msgid "Reminder failed"
+msgstr "فشل إرسال تذكير"
+
+msgid "Online payment started"
+msgstr "بدء دفع إلكتروني"
+
+msgid "Online payment succeeded"
+msgstr "نجاح دفع إلكتروني"
+
+msgid "Online payment failed"
+msgstr "فشل دفع إلكتروني"
+
+msgid "Customer portal visited"
+msgstr "دخول بوابة العميل"
+
+msgid "Security event"
+msgstr "حدث أمني"
+
+msgid "Key revoked"
+msgstr "أُلغي المفتاح"
+
+msgid "Webhook delivery"
+msgstr "تسليم Webhook"
+
+msgid "Notification"
+msgstr "تنبيه"
+
+msgid "API key"
+msgstr "مفتاح API"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Street"
+msgstr "الشارع"
+
+msgid "City"
+msgstr "المدينة"
+
+msgid "Building number"
+msgstr "رقم المبنى"
+
+msgid "Postal code"
+msgstr "الرمز البريدي"
+
+msgid "Country (ISO code)"
+msgstr "الدولة (رمز ISO)"
+
+msgid "15 digits, starting and ending with 3."
+msgstr "15 رقمًا، يبدأ وينتهي بالرقم 3."
+
+msgid "More actions"
+msgstr "المزيد من الإجراءات"
+
+msgid "Credit exceeds the remaining invoiced amount"
+msgstr "مبلغ الإشعار الدائن يتجاوز المتبقي من الفاتورة"
+
+msgid "Invoice is already fully credited"
+msgstr "تم إصدار إشعار دائن بكامل قيمة الفاتورة مسبقًا"
+
+msgid "Credit amount must be positive"
+msgstr "يجب أن يكون مبلغ الإشعار الدائن موجبًا"

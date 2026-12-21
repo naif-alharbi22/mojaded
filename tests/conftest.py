@@ -12,7 +12,8 @@ from subscriptions.models import Plan, Subscription
 
 def make_org(slug):
     owner = User.objects.create_user(f"owner-{slug}", f"{slug}@example.com", "pw-12345")
-    org = Organization.objects.create(name=slug, slug=slug, owner=owner, status="active")
+    org = Organization.objects.create(name=slug, slug=slug, owner=owner, status="active",
+                                      seller_name=slug, vat_number="300000000000003")
     owner.organization = org
     owner.save()
     Role.ensure_system_roles(org)

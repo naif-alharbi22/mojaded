@@ -21,7 +21,9 @@ from billing.renewals import run_renewals
 from billing.sharing import ShareError, resolve_token, send_document, KIND_INVOICE
 from billing.services import (
     PaymentError,
+    SellerDetailsError,
     apply_vat,
+    ensure_seller_ready,
     create_credit_note,
     record_issued,
     mark_invoice_paid,
@@ -63,20 +65,47 @@ def billing_view(request):
     return render(request, "billing/index.html", context)
 
 
+def log_seller_blocked(org, user, error):
+    from activity.models import ActivityLog
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.pk, action=ActivityLog.Action.FAILED, entity_type=ActivityLog.EntityType.INVOICE,
+        entity_id=0, user=user, metadata={"attempted": "issue", "error": error},
+    )
+
+
 @require_permission("billing.create")
 def new_invoice(request):
     org = request.organization
+    seller_blocked = False
 
     if request.method == "POST":
-        form = InvoiceForm(request.POST, organization=org)
+        data = request.POST
+        if "vat_treatment" not in data:
+            # No explicit choice: inherit the customer's VAT treatment (never silently 15%).
+            sub = Subscription.objects.for_org(org).select_related("customer").filter(
+                pk=data.get("subscription") or None).first() if str(data.get("subscription") or "").isdigit() else None
+            if sub is not None:
+                data = data.copy()
+                data["vat_treatment"] = sub.customer.vat_treatment
+                if not data.get("vat_exemption_reason"):
+                    data["vat_exemption_reason"] = sub.customer.vat_exemption_reason
+        form = InvoiceForm(data, organization=org)
         if form.is_valid():
             invoice = form.save(commit=False)
             invoice.organization = org
-            apply_vat(invoice)
-            with transaction.atomic():
-                invoice.save()
-                record_issued(invoice, request.user)
-            return toast_response(_("Invoice created successfully"), type="success")
+            try:
+                ensure_seller_ready(org)
+            except SellerDetailsError as exc:
+                log_seller_blocked(org, request.user, str(exc))
+                form.add_error(None, _(str(exc)))
+                seller_blocked = True
+            else:
+                apply_vat(invoice)
+                with transaction.atomic():
+                    invoice.save()
+                    record_issued(invoice, request.user)
+                return toast_response(_("Invoice created successfully"), type="success")
     else:
         form = InvoiceForm(organization=org, initial={
             "issue_date": timezone.localdate(),
@@ -90,6 +119,7 @@ def new_invoice(request):
     return render(request, "billing/modal.html", {
         "form": form,
         "subscriptions": subscriptions,
+        "seller_blocked": seller_blocked,
         "today": timezone.localdate(),
     })
 
@@ -217,7 +247,7 @@ def credit_note_view(request, invoice_id):
                 amount=form.cleaned_data["amount"], user=request.user,
             )
         except PaymentError as exc:
-            form.add_error(None, str(exc))
+            form.add_error(None, _(str(exc)))
         else:
             return toast_response(_("Credit note issued"), type="success")
     return render(request, "billing/credit_note_modal.html", {"form": form, "invoice": invoice})
@@ -489,3 +519,58 @@ def portal_revoke(request, customer_id):
     if portal.revoke_link(customer, request.user, ip=_client_ip(request)):
         return toast_response(_("Portal link revoked"), type="success", close_modal=False)
     return toast_response(_("No active portal link to revoke"), type="error", close_modal=False)
+
+
+
+def _invoice_for_detail(request, invoice_id):
+    return get_object_or_404(
+        Invoice.objects.for_org(request.organization).select_related(
+            "organization", "subscription", "subscription__customer"
+        ).prefetch_related("credit_notes", "payments"),
+        id=invoice_id,
+    )
+
+
+@require_permission("billing.view")
+def invoice_detail(request, invoice_id):
+    from activity.models import ActivityLog
+    invoice = _invoice_for_detail(request, invoice_id)
+    logs = ActivityLog.objects.filter(
+        org_id=request.organization.pk, entity_type=ActivityLog.EntityType.INVOICE,
+        entity_id=_uuid_for(invoice.pk),
+    ).select_related("user")[:50]
+    return render(request, "billing/detail.html", {
+        "invoice": invoice,
+        "org": request.organization,
+        "customer": invoice.subscription.customer if invoice.subscription_id else None,
+        "credit_notes": invoice.credit_notes.all(),
+        "payments": invoice.payments.all(),
+        "logs": logs,
+        "qr_svg": zatca_qr_svg(invoice),
+        "can_credit": invoice.remaining_amount > 0,
+    })
+
+
+def _uuid_for(pk):
+    import uuid
+    return uuid.UUID(int=pk)
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def share_link_view(request, invoice_id):
+    """Return a signed, expiring read-only link (logged as a share)."""
+    from activity.models import ActivityLog
+    from activity.services import ActivityLogService
+    from billing.sharing import link_max_age_days, make_token
+    invoice = Invoice.objects.for_org(request.organization).filter(id=invoice_id).first()
+    if invoice is None:
+        return permission_denied_response(request, "billing.edit")
+    url = request.build_absolute_uri(reverse("billing:shared_document", args=[make_token(KIND_INVOICE, invoice)]))
+    ActivityLogService.log(
+        org_id=invoice.organization_id, action=ActivityLog.Action.SENT,
+        entity_type=ActivityLog.EntityType.INVOICE, entity_id=invoice.pk, user=request.user,
+        ip_address=_client_ip(request),
+        metadata={"document_number": invoice.display_number, "channel": "link"},
+    )
+    return JsonResponse({"url": url, "days": link_max_age_days()})

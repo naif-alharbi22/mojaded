@@ -1,7 +1,7 @@
 {% load i18n %}
 {% load static %}
 
-<dialog id="modal" class="modal modal-open">
+<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20">
     
 <form
     method="post"
@@ -96,6 +96,20 @@
                 <span id="err_vat_number" role="alert" class="text-red-500 text-sm mt-1">{{ form.vat_number.errors.0 }}</span>
             {% endif %}
         </div>
+
+            <div class="form-control">
+                <label class="label" for="id_vat_treatment"><span class="label-text">{% trans "VAT treatment" %}</span></label>
+                <select name="vat_treatment" id="id_vat_treatment" class="select select-bordered w-full">
+                    <option value="standard" {% if form.vat_treatment.value|default:"standard" == "standard" %}selected{% endif %}>{% trans "Standard rate" %}</option>
+                    <option value="zero_rated" {% if form.vat_treatment.value == "zero_rated" %}selected{% endif %}>{% trans "Zero-rated" %}</option>
+                    <option value="exempt" {% if form.vat_treatment.value == "exempt" %}selected{% endif %}>{% trans "Exempt" %}</option>
+                </select>
+            </div>
+            <div class="form-control">
+                <label class="label" for="id_vat_exemption_reason"><span class="label-text">{% trans "Reason (required if zero-rated or exempt)" %}</span></label>
+                <input type="text" name="vat_exemption_reason" id="id_vat_exemption_reason" maxlength="255" value="{{ form.vat_exemption_reason.value|default:'' }}" class="select select-bordered w-full">
+                {% for e in form.vat_exemption_reason.errors %}<span role="alert" class="text-red-500 text-sm mt-1">{{ e }}</span>{% endfor %}
+            </div>
         <div class="form-control">
             <label class="label" for="id_street">
                 <span class="label-text">{% trans "Street" %}</span>
