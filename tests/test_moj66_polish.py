@@ -15,10 +15,18 @@ def seller(org_a):
 
 def test_vat_rate_label_translated_and_default_shown(owner_client, org_a):
     with translation.override("ar"):
-        assert translation.gettext("VAT rate %") == "نسبة الضريبة %"
+        assert translation.gettext("VAT rate") == "نسبة الضريبة"
     owner_client.cookies["django_language"] = "ar"
     html = owner_client.get(reverse("setting:view_settings"), HTTP_ACCEPT_LANGUAGE="ar").content.decode()
     assert 'name="vat_rate" value="15.00"' in html
+    assert "نسبة الضريبة (%)" in html
+    assert "VAT rate" not in html
+
+
+def test_detail_amount_cells_right_aligned(owner_client, seller, data_a):
+    html = owner_client.get(reverse("billing:invoice_detail", args=[data_a[3].id])).content.decode()
+    assert '<th class="!text-end">' in html
+    assert 'class="!text-end tabular-nums"' in html
 
 
 def test_detail_line_items_two_decimals_with_currency_and_bdi_seller(owner_client, seller, data_a):

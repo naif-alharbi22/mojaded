@@ -322,8 +322,8 @@ msgstr "اسم البائع (للفاتورة) / Seller name"
 msgid "Add users and edit your team's access permissions"
 msgstr "إضافة وتعديل صلاحيات الوصول لفريقك"
 
-msgid "VAT rate %"
-msgstr "نسبة الضريبة %"
+msgid "VAT rate"
+msgstr "نسبة الضريبة"
 
 msgid "Application programming interface (API)"
 msgstr "واجهة برمجة التطبيقات (API)"
