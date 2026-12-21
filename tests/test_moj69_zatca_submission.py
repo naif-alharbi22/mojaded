@@ -107,7 +107,7 @@ def test_activity_log_entry_per_attempt(org_a):
     inv = _issued(org_a)
     sub = attempt_submission(inv.zatca_document.submission, client=FakeClient(ZatcaNetworkError("x")))
     attempt_submission(sub, client=FakeClient(OK), user=org_a.owner_user)
-    fail, ok = _logs(org_a, inv).order_by("id")
+    fail, ok = _logs(org_a, inv).order_by("created_at")
     assert fail.metadata["outcome"] == "network_error" and fail.org_id.int == org_a.pk
     assert ok.metadata["outcome"] == "accepted" and ok.user_id == org_a.owner_user.pk
     assert ok.metadata["before"] == {"zatca_status": "pending"}
