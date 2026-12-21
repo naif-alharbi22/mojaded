@@ -33,15 +33,14 @@
             <label class="label"><span class="label-text">{% trans "Amount (VAT incl.)" %}</span></label>
             <input type="number" step="0.01" min="0.01" max="{{ invoice.remaining_amount }}" name="amount"
                    value="{{ form.amount.value|default:'' }}"
-                   placeholder="{{ invoice.remaining_amount }}"
                    class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10" />
             <span class="text-xs text-muted mt-1">{% trans "Leave empty to credit the full remaining amount" %}</span>
             {% for e in form.amount.errors %}<span class="text-xs text-error">{{ e }}</span>{% endfor %}
         </div>
 
         <div class="form-control">
-            <label class="label"><span class="label-text">{% trans "Reason" %}</span></label>
-            <textarea name="reason" rows="3" required
+            <label class="label"><span class="label-text">{% trans "Reason" %} <span class="text-error" aria-hidden="true">*</span></span></label>
+            <textarea name="reason" rows="3" required aria-required="true"
                       class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">{{ form.reason.value|default:'' }}</textarea>
             {% for e in form.reason.errors %}<span class="text-xs text-error">{{ e }}</span>{% endfor %}
         </div>

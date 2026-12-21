@@ -548,6 +548,7 @@ def invoice_detail(request, invoice_id):
         "logs": logs,
         "qr_svg": zatca_qr_svg(invoice),
         "can_credit": invoice.remaining_amount > 0,
+        "currency": settings.PAYMENTS_CURRENCY,
     })
 
 
