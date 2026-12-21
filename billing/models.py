@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
 from common.managers import TenantManager, TenantQuerySet
@@ -27,12 +28,12 @@ class ProtectedManager(models.Manager.from_queryset(ProtectedQuerySet)):
 class Invoice(models.Model):
     objects = ProtectedManager()
     STATUS_CHOICES = [
-        ("pending", "Pending"),
-        ("partially_paid", "Partially paid"),
-        ("paid", "Paid"),
-        ("overdue", "Overdue"),
-        ("cancelled", "Cancelled"),  # unpaid invoice fully credited
-        ("credited", "Credited"),    # paid invoice fully credited
+        ("pending", _("Pending")),
+        ("partially_paid", _("Partially paid")),
+        ("paid", _("Paid")),
+        ("overdue", _("Overdue")),
+        ("cancelled", _("Cancelled")),  # unpaid invoice fully credited
+        ("credited", _("Credited")),    # paid invoice fully credited
     ]
     INVOICE_TYPE = [
     ("subscription", "Subscription"),

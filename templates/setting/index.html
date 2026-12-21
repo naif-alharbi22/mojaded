@@ -49,7 +49,7 @@
             <div id="tab-general" class="settings-content block space-y-6 animate-in fade-in duration-300">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Organization Settings -->
-                    <div class="bg-dark2 border border-g/10 rounded-2xl p-6 shadow-sm">
+                    <div class="md:col-span-2 bg-dark2 border border-g/10 rounded-2xl p-6 shadow-sm">
                         <h2 class="text-lg font-bold mb-6 flex items-center gap-2">
                             <i data-lucide="info" class="w-5 h-5 text-g"></i>
                             {% trans "Basic organization details" %}
@@ -72,7 +72,7 @@
                                 {% for e in form.seller_name.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
                             </div>
                             <h4 class="text-sm font-bold px-1 pt-2">{% trans "Company information (shown on invoices)" %}</h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <label class="text-sm font-medium text-muted px-1" for="id_seller_name_ar">{% trans "Legal name (Arabic)" %}</label>
                                     <input type="text" name="seller_name_ar" id="id_seller_name_ar" value="{{ form.seller_name_ar.value|default:'' }}" dir="rtl" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
@@ -104,10 +104,11 @@
                                     {% for e in form.logo_url.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <div class="space-y-2">
                                     <label class="text-sm font-medium text-muted px-1">{% trans "VAT number" %}</label>
                                     <input type="text" name="vat_number" maxlength="15" dir="ltr" placeholder="3XXXXXXXXXXXXX3" inputmode="numeric" value="{{ form.vat_number.value|default:'' }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    <p class="text-xs text-muted px-1">{% trans "15 digits, starting and ending with 3." %}</p>
                                     {% for e in form.vat_number.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
                                 </div>
                                 <div class="space-y-2">
@@ -131,7 +132,7 @@
                                 <input type="checkbox" name="require_2fa_for_admins" class="toggle toggle-success" {% if form.require_2fa_for_admins.value %}checked{% endif %}>
                             </label>
 
-                            <div class="grid grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <label class="text-sm font-medium text-muted px-1">{% trans "Account status" %}</label>
                                     <div class="w-full bg-dark4/50 border border-g/5 rounded-xl px-4 py-3 text-sm text-g font-semibold">

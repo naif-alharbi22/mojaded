@@ -329,7 +329,7 @@ msgid "Application programming interface (API)"
 msgstr "واجهة برمجة التطبيقات (API)"
 
 msgid "VAT number"
-msgstr "الرقم الضريبي / VAT number"
+msgstr "الرقم الضريبي"
 
 msgid "Basic organization details"
 msgstr "بيانات المنشأة الأساسية"
@@ -1438,7 +1438,7 @@ msgid "Sign out all other sessions?"
 msgstr "هل تريد تسجيل الخروج من جميع الجلسات الأخرى؟"
 
 msgid "API & webhooks"
-msgstr "واجهة API وWebhooks"
+msgstr "الواجهة البرمجية والخطافات"
 
 msgid ""
 "Read-only REST API (v1) and signed outbound webhooks for your organization."
@@ -1654,3 +1654,96 @@ msgstr "عرض"
 
 msgid "Open settings"
 msgstr "فتح الإعدادات"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Created"
+msgstr "أُنشئ"
+
+msgid "Updated"
+msgstr "عُدِّل"
+
+msgid "Deleted"
+msgstr "حُذف"
+
+msgid "Expired"
+msgstr "انتهى"
+
+msgid "Renewed"
+msgstr "جُدِّد"
+
+msgid "Issued"
+msgstr "أُصدرت"
+
+msgid "Sent"
+msgstr "أُرسلت"
+
+msgid "Status changed"
+msgstr "تغيّرت الحالة"
+
+msgid "Payment recorded"
+msgstr "تسجيل دفعة"
+
+msgid "Failed attempt"
+msgstr "محاولة فاشلة"
+
+msgid "Reminder sent"
+msgstr "أُرسل تذكير"
+
+msgid "XML generated"
+msgstr "إنشاء XML"
+
+msgid "Reminder failed"
+msgstr "فشل إرسال تذكير"
+
+msgid "Online payment started"
+msgstr "بدء دفع إلكتروني"
+
+msgid "Online payment succeeded"
+msgstr "نجاح دفع إلكتروني"
+
+msgid "Online payment failed"
+msgstr "فشل دفع إلكتروني"
+
+msgid "Customer portal visited"
+msgstr "دخول بوابة العميل"
+
+msgid "Security event"
+msgstr "حدث أمني"
+
+msgid "Key revoked"
+msgstr "أُلغي المفتاح"
+
+msgid "Webhook delivery"
+msgstr "تسليم Webhook"
+
+msgid "Notification"
+msgstr "تنبيه"
+
+msgid "API key"
+msgstr "مفتاح API"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Street"
+msgstr "الشارع"
+
+msgid "City"
+msgstr "المدينة"
+
+msgid "Building number"
+msgstr "رقم المبنى"
+
+msgid "Postal code"
+msgstr "الرمز البريدي"
+
+msgid "Country (ISO code)"
+msgstr "الدولة (رمز ISO)"
+
+msgid "15 digits, starting and ending with 3."
+msgstr "15 رقمًا، يبدأ وينتهي بالرقم 3."
+
+msgid "More actions"
+msgstr "المزيد من الإجراءات"
