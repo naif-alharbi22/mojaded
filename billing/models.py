@@ -334,6 +334,42 @@ class ZatcaDocument(models.Model):
         raise ImmutableRecordError("ZATCA documents can never be deleted")
 
 
+class ZatcaSubmission(models.Model):
+    """ZATCA reporting/clearance status for one ZatcaDocument.
+
+    Mutable on purpose and kept apart from the immutable invoice, credit note and
+    ZatcaDocument rows: a failed or rejected submission never touches them.
+    """
+    PENDING, REPORTED, CLEARED, REJECTED = "pending", "reported", "cleared", "rejected"
+    STATUS_CHOICES = [
+        (PENDING, _("Pending")),
+        (REPORTED, _("Reported")),
+        (CLEARED, _("Cleared")),
+        (REJECTED, _("Rejected")),
+    ]
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="zatca_submissions"
+    )
+    document = models.OneToOneField(ZatcaDocument, on_delete=models.PROTECT, related_name="submission")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING, db_index=True)
+    attempts = models.PositiveIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+    last_attempt_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.TextField(blank=True, default="")
+    messages = models.JSONField(default=list, blank=True)
+    http_status = models.PositiveIntegerField(null=True, blank=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = TenantManager()
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("ZATCA submissions can never be deleted")
+
+
 class PaymentAttempt(models.Model):
     """One online payment attempt (hosted checkout) against an invoice.
 
