@@ -170,6 +170,7 @@ LANGUAGES = [
     ('en', 'English'),
 ]
 
+FORMAT_MODULE_PATH = ["core.formats"]
 LOCALE_PATHS = [BASE_DIR / 'locale']
 
 TIME_ZONE = 'UTC'

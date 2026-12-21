@@ -1,5 +1,6 @@
 {% load i18n %}
-<form id="org-form" method="post" hx-post="{% url 'setting:view_settings' %}" hx-swap="none" class="space-y-5">
+<form id="org-form" method="post" hx-post="{% url 'setting:view_settings' %}" hx-swap="none" class="space-y-5"
+      hx-on::after-request="if (event.detail.successful && !event.detail.xhr.getResponseHeader('HX-Retarget')) { this.querySelectorAll('[data-field-error]').forEach(function (e) { e.remove(); }); this.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); }); this.querySelectorAll('[data-field-hint]').forEach(function (e) { e.hidden = false; }); }">
     {% csrf_token %}
     <div class="space-y-2">
         <label class="text-sm font-medium text-muted px-1">{% trans "Organization name" %}</label>
@@ -51,9 +52,9 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="space-y-2">
             <label class="text-sm font-medium text-muted px-1">{% trans "VAT number" %}</label>
-            <input type="text" name="vat_number" maxlength="15" dir="ltr" placeholder="3XXXXXXXXXXXXX3" inputmode="numeric" value="{{ form.vat_number.value|default:'' }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
-            <p class="text-xs text-muted px-1">{% trans "15 digits, starting and ending with 3." %}</p>
-            {% for e in form.vat_number.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+            <input type="text" name="vat_number" maxlength="15" dir="ltr" placeholder="3XXXXXXXXXXXXX3" inputmode="numeric" value="{{ form.vat_number.value|default:'' }}" {% if form.vat_number.errors %}aria-invalid="true" aria-describedby="vat_number_error"{% else %}aria-describedby="vat_number_hint"{% endif %} class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+            {% if form.vat_number.errors %}<span id="vat_number_error" data-field-error role="alert" class="block text-red-400 text-xs px-1">{{ form.vat_number.errors.0 }}</span>{% endif %}
+            <p id="vat_number_hint" data-field-hint class="text-xs text-muted px-1"{% if form.vat_number.errors %} hidden{% endif %}>{% trans "15 digits, starting and ending with 3." %}</p>
         </div>
         <div class="space-y-2">
             <label class="text-sm font-medium text-muted px-1">{% trans "VAT rate %" %}</label>

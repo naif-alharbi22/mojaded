@@ -70,6 +70,7 @@
                         </option>
                     {% endfor %}
                 </select>
+                {% for e in form.subscription.errors %}<span role="alert" class="text-red-500 text-sm mt-1">{{ e }}</span>{% endfor %}
             </div>
 
             <!-- Issue Date -->
@@ -78,7 +79,7 @@
                     <span class="label-text">{% trans "Issue date" %}</span>
                 </label>
                 <input type="date" name="issue_date"
-                       value="{{ form.issue_date.value|date:'Y-m-d' }}"
+                       value="{{ form.issue_date.value|default_if_none:''|stringformat:'.10s' }}"
                        class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10" />
             </div>
 
@@ -88,7 +89,7 @@
                     <span class="label-text">{% trans "Due date" %}</span>
                 </label>
                 <input type="date" name="due_date"
-                       value="{{ form.due_date.value|date:'Y-m-d' }}"
+                       value="{{ form.due_date.value|default_if_none:''|stringformat:'.10s' }}"
                        class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10"
                        required />
             </div>
