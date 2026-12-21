@@ -1,13 +1,13 @@
 {% load i18n %}
 {% load static %}
 <div class="overflow-x-auto" id="statuses-table-wrap" hx-trigger="statusesChanged from:body" hx-get="{% url 'setting:statuses_list' %}" hx-target="this" hx-swap="outerHTML">
-    <table class="w-full text-right">
+    <table class="w-full text-start">
         <thead class="bg-dark3/50 text-muted uppercase text-[11px] font-bold">
             <tr>
                 <th class="px-6 py-4">{% trans "Status" %}</th>
                 <th class="px-6 py-4">{% trans "Scope" %}</th>
                 <th class="px-6 py-4">{% trans "Default" %}</th>
-                <th class="px-6 py-4 text-left">{% trans "Actions" %}</th>
+                <th class="px-6 py-4 text-end">{% trans "Actions" %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-g/5">
@@ -33,7 +33,7 @@
                     <span class="text-muted text-xs">—</span>
                     {% endif %}
                 </td>
-                <td class="px-6 py-4 text-left">
+                <td class="px-6 py-4 text-end">
                     <div class="flex items-center justify-end gap-2">
                         {% if s.organization_id %}
                         <button class="btn btn-ghost btn-sm text-g hover:bg-g/10"
