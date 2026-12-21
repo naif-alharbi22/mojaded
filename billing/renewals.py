@@ -4,7 +4,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from billing.models import Invoice
-from billing.services import change_invoice_status, create_invoice
+from billing.services import SellerDetailsError, change_invoice_status, create_invoice
 from subscriptions.models import Subscription, SubscriptionStatus
 from subscriptions.services import convert_trial, finalize_scheduled_cancellation
 
@@ -67,7 +67,10 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
                 invoice_type="subscription",
             ).exists()
             if not exists:
-                create_invoice(sub)
+                try:
+                    create_invoice(sub)
+                except SellerDetailsError:
+                    continue  # seller details missing: skip, retried once they are filled in
                 created += 1
 
     cutoff = today - timedelta(days=grace_days)

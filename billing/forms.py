@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.utils.translation import gettext as _
 from .models import Invoice, Payment
 from subscriptions.models import Subscription
 
@@ -8,7 +9,7 @@ from subscriptions.models import Subscription
 class InvoiceForm(forms.ModelForm):
     class Meta:
         model = Invoice
-        fields = ["subscription", "invoice_type", "subtotal", "issue_date", "due_date"]
+        fields = ["subscription", "invoice_type", "subtotal", "vat_treatment", "vat_exemption_reason", "issue_date", "due_date"]
         widgets = {
             "issue_date": forms.DateInput(attrs={"type": "date"}),
             "due_date": forms.DateInput(attrs={"type": "date"}),
@@ -18,6 +19,17 @@ class InvoiceForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if organization:
             self.fields["subscription"].queryset = Subscription.objects.for_org(organization)
+        self.fields["vat_exemption_reason"].required = False
+        self.fields["vat_treatment"].required = False
+
+    def clean_vat_treatment(self):
+        return self.cleaned_data.get("vat_treatment") or "standard"
+
+    def clean(self):
+        data = super().clean()
+        if data.get("vat_treatment", "standard") != "standard" and not (data.get("vat_exemption_reason") or "").strip():
+            self.add_error("vat_exemption_reason", _("A reason is required for zero-rated or exempt invoices"))
+        return data
 
 
 class CreditNoteForm(forms.Form):

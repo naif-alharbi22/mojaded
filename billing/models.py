@@ -69,6 +69,11 @@ class Invoice(models.Model):
     coupon_code = models.CharField(max_length=50, blank=True, default="")
     vat_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    vat_treatment = models.CharField(
+        max_length=12, default="standard",
+        choices=[("standard", "Standard rate"), ("zero_rated", "Zero-rated"), ("exempt", "Exempt")],
+    )
+    vat_exemption_reason = models.CharField(max_length=255, blank=True, default="")
 
     issue_date = models.DateField(default=timezone.now)
     due_date = models.DateField()

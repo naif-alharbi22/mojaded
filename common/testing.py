@@ -8,7 +8,8 @@ from subscriptions.models import Plan, Subscription, SubscriptionStatus
 
 def make_org(slug="acme", status="active"):
     owner = User.objects.create_user(username=f"owner-{slug}", password="x")
-    org = Organization.objects.create(name=slug, slug=slug, owner=owner, status=status)
+    org = Organization.objects.create(name=slug, slug=slug, owner=owner, status=status,
+                                      seller_name=slug, vat_number="300000000000003")
     owner.organization = org
     owner.save()
     return org, owner

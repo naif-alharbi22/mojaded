@@ -71,10 +71,43 @@
                                 <input type="text" name="seller_name" value="{{ form.seller_name.value|default:'' }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
                                 {% for e in form.seller_name.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
                             </div>
+                            <h4 class="text-sm font-bold px-1 pt-2">{% trans "Company information (shown on invoices)" %}</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-muted px-1" for="id_seller_name_ar">{% trans "Legal name (Arabic)" %}</label>
+                                    <input type="text" name="seller_name_ar" id="id_seller_name_ar" value="{{ form.seller_name_ar.value|default:'' }}" dir="rtl" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    {% for e in form.seller_name_ar.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-muted px-1" for="id_commercial_registration">{% trans "Commercial registration" %}</label>
+                                    <input type="text" name="commercial_registration" id="id_commercial_registration" value="{{ form.commercial_registration.value|default:'' }}" dir="ltr" maxlength="20" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    {% for e in form.commercial_registration.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-muted px-1" for="id_phone">{% trans "Phone" %}</label>
+                                    <input type="text" name="phone" id="id_phone" value="{{ form.phone.value|default:'' }}" dir="ltr" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    {% for e in form.phone.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-muted px-1" for="id_email">{% trans "Company email" %}</label>
+                                    <input type="email" name="email" id="id_email" value="{{ form.email.value|default:'' }}" dir="ltr" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    {% for e in form.email.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-muted px-1" for="id_address">{% trans "Address" %}</label>
+                                    <input type="text" name="address" id="id_address" value="{{ form.address.value|default:'' }}"  class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    {% for e in form.address.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-medium text-muted px-1" for="id_logo_url">{% trans "Logo URL" %}</label>
+                                    <input type="url" name="logo_url" id="id_logo_url" value="{{ form.logo_url.value|default:'' }}" dir="ltr" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    {% for e in form.logo_url.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
+                                </div>
+                            </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <label class="text-sm font-medium text-muted px-1">{% trans "VAT number" %}</label>
-                                    <input type="text" name="vat_number" maxlength="15" inputmode="numeric" value="{{ form.vat_number.value|default:'' }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+                                    <input type="text" name="vat_number" maxlength="15" dir="ltr" placeholder="3XXXXXXXXXXXXX3" inputmode="numeric" value="{{ form.vat_number.value|default:'' }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
                                     {% for e in form.vat_number.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
                                 </div>
                                 <div class="space-y-2">

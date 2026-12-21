@@ -21,7 +21,9 @@ from billing.renewals import run_renewals
 from billing.sharing import ShareError, resolve_token, send_document, KIND_INVOICE
 from billing.services import (
     PaymentError,
+    SellerDetailsError,
     apply_vat,
+    ensure_seller_ready,
     create_credit_note,
     record_issued,
     mark_invoice_paid,
@@ -63,6 +65,15 @@ def billing_view(request):
     return render(request, "billing/index.html", context)
 
 
+def log_seller_blocked(org, user, error):
+    from activity.models import ActivityLog
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.pk, action=ActivityLog.Action.FAILED, entity_type=ActivityLog.EntityType.INVOICE,
+        entity_id=0, user=user, metadata={"attempted": "issue", "error": error},
+    )
+
+
 @require_permission("billing.create")
 def new_invoice(request):
     org = request.organization
@@ -72,11 +83,17 @@ def new_invoice(request):
         if form.is_valid():
             invoice = form.save(commit=False)
             invoice.organization = org
-            apply_vat(invoice)
-            with transaction.atomic():
-                invoice.save()
-                record_issued(invoice, request.user)
-            return toast_response(_("Invoice created successfully"), type="success")
+            try:
+                ensure_seller_ready(org)
+            except SellerDetailsError as exc:
+                log_seller_blocked(org, request.user, str(exc))
+                form.add_error(None, _(str(exc)))
+            else:
+                apply_vat(invoice)
+                with transaction.atomic():
+                    invoice.save()
+                    record_issued(invoice, request.user)
+                return toast_response(_("Invoice created successfully"), type="success")
     else:
         form = InvoiceForm(organization=org, initial={
             "issue_date": timezone.localdate(),
@@ -489,3 +506,58 @@ def portal_revoke(request, customer_id):
     if portal.revoke_link(customer, request.user, ip=_client_ip(request)):
         return toast_response(_("Portal link revoked"), type="success", close_modal=False)
     return toast_response(_("No active portal link to revoke"), type="error", close_modal=False)
+
+
+
+def _invoice_for_detail(request, invoice_id):
+    return get_object_or_404(
+        Invoice.objects.for_org(request.organization).select_related(
+            "organization", "subscription", "subscription__customer"
+        ).prefetch_related("credit_notes", "payments"),
+        id=invoice_id,
+    )
+
+
+@require_permission("billing.view")
+def invoice_detail(request, invoice_id):
+    from activity.models import ActivityLog
+    invoice = _invoice_for_detail(request, invoice_id)
+    logs = ActivityLog.objects.filter(
+        org_id=request.organization.pk, entity_type=ActivityLog.EntityType.INVOICE,
+        entity_id=_uuid_for(invoice.pk),
+    ).select_related("user")[:50]
+    return render(request, "billing/detail.html", {
+        "invoice": invoice,
+        "org": request.organization,
+        "customer": invoice.subscription.customer if invoice.subscription_id else None,
+        "credit_notes": invoice.credit_notes.all(),
+        "payments": invoice.payments.all(),
+        "logs": logs,
+        "qr_svg": zatca_qr_svg(invoice),
+        "can_credit": invoice.remaining_amount > 0,
+    })
+
+
+def _uuid_for(pk):
+    import uuid
+    return uuid.UUID(int=pk)
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def share_link_view(request, invoice_id):
+    """Return a signed, expiring read-only link (logged as a share)."""
+    from activity.models import ActivityLog
+    from activity.services import ActivityLogService
+    from billing.sharing import link_max_age_days, make_token
+    invoice = Invoice.objects.for_org(request.organization).filter(id=invoice_id).first()
+    if invoice is None:
+        return permission_denied_response(request, "billing.edit")
+    url = request.build_absolute_uri(reverse("billing:shared_document", args=[make_token(KIND_INVOICE, invoice)]))
+    ActivityLogService.log(
+        org_id=invoice.organization_id, action=ActivityLog.Action.SENT,
+        entity_type=ActivityLog.EntityType.INVOICE, entity_id=invoice.pk, user=request.user,
+        ip_address=_client_ip(request),
+        metadata={"document_number": invoice.display_number, "channel": "link"},
+    )
+    return JsonResponse({"url": url, "days": link_max_age_days()})

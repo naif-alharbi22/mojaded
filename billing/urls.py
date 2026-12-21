@@ -24,5 +24,7 @@ urlpatterns = [
     path("customer/<int:customer_id>/portal/send/", views.portal_send, name="portal_send"),
     path("customer/<int:customer_id>/portal/revoke/", views.portal_revoke, name="portal_revoke"),
     path("webhooks/<str:provider>/", views.payment_webhook, name="payment_webhook"),
+    path("<int:invoice_id>/", views.invoice_detail, name="invoice_detail"),
+    path("<int:invoice_id>/share-link/", views.share_link_view, name="share_link"),
     path("<int:invoice_id>/print/", views.invoice_print, name="invoice_print"),
 ]

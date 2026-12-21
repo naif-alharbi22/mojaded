@@ -47,8 +47,14 @@ class Organization(models.Model):
     )
     vat_number = models.CharField(
         max_length=15, blank=True,
-        validators=[RegexValidator(r"^\d{15}$", "VAT number must be 15 digits")],
+        validators=[RegexValidator(r"^3\d{13}3$", _("VAT number must be 15 digits starting and ending with 3"))],
     )
+    seller_name_ar = models.CharField(max_length=255, blank=True)
+    commercial_registration = models.CharField(max_length=20, blank=True)
+    address = models.CharField(max_length=500, blank=True)
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    logo_url = models.URLField(max_length=500, blank=True)
 
     require_2fa_for_admins = models.BooleanField(default=False)
 

@@ -1551,3 +1551,106 @@ msgstr "هل تريد إلغاء مفتاح API هذا؟ ستتوقف التطب
 
 msgid "Disable this webhook endpoint?"
 msgstr "هل تريد تعطيل نقطة Webhook هذه؟"
+
+msgid "VAT treatment"
+msgstr "المعاملة الضريبية"
+
+msgid "Standard rate"
+msgstr "النسبة القياسية"
+
+msgid "Zero-rated"
+msgstr "صفرية"
+
+msgid "Exempt"
+msgstr "معفاة"
+
+msgid "Reason (required if zero-rated or exempt)"
+msgstr "السبب (مطلوب عند الصفرية أو الإعفاء)"
+
+msgid "A reason is required for zero-rated or exempt invoices"
+msgstr "السبب مطلوب للفواتير الصفرية أو المعفاة"
+
+msgid "A reason is required for zero-rated or exempt customers"
+msgstr "السبب مطلوب للعملاء ذوي النسبة الصفرية أو المعفيين"
+
+msgid ""
+"Add your company legal name and a valid VAT number in Settings before "
+"issuing invoices"
+msgstr ""
+"أضف الاسم القانوني للشركة ورقمًا ضريبيًا صحيحًا في الإعدادات قبل إصدار "
+"الفواتير"
+
+msgid "VAT number must be 15 digits starting and ending with 3"
+msgstr "يجب أن يتكون الرقم الضريبي من 15 رقمًا يبدأ وينتهي بالرقم 3"
+
+msgid "Company information (shown on invoices)"
+msgstr "معلومات الشركة (تظهر في الفواتير)"
+
+msgid "Legal name (Arabic)"
+msgstr "الاسم القانوني (عربي)"
+
+msgid "Commercial registration"
+msgstr "السجل التجاري"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Company email"
+msgstr "البريد الإلكتروني للشركة"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Logo URL"
+msgstr "رابط الشعار"
+
+msgid "Print / PDF"
+msgstr "طباعة / PDF"
+
+msgid "Copy share link"
+msgstr "نسخ رابط المشاركة"
+
+msgid "Link copied"
+msgstr "تم نسخ الرابط"
+
+msgid "Could not create the link"
+msgstr "تعذر إنشاء الرابط"
+
+msgid "Create credit note"
+msgstr "إنشاء إشعار دائن"
+
+msgid "Seller"
+msgstr "البائع"
+
+msgid "Buyer"
+msgstr "المشتري"
+
+msgid "Complete company information in Settings"
+msgstr "أكمل معلومات الشركة في الإعدادات"
+
+msgid "Line items"
+msgstr "بنود الفاتورة"
+
+msgid "Discount"
+msgstr "الخصم"
+
+msgid "Subtotal"
+msgstr "المجموع قبل الضريبة"
+
+msgid "VAT"
+msgstr "ضريبة القيمة المضافة"
+
+msgid "ZATCA QR code"
+msgstr "رمز QR لهيئة الزكاة"
+
+msgid "Activity log"
+msgstr "سجل النشاط"
+
+msgid "No activity yet."
+msgstr "لا يوجد نشاط بعد."
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Open settings"
+msgstr "فتح الإعدادات"

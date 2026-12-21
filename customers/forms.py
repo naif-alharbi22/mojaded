@@ -8,14 +8,23 @@ from .models import Customer
 class CustomerForm(forms.ModelForm):
     class Meta:
         model = Customer
-        fields = ["name", "email", "phone", "vat_number", "street", "building_number",
+        fields = ["name", "email", "phone", "vat_number", "vat_treatment", "vat_exemption_reason", "street", "building_number",
                   "city", "postal_code", "country"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["vat_treatment"].required = False
+
+    def clean_vat_treatment(self):
+        return self.cleaned_data.get("vat_treatment") or "standard"
 
     def clean_country(self):
         return (self.cleaned_data.get("country") or "SA").strip().upper()
 
     def clean(self):
         data = super().clean()
+        if data.get("vat_treatment", "standard") != "standard" and not (data.get("vat_exemption_reason") or "").strip():
+            self.add_error("vat_exemption_reason", _("A reason is required for zero-rated or exempt customers"))
         if data.get("vat_number"):
             for f in ("street", "building_number", "city", "postal_code"):
                 if not data.get(f):

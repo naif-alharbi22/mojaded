@@ -104,6 +104,20 @@
                        required />
             </div>
 
+            <div class="form-control">
+                <label class="label" for="id_vat_treatment"><span class="label-text">{% trans "VAT treatment" %}</span></label>
+                <select name="vat_treatment" id="id_vat_treatment" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
+                    <option value="standard" {% if form.vat_treatment.value|default:"standard" == "standard" %}selected{% endif %}>{% trans "Standard rate" %}</option>
+                    <option value="zero_rated" {% if form.vat_treatment.value == "zero_rated" %}selected{% endif %}>{% trans "Zero-rated" %}</option>
+                    <option value="exempt" {% if form.vat_treatment.value == "exempt" %}selected{% endif %}>{% trans "Exempt" %}</option>
+                </select>
+            </div>
+            <div class="form-control">
+                <label class="label" for="id_vat_exemption_reason"><span class="label-text">{% trans "Reason (required if zero-rated or exempt)" %}</span></label>
+                <input type="text" name="vat_exemption_reason" id="id_vat_exemption_reason" maxlength="255" value="{{ form.vat_exemption_reason.value|default:'' }}" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
+                {% for e in form.vat_exemption_reason.errors %}<span role="alert" class="text-red-500 text-sm mt-1">{{ e }}</span>{% endfor %}
+            </div>
+
         </div>
     </div>
 
