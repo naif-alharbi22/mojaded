@@ -34,7 +34,7 @@
     </div>
 </div>
 <div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
-  <table class="table" id="table-customers">
+  <table class="table table-cards" id="table-customers">
     <!-- head -->
     <thead>
       <tr>
@@ -52,12 +52,12 @@
       {% partialdef content %}
         {% for customer in customers %}
       <tr>
-        <th>{{ customer.id }}</th>
-        <td>{{ customer.name }}</td>
-        <td>{{ customer.email }}</td>
-        <td>{{ customer.phone }}</td>
-        <td>{{ customer.created_at }}</td>
-        <td>
+        <th data-label="{% trans "Customer no." %}">{{ customer.id }}</th>
+        <td data-label="{% trans "Name" %}" data-primary>{{ customer.name }}</td>
+        <td data-label="{% trans "Email" %}">{{ customer.email }}</td>
+        <td data-label="{% trans "Phone number" %}">{{ customer.phone }}</td>
+        <td data-label="{% trans "Join date" %}">{{ customer.created_at }}</td>
+        <td data-actions>
                     <div class="flex items-center gap-3">
                         {% has_perm "customers.edit" as can_edit_customer %}
                         {% if can_edit_customer %}

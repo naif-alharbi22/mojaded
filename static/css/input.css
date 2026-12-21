@@ -366,6 +366,56 @@
       .table tbody tr:last-child td,
       .table :where(tbody tr:last-child td) { border-bottom: none !important; }
 
+      /* ── Responsive tables: stacked cards below md (MOJ-74) ── */
+      @media (max-width: 767.98px) {
+        .table.table-cards, .table.table-cards tbody { display: block; width: 100%; }
+        .table.table-cards thead { display: none; }
+        .table.table-cards tbody tr {
+          display: block;
+          margin: .75rem;
+          padding: .5rem .25rem;
+          border: 1px solid var(--border2);
+          border-radius: 12px;
+        }
+        .table.table-cards tbody tr:hover { background: transparent !important; }
+        .table.table-cards tbody th,
+        .table.table-cards tbody td {
+          display: flex !important;
+          align-items: center;
+          justify-content: space-between;
+          gap: .75rem;
+          padding: .5rem .75rem;
+          border-bottom: 1px solid var(--border) !important;
+          text-align: start;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        .table.table-cards tbody tr > :last-child { border-bottom: none !important; }
+        .table.table-cards tbody td[data-label]::before,
+        .table.table-cards tbody th[data-label]::before {
+          content: attr(data-label);
+          flex: none;
+          font-size: 11px;
+          font-weight: 600;
+          color: var(--muted);
+          text-transform: uppercase;
+          letter-spacing: .06em;
+        }
+        .table.table-cards tbody [data-primary] { font-weight: 700; }
+        .table.table-cards tbody td[data-actions] { justify-content: flex-end; flex-wrap: wrap; }
+        .table.table-cards tbody td[data-actions]::before { display: none; }
+        /* 44px touch targets for row actions */
+        .table.table-cards tbody td[data-actions] .btn,
+        .table.table-cards tbody td[data-actions] button,
+        .table.table-cards tbody td[data-actions] summary,
+        .table.table-cards tbody td[data-actions] a.btn {
+          min-height: 44px; min-width: 44px;
+          display: inline-flex; align-items: center; justify-content: center;
+        }
+        /* empty-state / colspan rows */
+        .table.table-cards tbody td[colspan] { justify-content: center; }
+      }
+
       /* ── Inputs ── */
       select, option, input[type="radio"], input[type="checkbox"] {
         accent-color: var(--g) !important;

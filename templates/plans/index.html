@@ -48,7 +48,7 @@
 
 <div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
 
-    <table class="table" id="table-plans">
+    <table class="table table-cards" id="table-plans">
         <thead>
             <tr>
                 <th>#</th>
@@ -66,14 +66,14 @@
                     {% partialdef content %}
             {% for plan in plans %}
             <tr>
-                <th>{{ forloop.counter }}</th>
-                <td>{{ plan.name }}</td>
-                <td>{{ plan.amount }}</td>
-                <td>
+                <th data-label="#">{{ forloop.counter }}</th>
+                <td data-label="{% trans "Plan" %}" data-primary>{{ plan.name }}</td>
+                <td data-label="{% trans "Price" %}">{{ plan.amount }}</td>
+                <td data-label="{% trans "Plan type" %}">
                     {% if plan.billing_cycle == "monthly" %}{% trans "Monthly" %}{% else %}{% trans "Yearly" %}{% endif %}
                 </td>
-                <td>{{ plan.description|default:"-" }}</td>
-                <td>
+                <td data-label="{% trans "Description" %}">{{ plan.description|default:"-" }}</td>
+                <td data-actions>
                     <div class="flex items-center gap-3">
                         {% has_perm "plans.edit" as can_edit_plan %}
                         {% if can_edit_plan %}
