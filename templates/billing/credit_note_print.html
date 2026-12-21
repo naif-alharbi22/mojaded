@@ -27,8 +27,10 @@
       <div>نوع المستند / Document type: {{ type_code }}</div>
     </div>
     <div>
-      <strong>{{ org.seller_name|default:org.name }}</strong><br>
-      الرقم الضريبي / VAT No.: {{ org.vat_number|default:"—" }}
+      <strong>{{ org.seller_name|default:org.name }}</strong>{% if org.seller_name_ar %}<br><strong dir="rtl">{{ org.seller_name_ar }}</strong>{% endif %}<br>
+      الرقم الضريبي / VAT No.: <bdi dir="ltr">{{ org.vat_number|default:"—" }}</bdi><br>
+      {% if org.commercial_registration %}السجل التجاري / CR No.: <bdi dir="ltr">{{ org.commercial_registration }}</bdi><br>{% endif %}
+      {% if org.address %}{{ org.address }}{% endif %}
     </div>
   </header>
 
@@ -36,13 +38,22 @@
     التاريخ / Date: {{ note.created_at|date:"Y-m-d" }}<br>
     الفاتورة الأصلية / Original invoice (billing reference): <strong>{{ invoice.display_number }}</strong><br>
     تاريخ الفاتورة الأصلية / Original invoice date: {{ invoice.issue_date|date:"Y-m-d" }}<br>
-    العميل / Customer: {% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}—{% endif %}<br>
+    العميل / Customer: {% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}—{% endif %}{% if invoice.subscription %}<br>
+    الرقم الضريبي للعميل / Customer VAT No.: <bdi dir="ltr">{{ invoice.subscription.customer.vat_number|default:"—" }}</bdi>{% with c=invoice.subscription.customer %}{% if c.street or c.city %}<br>
+    العنوان / Address: {{ c.street }} {{ c.building_number }} {{ c.city }} {{ c.postal_code }}{% endif %}{% endwith %}{% endif %}<br>
     السبب / Reason: {{ note.reason }}
   </p>
 
+  <table>
+    <thead><tr><th>الوصف / Description</th><th>المبلغ / Amount</th></tr></thead>
+    <tbody><tr><td>{{ note.reason }}</td><td class="num">{{ note.subtotal }}</td></tr></tbody>
+  </table>
+
   <table class="totals">
     <tr><th>المجموع قبل الضريبة / Subtotal</th><td class="num">{{ note.subtotal }}</td></tr>
-    <tr><th>ضريبة القيمة المضافة / VAT ({{ note.vat_rate|floatformat:"-2" }}%)</th><td class="num">{{ note.tax_amount }}</td></tr>
+    <tr><th>ضريبة القيمة المضافة / VAT ({{ note.vat_rate|floatformat:"-2" }}%{% if invoice.vat_treatment == "zero_rated" %} · صفري / Zero-rated{% elif invoice.vat_treatment == "exempt" %} · معفى / Exempt{% endif %})</th><td class="num">{{ note.tax_amount }}</td></tr>
+    {% if invoice.vat_exemption_reason %}<tr><th>سبب الإعفاء / Exemption reason</th><td>{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
+
     <tr><th>الإجمالي / Total</th><td class="num"><strong>{{ note.amount }}</strong></td></tr>
   </table>
 

@@ -5,7 +5,7 @@
     method="post"
     hx-post="{% url 'billing:new_invoices' %}"
     hx-target="#modal"
-    hx-swap="innerHTML"
+    hx-swap="outerHTML"
     class="modal-box max-w-3xl p-0 overflow-hidden rounded-2xl bg-dark2 border border-g/20 shadow-2xl">
 
     {% csrf_token %}
@@ -26,6 +26,7 @@
         {% if form.non_field_errors %}
         <div class="alert alert-error text-sm">
             {{ form.non_field_errors }}
+            {% if seller_blocked %}<a class="link font-bold" href="{% url 'setting:view_settings' %}">{% trans "Complete company information in Settings" %}</a>{% endif %}
         </div>
         {% endif %}
 
@@ -60,10 +61,10 @@
                 <label class="label">
                     <span class="label-text">{% trans "Subscription" %}</span>
                 </label>
-                <select name="subscription" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
+                <select name="subscription" onchange="syncCustomerVat(this)" class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all px-4 py-2 w-full focus:border-g focus:ring-2 focus:ring-g/10">
                     <option value="">{% trans "-- Select subscription --" %}</option>
                     {% for s in subscriptions %}
-                        <option value="{{ s.id }}"
+                        <option value="{{ s.id }}" data-vat-treatment="{{ s.customer.vat_treatment }}" data-vat-reason="{{ s.customer.vat_exemption_reason }}"
                             {% if form.subscription.value|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>
                             #{{ s.id }} - {{ s.customer.name }}{% if s.plan %} - {{ s.plan.name }}{% endif %}
                         </option>
@@ -131,4 +132,12 @@
 
 </form>
 
+<script>
+function syncCustomerVat(sel) {
+    const o = sel.options[sel.selectedIndex], f = sel.form;
+    if (!o || !o.dataset.vatTreatment) return;
+    f.vat_treatment.value = o.dataset.vatTreatment;
+    f.vat_exemption_reason.value = o.dataset.vatReason || "";
+}
+</script>
 </dialog>

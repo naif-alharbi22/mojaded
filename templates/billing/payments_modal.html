@@ -53,7 +53,7 @@
         {% endif %}
 
         {% if invoice.balance > 0 and invoice.status != "cancelled" and invoice.status != "credited" %}
-        <form method="post" hx-post="{% url 'billing:payments' invoice.id %}" hx-target="#modal" hx-swap="innerHTML"
+        <form method="post" hx-post="{% url 'billing:payments' invoice.id %}" hx-target="#modal" hx-swap="outerHTML"
               class="space-y-4 border-t border-g/10 pt-4">
             {% csrf_token %}
             {% if form.non_field_errors %}<div class="alert alert-error text-sm" role="alert">{{ form.non_field_errors }}</div>{% endif %}

@@ -1747,3 +1747,12 @@ msgstr "15 رقمًا، يبدأ وينتهي بالرقم 3."
 
 msgid "More actions"
 msgstr "المزيد من الإجراءات"
+
+msgid "Credit exceeds the remaining invoiced amount"
+msgstr "مبلغ الإشعار الدائن يتجاوز المتبقي من الفاتورة"
+
+msgid "Invoice is already fully credited"
+msgstr "تم إصدار إشعار دائن بكامل قيمة الفاتورة مسبقًا"
+
+msgid "Credit amount must be positive"
+msgstr "يجب أن يكون مبلغ الإشعار الدائن موجبًا"

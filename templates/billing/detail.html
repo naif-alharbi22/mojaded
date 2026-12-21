@@ -6,6 +6,7 @@
 
 {% block content %}
 {% localize off %}
+<div id="invoice-detail" hx-get="{% url 'billing:invoice_detail' invoice.id %}" hx-trigger="refresh from:body" hx-select="#invoice-detail" hx-target="this" hx-swap="outerHTML">
 {% has_perm "billing.edit" as can_edit %}
 {% has_perm "billing.credit" as can_credit_perm %}
 <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
@@ -63,7 +64,7 @@
         <tbody>
             <tr>
                 <td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"-" }}{% else %}{% trans "Manual" %}{% endif %}</td>
-                <td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal|add:invoice.discount_amount }}</bdi></td>
+                <td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal|add:invoice.discount_amount|floatformat:2 }}</bdi></td>
             </tr>
             {% if invoice.discount_amount %}<tr><td>{% trans "Discount" %}{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</td><td class="text-end tabular-nums"><bdi dir="ltr">-{{ invoice.discount_amount }}</bdi></td></tr>{% endif %}
         </tbody>
@@ -107,6 +108,7 @@
             {% empty %}<li class="text-muted">{% trans "No activity yet." %}</li>{% endfor %}
         </ul>
     </section>
+</div>
 </div>
 {% endlocalize %}
 <script>

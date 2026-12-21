@@ -77,9 +77,20 @@ def log_seller_blocked(org, user, error):
 @require_permission("billing.create")
 def new_invoice(request):
     org = request.organization
+    seller_blocked = False
 
     if request.method == "POST":
-        form = InvoiceForm(request.POST, organization=org)
+        data = request.POST
+        if "vat_treatment" not in data:
+            # No explicit choice: inherit the customer's VAT treatment (never silently 15%).
+            sub = Subscription.objects.for_org(org).select_related("customer").filter(
+                pk=data.get("subscription") or None).first() if str(data.get("subscription") or "").isdigit() else None
+            if sub is not None:
+                data = data.copy()
+                data["vat_treatment"] = sub.customer.vat_treatment
+                if not data.get("vat_exemption_reason"):
+                    data["vat_exemption_reason"] = sub.customer.vat_exemption_reason
+        form = InvoiceForm(data, organization=org)
         if form.is_valid():
             invoice = form.save(commit=False)
             invoice.organization = org
@@ -88,6 +99,7 @@ def new_invoice(request):
             except SellerDetailsError as exc:
                 log_seller_blocked(org, request.user, str(exc))
                 form.add_error(None, _(str(exc)))
+                seller_blocked = True
             else:
                 apply_vat(invoice)
                 with transaction.atomic():
@@ -107,6 +119,7 @@ def new_invoice(request):
     return render(request, "billing/modal.html", {
         "form": form,
         "subscriptions": subscriptions,
+        "seller_blocked": seller_blocked,
         "today": timezone.localdate(),
     })
 
@@ -234,7 +247,7 @@ def credit_note_view(request, invoice_id):
                 amount=form.cleaned_data["amount"], user=request.user,
             )
         except PaymentError as exc:
-            form.add_error(None, str(exc))
+            form.add_error(None, _(str(exc)))
         else:
             return toast_response(_("Credit note issued"), type="success")
     return render(request, "billing/credit_note_modal.html", {"form": form, "invoice": invoice})

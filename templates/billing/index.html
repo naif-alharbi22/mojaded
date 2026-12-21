@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n l10n %}
 {% load partials %}
 {% load perms %}
 
@@ -59,7 +59,7 @@
 
         <tbody class="table-body" id="tbody-invoices" hx-trigger="refresh from:body"
                     hx-get="{% url 'billing:billing' %}" hx-target="this" hx-swap="innerHTML">
-            {% partialdef content %}
+            {% partialdef content %}{% localize off %}
             {% for invoice in invoices %}
             <tr>
                 <th><a class="link" href="{% url 'billing:invoice_detail' invoice.id %}">{{ invoice.display_number }}</a>
@@ -130,7 +130,7 @@
                 <td colspan="11" class="text-center py-4">{% trans "No invoices yet." %}</td>
             </tr>
             {% endfor %}
-            {% endpartialdef %}{% partial content %}
+            {% endlocalize %}{% endpartialdef %}{% partial content %}
         </tbody>
     </table>
 </div>

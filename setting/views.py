@@ -70,6 +70,12 @@ def view_settings(request):
                 twofactor.log_event(request.user, "org_2fa_requirement_changed", request,
                                     old=old_2fa, new=org.require_2fa_for_admins)
             return toast_response(_("Settings updated successfully"), type="success", close_modal=False)
+        if request.headers.get("HX-Request"):
+            # Show the validation errors in place instead of swapping nothing.
+            response = render(request, "setting/_org_form.html", {"form": form, "organization": org})
+            response["HX-Retarget"] = "#org-form"
+            response["HX-Reswap"] = "outerHTML"
+            return response
     else:
         form = OrganizationForm(instance=org)
 
