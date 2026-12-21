@@ -67,7 +67,7 @@
             dark2: '#0c1117',
             dark3: '#111820',
             dark4: '#161f28',
-            muted: '#5d8070',
+            muted: '#7fa392',
             muted2: '#6f9a86',
             textMain: '#dff5ec',
           },
@@ -115,7 +115,7 @@
         @apply bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15;
       }
     }
-    button:focus-visible, a:focus-visible { outline: 2px solid #00c98d; outline-offset: 2px; }
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #00c98d; outline-offset: 2px; }
   </style>
 
 
@@ -297,7 +297,7 @@
 
     <!-- Mount points for OOB swaps -->
     <div id="permission-modal-mount"></div>
-    <div id="toast-container" class="fixed top-4 end-4 z-[100] space-y-2"></div>
+    <div id="toast-container" class="fixed top-4 end-4 z-[100] space-y-2" role="region" aria-label="{% trans 'Notifications' %}" aria-live="polite" aria-atomic="false"></div>
 
     <script>
       // Sidebar toggle
@@ -347,6 +347,59 @@
           setTimeout(() => modal.remove(), 250);
         };
       });
+
+      // Accessible dialogs: focus trap, Esc to close, return focus to opener
+      (function () {
+        const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+        let opener = null;
+        function topDialog() {
+          const all = document.querySelectorAll("dialog.modal.modal-open");
+          return all.length ? all[all.length - 1] : null;
+        }
+        function focusables(d) {
+          return Array.from(d.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+        }
+        function enhance(d) {
+          if (d.dataset.a11y) return;
+          d.dataset.a11y = "1";
+          d.setAttribute("role", "dialog");
+          d.setAttribute("aria-modal", "true");
+          if (!d.getAttribute("aria-labelledby")) {
+            const h = d.querySelector("h1,h2,h3");
+            if (h) { h.id = h.id || "modal-title"; d.setAttribute("aria-labelledby", h.id); }
+          }
+          if (!opener || !document.contains(opener)) opener = document.activeElement;
+          const items = focusables(d);
+          const first = d.querySelector("input:not([type=hidden]),select,textarea") || items[0];
+          if (first) first.focus();
+        }
+        function scan() {
+          const d = topDialog();
+          if (d) enhance(d);
+          else if (opener) {
+            if (document.contains(opener)) opener.focus();
+            opener = null;
+          }
+        }
+        new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+        document.addEventListener("keydown", function (e) {
+          const d = topDialog();
+          if (!d) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            const x = d.querySelector('[onclick^="closeModal"]');
+            if (x) x.click(); else window.closeModal(d.firstElementChild || d);
+            return;
+          }
+          if (e.key !== "Tab") return;
+          const items = focusables(d);
+          if (!items.length) { e.preventDefault(); return; }
+          const first = items[0], last = items[items.length - 1];
+          if (!d.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+          else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+      })();
       // HTMX CSRF setup
       document.body.addEventListener('htmx:configRequest', (event) => {
         const token = document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];

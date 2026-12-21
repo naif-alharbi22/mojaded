@@ -1,20 +1,21 @@
+{% load i18n %}
 <div id="toast-container" hx-swap-oob="beforeend:#toast-container" data-close-modal="{% if close_modal == False %}false{% else %}true{% endif %}">
-    <div class="alert alert-{{ type }} transition-all duration-300 opacity-0" data-toast-alert
+    <div class="alert alert-{{ type }} transition-all duration-300 opacity-0" data-toast-alert role="{% if type == 'error' %}alert{% else %}status{% endif %}"
         style="transform: translateX(-150%);">
         <div class="flex w-full col-span-full justify-between items-center gap-2">
             <div class="flex items-center gap-2">
-                <p class="icon-info"></p>
+                <p class="icon-info" aria-hidden="true"></p>
                 <span class="text-md font-medium text-black">{{message}}</span>
             </div>
             <div>
-                <i class="icon-x cursor-pointer p-sm rounded text-black border-0 bg-slate-200" onclick="(function(el){
+                <button type="button" aria-label="{% trans "Close" %}" class="icon-x cursor-pointer p-sm rounded text-black border-0 bg-slate-200" onclick="(function(el){
                        const alert = el.closest('[data-toast-alert]');
                        if (alert) {
                            alert.style.opacity = '0';
                            alert.style.transform = 'translateX(-150%)';
                            setTimeout(() => alert.remove(), 300);
                        }
-                   })(this)"></i>
+                   })(this)"></button>
             </div>
         </div>
     </div>
