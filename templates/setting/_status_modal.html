@@ -1,6 +1,6 @@
 {% load i18n %}
 {% load static %}
-<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20">
+<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20" role="dialog" aria-modal="true" aria-labelledby="modal-title">
 <form method="post"
       hx-post="{% if status %}{% url 'setting:edit_status' status.id %}{% else %}{% url 'setting:new_status' %}{% endif %}"
       hx-target="#modal" hx-swap="innerHTML"
@@ -8,10 +8,10 @@
     {% csrf_token %}
 
     <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
-        <h3 class="text-base font-bold px-4 py-1.5 rounded-lg bg-[#00c98d]/10 text-[#00c98d] border border-[#00c98d]/20">
+        <h3 id="modal-title" class="text-base font-bold px-4 py-1.5 rounded-lg bg-[#00c98d]/10 text-[#00c98d] border border-[#00c98d]/20">
             {% if status %}{% trans "Edit status" %}{% else %}{% trans "Add status" %}{% endif %}
         </h3>
-        <button type="button" onclick="closeModal(this)"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" onclick="closeModal(this)" aria-label="{% trans "Close" %}"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
 
     <div class="p-6 space-y-5 bg-dark">
