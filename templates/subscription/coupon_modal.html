@@ -1,11 +1,11 @@
 {% load i18n %}
-<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20">
+<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <form method="post" hx-post="{% url 'subscriptions:apply_coupon' subscription.id %}" hx-target="#modal" hx-swap="innerHTML"
     class="modal-box max-w-md p-0 overflow-hidden rounded-2xl bg-dark2 border border-g/20 shadow-2xl">
     {% csrf_token %}
     <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
-      <h3 class="text-base font-bold">{% trans "Apply coupon" %}</h3>
-      <button type="button" onclick="closeModal(this)"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <h3 id="modal-title" class="text-base font-bold">{% trans "Apply coupon" %}</h3>
+      <button type="button" onclick="closeModal(this)" aria-label="{% trans "Close" %}"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <div class="p-6 space-y-4 bg-dark">
       <label class="block"><span class="label-text">{% trans "Coupon code" %}</span>
