@@ -1792,3 +1792,37 @@ msgstr "تم الإرسال إلى هيئة الزكاة."
 
 msgid "ZATCA submission failed; it can be retried."
 msgstr "فشل الإرسال إلى هيئة الزكاة؛ يمكن إعادة المحاولة."
+
+msgid "Revenue metrics"
+msgstr "مؤشرات الإيرادات"
+
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+msgid "Logo churn (this month)"
+msgstr "معدل فقد العملاء (هذا الشهر)"
+
+msgid "Monthly breakdown"
+msgstr "التفصيل الشهري"
+
+msgid "Active at month end"
+msgstr "نشط في نهاية الشهر"
+
+msgid "Logo churn"
+msgstr "فقد العملاء"
+
+msgid "Exported"
+msgstr "تم التصدير"
+
+msgid "Report"
+msgstr "تقرير"
+
+msgid "Revenue metrics report"
+msgstr "تقرير مؤشرات الإيرادات"
+
+msgid ""
+"Net amounts excluding VAT, in %(c)s. Trials, cancelled and expired "
+"subscriptions are excluded. Credit notes do not affect MRR."
+msgstr ""
+"المبالغ صافية بدون ضريبة القيمة المضافة، بعملة %(c)s. تُستثنى الاشتراكات "
+"التجريبية والملغاة والمنتهية. لا تؤثر الإشعارات الدائنة على MRR."

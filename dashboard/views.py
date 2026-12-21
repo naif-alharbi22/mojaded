@@ -140,3 +140,33 @@ def export_subscriptions_csv(request):
 def export_invoices_csv(request):
     from . import reports
     return _csv_export(request, "invoices.csv", reports.INVOICE_HEADER, reports.invoice_rows)
+
+
+@require_permission("billing.view")
+def revenue_view(request):
+    from .revenue import build_revenue_report
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    return render(request, "dashboard/revenue.html", {"report": build_revenue_report(org)})
+
+
+@require_permission("billing.view")
+def export_revenue_csv(request):
+    from django.http import HttpResponse
+    from activity.services import ActivityLogService
+    from .revenue import build_revenue_report, write_revenue_csv
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    report = build_revenue_report(org)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="revenue-metrics.csv"'
+    write_revenue_csv(resp, report)
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "revenue_metrics", "rows": len(report["months"])},
+    )
+    return resp
