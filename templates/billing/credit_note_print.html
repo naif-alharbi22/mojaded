@@ -1,5 +1,5 @@
-{% load i18n l10n %}<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+{% load i18n l10n %}{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
 <meta charset="utf-8">
 <title>إشعار دائن ضريبي / Tax Credit Note {{ note.display_number }}</title>
