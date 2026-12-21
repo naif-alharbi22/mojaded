@@ -34,8 +34,7 @@
     <section class="rounded-box border border-g/10 bg-dark3 p-4" aria-labelledby="seller-h">
         <h2 id="seller-h" class="font-bold mb-2">{% trans "Seller" %}</h2>
         <div class="text-sm space-y-1">
-            <div class="font-semibold">{{ org.seller_name|default:org.name }}</div>
-            {% if org.seller_name_ar %}<div dir="rtl">{{ org.seller_name_ar }}</div>{% endif %}
+            <div class="font-semibold">{{ org.seller_name|default:org.name }}{% if org.seller_name_ar and org.seller_name_ar != org.seller_name %} <span class="font-normal text-muted">(<bdi dir="rtl">{{ org.seller_name_ar }}</bdi>)</span>{% endif %}</div>
             <div>{% trans "VAT number" %}: <bdi dir="ltr">{{ org.vat_number|default:"—" }}</bdi></div>
             <div>{% trans "Commercial registration" %}: <bdi dir="ltr">{{ org.commercial_registration|default:"—" }}</bdi></div>
             {% if org.address %}<div>{{ org.address }}</div>{% endif %}
@@ -60,21 +59,21 @@
 <section class="rounded-box border border-g/10 bg-dark3 p-4 mb-4 overflow-x-auto">
     <h2 class="font-bold mb-2">{% trans "Line items" %}</h2>
     <table class="table table-sm">
-        <thead><tr><th>{% trans "Description" %}</th><th class="text-end">{% trans "Amount" %}</th></tr></thead>
+        <thead><tr><th>{% trans "Description" %}</th><th class="!text-end">{% trans "Amount" %}</th></tr></thead>
         <tbody>
             <tr>
                 <td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"-" }}{% else %}{% trans "Manual" %}{% endif %}</td>
-                <td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal|add:invoice.discount_amount|floatformat:2 }}</bdi></td>
+                <td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal|add:invoice.discount_amount|floatformat:2 }} {{ currency }}</bdi></td>
             </tr>
-            {% if invoice.discount_amount %}<tr><td>{% trans "Discount" %}{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</td><td class="text-end tabular-nums"><bdi dir="ltr">-{{ invoice.discount_amount }}</bdi></td></tr>{% endif %}
+            {% if invoice.discount_amount %}<tr><td>{% trans "Discount" %}{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</td><td class="!text-end tabular-nums"><bdi dir="ltr">-{{ invoice.discount_amount|floatformat:2 }} {{ currency }}</bdi></td></tr>{% endif %}
         </tbody>
         <tfoot class="text-sm">
-            <tr><td class="text-end">{% trans "Subtotal" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal }}</bdi></td></tr>
-            <tr><td class="text-end">{% trans "VAT" %} (<bdi dir="ltr">{{ invoice.vat_rate|floatformat:"-2" }}%</bdi>{% if invoice.vat_treatment == "zero_rated" %} · {% trans "Zero-rated" %}{% elif invoice.vat_treatment == "exempt" %} · {% trans "Exempt" %}{% endif %})</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.tax_amount }}</bdi></td></tr>
-            {% if invoice.vat_exemption_reason %}<tr><td class="text-end text-muted">{% trans "Reason" %}</td><td class="text-end">{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
-            <tr class="font-bold"><td class="text-end">{% trans "Total" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount }}</bdi></td></tr>
-            <tr><td class="text-end">{% trans "Paid" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td></tr>
-            <tr><td class="text-end">{% trans "Balance" %}</td><td class="text-end tabular-nums"><bdi dir="ltr">{{ invoice.balance }}</bdi></td></tr>
+            <tr><td class="!text-end">{% trans "Subtotal" %}</td><td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal|floatformat:2 }} {{ currency }}</bdi></td></tr>
+            <tr><td class="!text-end">{% trans "VAT" %} (<bdi dir="ltr">{{ invoice.vat_rate|floatformat:"-2" }}%</bdi>{% if invoice.vat_treatment == "zero_rated" %} · {% trans "Zero-rated" %}{% elif invoice.vat_treatment == "exempt" %} · {% trans "Exempt" %}{% endif %})</td><td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.tax_amount|floatformat:2 }} {{ currency }}</bdi></td></tr>
+            {% if invoice.vat_exemption_reason %}<tr><td class="!text-end text-muted">{% trans "Reason" %}</td><td class="!text-end">{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
+            <tr class="font-bold"><td class="!text-end">{% trans "Total" %}</td><td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount|floatformat:2 }} {{ currency }}</bdi></td></tr>
+            <tr><td class="!text-end">{% trans "Paid" %}</td><td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid|floatformat:2 }} {{ currency }}</bdi></td></tr>
+            <tr><td class="!text-end">{% trans "Balance" %}</td><td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.balance|floatformat:2 }} {{ currency }}</bdi></td></tr>
         </tfoot>
     </table>
 </section>

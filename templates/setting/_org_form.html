@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n l10n %}
 <form id="org-form" method="post" hx-post="{% url 'setting:view_settings' %}" hx-swap="none" class="space-y-5"
       hx-on::after-request="if (event.detail.successful && !event.detail.xhr.getResponseHeader('HX-Retarget')) { this.querySelectorAll('[data-field-error]').forEach(function (e) { e.remove(); }); this.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); }); this.querySelectorAll('[data-field-hint]').forEach(function (e) { e.hidden = false; }); }">
     {% csrf_token %}
@@ -57,8 +57,8 @@
             <p id="vat_number_hint" data-field-hint class="text-xs text-muted px-1"{% if form.vat_number.errors %} hidden{% endif %}>{% trans "15 digits, starting and ending with 3." %}</p>
         </div>
         <div class="space-y-2">
-            <label class="text-sm font-medium text-muted px-1">{% trans "VAT rate %" %}</label>
-            <input type="number" step="0.01" min="0" max="100" name="vat_rate" value="{{ form.vat_rate.value|default:'15.00' }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+            <label class="text-sm font-medium text-muted px-1">{% trans "VAT rate" %} (%)</label>
+            <input type="number" step="0.01" min="0" max="100" name="vat_rate" value="{% localize off %}{{ form.vat_rate.value|default_if_none:'15.00' }}{% endlocalize %}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
             {% for e in form.vat_rate.errors %}<span class="text-red-400 text-xs">{{ e }}</span>{% endfor %}
         </div>
         <div class="space-y-2">
