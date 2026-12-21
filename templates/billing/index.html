@@ -40,7 +40,7 @@
 </div>
 
 <div class="rounded-box border border-g/10 bg-dark3">
-    <table class="table table-sm max-sm:[&_th]:px-2 max-sm:[&_td]:px-2" id="table-invoices">
+    <table class="table table-sm table-cards" id="table-invoices">
         <thead>
             <tr>
                 <th>#</th>
@@ -62,15 +62,14 @@
             {% partialdef content %}{% localize off %}
             {% for invoice in invoices %}
             <tr>
-                <th><a class="link" href="{% url 'billing:invoice_detail' invoice.id %}">{{ invoice.display_number }}</a>
-                    <div class="md:hidden text-xs font-normal text-muted">{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% endif %}</div></th>
-                <td class="hidden md:table-cell">{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}-{% endif %}</td>
-                <td class="hidden 2xl:table-cell">
+                <th data-label="#" data-primary><a class="link" href="{% url 'billing:invoice_detail' invoice.id %}">{{ invoice.display_number }}</a></th>
+                <td data-label="{% trans "Subscriber" %}" class="hidden md:table-cell">{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}-{% endif %}</td>
+                <td data-label="{% trans "Type" %}" class="hidden 2xl:table-cell">
                     {% if invoice.invoice_type == "subscription" %}{% trans "Subscription" %}
                     {% elif invoice.invoice_type == "manual" %}{% trans "Manual" %}
                     {% else %}{% trans "Adjustment" %}{% endif %}
                 </td>
-                <td class="whitespace-nowrap">{{ invoice.amount }}
+                <td data-label="{% trans "Amount" %}" class="whitespace-nowrap">{{ invoice.amount }}
                     {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">{% trans "Credited" %} −{{ invoice.credited_amount|floatformat:2 }}</div>
                     {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a>
                         {% blocktrans with n=cn.display_number asvar xml_cn_label %}Download XML: {{ n }}{% endblocktrans %}<a href="{% url 'billing:credit_note_xml' cn.id %}" class="ms-1 align-middle inline-flex items-center justify-center p-1.5 -m-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-g" title="{{ xml_cn_label }}" aria-label="{{ xml_cn_label }}"><i data-lucide="file-code" class="w-3 h-3" aria-hidden="true"></i></a>
@@ -81,12 +80,12 @@
                             hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
                             hx-swap="none"><i data-lucide="mail" class="w-3 h-3" aria-hidden="true"></i></button>{% endif %}</div>{% endfor %}{% endif %}
                 </td>
-                <td class="hidden 2xl:table-cell text-end tabular-nums"><bdi dir="ltr">{{ invoice.tax_amount }}</bdi></td>
-                <td class="hidden lg:table-cell text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td>
-                <td class="hidden md:table-cell text-end tabular-nums {% if invoice.balance > 0 %}font-bold{% endif %}"><bdi dir="ltr">{{ invoice.balance }}</bdi></td>
-                <td class="hidden 2xl:table-cell whitespace-nowrap">{{ invoice.issue_date }}</td>
-                <td class="hidden md:table-cell whitespace-nowrap">{{ invoice.due_date }}</td>
-                <td>
+                <td data-label="{% trans "VAT" %}" class="hidden 2xl:table-cell text-end tabular-nums"><bdi dir="ltr">{{ invoice.tax_amount }}</bdi></td>
+                <td data-label="{% trans "Paid" %}" class="hidden lg:table-cell text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount_paid }}</bdi></td>
+                <td data-label="{% trans "Balance" %}" class="hidden md:table-cell text-end tabular-nums {% if invoice.balance > 0 %}font-bold{% endif %}"><bdi dir="ltr">{{ invoice.balance }}</bdi></td>
+                <td data-label="{% trans "Issue date" %}" class="hidden 2xl:table-cell whitespace-nowrap">{{ invoice.issue_date }}</td>
+                <td data-label="{% trans "Due date" %}" class="hidden md:table-cell whitespace-nowrap">{{ invoice.due_date }}</td>
+                <td data-label="{% trans "Status" %}">
                     {% if invoice.status == "pending" %}
                         <span class="badge badge-warning badge-sm whitespace-nowrap">{% trans "Awaiting payment" %}</span>
                     {% elif invoice.status == "partially_paid" %}
@@ -101,7 +100,7 @@
                         <span class="badge badge-ghost badge-sm whitespace-nowrap">{% trans "Cancelled" %}</span>
                     {% endif %}
                 </td>
-                <td class="whitespace-nowrap"><div class="flex items-center gap-1">
+                <td data-actions class="whitespace-nowrap"><div class="flex items-center gap-1">
                     <a href="{% url 'billing:invoice_detail' invoice.id %}" class="btn btn-xs btn-outline" aria-label="{% trans "View" %}"><i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i><span class="hidden sm:inline">{% trans "View" %}</span></a>
                     <details class="dropdown dropdown-end">
                         <summary class="btn btn-xs btn-ghost list-none" aria-label="{% trans "More actions" %}" title="{% trans "More actions" %}"><i data-lucide="more-vertical" class="w-4 h-4" aria-hidden="true"></i></summary>
