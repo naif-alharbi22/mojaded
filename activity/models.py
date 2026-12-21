@@ -35,6 +35,7 @@ class ActivityLog(models.Model):
         SECURITY = "security", _("Security event")
         REVOKED = "revoked", _("Key revoked")
         DELIVERED = "delivered", _("Webhook delivery")
+        ZATCA_SUBMITTED = "zatca_submitted", _("ZATCA submission attempt")
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", _("Subscription")

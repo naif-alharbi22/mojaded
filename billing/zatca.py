@@ -155,6 +155,8 @@ def generate_document(doc, user=None):
         )
         seq.last_icv, seq.last_hash = icv, digest
         seq.save(update_fields=["last_icv", "last_hash"])
+        from billing.zatca_submit import queue_submission
+        queue_submission(record)
         extra = dict(icv=icv, uuid=str(uid), document_hash=digest, pih=pih,
                      document_type="credit_note" if is_cn else "invoice",
                      document_number=doc.display_number,

@@ -94,6 +94,23 @@
     </section>
 </div>
 
+<section class="rounded-box border border-g/10 bg-dark3 p-4 mb-4" id="zatca-status">
+    <h2 class="font-bold mb-2">{% trans "ZATCA status" %}</h2>
+    {% for row in zatca %}
+    <div class="text-sm flex items-center justify-between gap-2 py-1 border-b border-g/5">
+        <span><bdi dir="ltr">{{ row.number }}</bdi></span>
+        <span class="flex items-center gap-2">
+            <span class="badge badge-sm {% if row.sub.status == 'pending' %}badge-warning{% elif row.sub.status == 'rejected' %}badge-error{% else %}badge-success{% endif %}" data-zatca-status="{{ row.sub.status }}">{{ row.sub.get_status_display }}</span>
+            {% if row.sub.status == 'pending' and row.sub.attempts %}<span class="text-xs text-muted">{% blocktrans with n=row.sub.attempts %}{{ n }} attempt(s){% endblocktrans %}</span>{% endif %}
+            {% if row.sub.status == 'pending' or row.sub.status == 'rejected' %}
+            <button type="button" class="btn btn-xs btn-outline" hx-post="{% url 'billing:zatca_retry' row.sub.id %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none">{% trans "Retry" %}</button>
+            {% endif %}
+        </span>
+    </div>
+    {% if row.sub.last_error %}<p class="text-xs text-error py-1" dir="auto">{{ row.sub.last_error }}</p>{% endif %}
+    {% empty %}<p class="text-sm text-muted">{% trans "Not submitted to ZATCA yet." %}</p>{% endfor %}
+</section>
+
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
     <section class="rounded-box border border-g/10 bg-dark3 p-4 text-center">
         <h2 class="font-bold mb-2">{% trans "ZATCA QR code" %}</h2>

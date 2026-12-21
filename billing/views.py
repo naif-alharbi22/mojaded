@@ -546,10 +546,43 @@ def invoice_detail(request, invoice_id):
         "credit_notes": invoice.credit_notes.all(),
         "payments": invoice.payments.all(),
         "logs": logs,
+        "zatca": _zatca_submissions(request, invoice),
         "qr_svg": zatca_qr_svg(invoice),
         "can_credit": invoice.remaining_amount > 0,
         "currency": settings.PAYMENTS_CURRENCY,
     })
+
+
+def _zatca_submissions(request, invoice):
+    """ZATCA status rows (invoice first, then its credit notes), scoped to the tenant."""
+    from billing.models import ZatcaSubmission
+    rows = []
+    for sub in ZatcaSubmission.objects.for_org(request.organization).filter(
+            Q(document__invoice=invoice) | Q(document__credit_note__invoice=invoice)
+    ).select_related("document__invoice", "document__credit_note").order_by("document__icv"):
+        src = sub.document.invoice or sub.document.credit_note
+        rows.append({"sub": sub, "number": src.display_number,
+                     "is_credit_note": bool(sub.document.credit_note_id)})
+    return rows
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def zatca_retry_view(request, submission_id):
+    from billing.models import ZatcaSubmission
+    from billing.zatca_submit import get_client, retry_submission
+    sub = ZatcaSubmission.objects.for_org(request.organization).filter(id=submission_id).select_related(
+        "document__invoice", "document__credit_note").first()
+    if sub is None:
+        return permission_denied_response(request, "billing.edit")
+    if sub.status in ("reported", "cleared"):
+        return toast_response(_("This document was already accepted by ZATCA."), "info")
+    if get_client() is None:
+        return toast_response(_("ZATCA credentials are not configured."), "error")
+    sub = retry_submission(sub, user=request.user)
+    if sub.status in ("reported", "cleared"):
+        return toast_response(_("Submitted to ZATCA."), "success")
+    return toast_response(_("ZATCA submission failed; it can be retried."), "error")
 
 
 def _uuid_for(pk):

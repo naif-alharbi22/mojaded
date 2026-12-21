@@ -1756,3 +1756,39 @@ msgstr "تم إصدار إشعار دائن بكامل قيمة الفاتورة
 
 msgid "Credit amount must be positive"
 msgstr "يجب أن يكون مبلغ الإشعار الدائن موجبًا"
+
+msgid "ZATCA status"
+msgstr "حالة هيئة الزكاة (ZATCA)"
+
+msgid "Not submitted to ZATCA yet."
+msgstr "لم يُرسل إلى هيئة الزكاة بعد."
+
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgid "%(n)s attempt(s)"
+msgstr "%(n)s محاولة"
+
+msgid "Reported"
+msgstr "تم الإبلاغ"
+
+msgid "Cleared"
+msgstr "تمت الموافقة"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "ZATCA submission attempt"
+msgstr "محاولة إرسال إلى هيئة الزكاة"
+
+msgid "This document was already accepted by ZATCA."
+msgstr "قبلت هيئة الزكاة هذا المستند مسبقاً."
+
+msgid "ZATCA credentials are not configured."
+msgstr "بيانات اعتماد هيئة الزكاة غير مهيأة."
+
+msgid "Submitted to ZATCA."
+msgstr "تم الإرسال إلى هيئة الزكاة."
+
+msgid "ZATCA submission failed; it can be retried."
+msgstr "فشل الإرسال إلى هيئة الزكاة؛ يمكن إعادة المحاولة."

@@ -238,6 +238,10 @@ if SENTRY_DSN:
 # Online payments (MOJ-47). Secrets come from the environment only; the webhook
 # is rejected while MOYASAR_WEBHOOK_SECRET is unset.
 PAYMENTS_PROVIDER = os.environ.get('PAYMENTS_PROVIDER', 'moyasar')
+# ZATCA sandbox submission (leave empty to keep submissions pending).
+ZATCA_API_BASE = os.environ.get('ZATCA_API_BASE', '')
+ZATCA_CSID = os.environ.get('ZATCA_CSID', '')
+ZATCA_SECRET = os.environ.get('ZATCA_SECRET', '')
 PAYMENTS_CURRENCY = os.environ.get('PAYMENTS_CURRENCY', 'SAR')
 MOYASAR_API_URL = os.environ.get('MOYASAR_API_URL', 'https://api.moyasar.com/v1')
 MOYASAR_SECRET_KEY = os.environ.get('MOYASAR_SECRET_KEY', '')
