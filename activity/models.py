@@ -36,6 +36,7 @@ class ActivityLog(models.Model):
         REVOKED = "revoked", _("Key revoked")
         DELIVERED = "delivered", _("Webhook delivery")
         ZATCA_SUBMITTED = "zatca_submitted", _("ZATCA submission attempt")
+        EXPORTED = "exported", _("Exported")
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", _("Subscription")
@@ -48,6 +49,7 @@ class ActivityLog(models.Model):
         API_KEY      = "api_key",      _("API key")
         WEBHOOK_ENDPOINT = "webhook_endpoint", _("Webhook")
         WEBHOOK_DELIVERY = "webhook_delivery", _("Webhook delivery")
+        REPORT = "report", _("Report")
 
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     org_id      = models.UUIDField(db_index=True)

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Revenue metrics" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "Revenue metrics" %}</h1>
+  <a href="{% url 'reports:export_revenue' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-6">{% blocktrans with c=report.currency %}Net amounts excluding VAT, in {{ c }}. Trials, cancelled and expired subscriptions are excluded. Credit notes do not affect MRR.{% endblocktrans %}</p>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">MRR</p><p class="text-2xl font-bold" data-testid="mrr">{{ report.mrr }}</p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">ARPA</p><p class="text-2xl font-bold" data-testid="arpa">{{ report.arpa }}</p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Active subscriptions" %}</p><p class="text-2xl font-bold">{{ report.active_count }}</p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Logo churn (this month)" %}</p><p class="text-2xl font-bold">{% if report.logo_churn is None %}—{% else %}{{ report.logo_churn }}%{% endif %}</p></div>
+</div>
+
+<div class="bg-dark3 shadow rounded-lg p-4 overflow-x-auto">
+  <h2 class="text-lg font-semibold mb-3">{% trans "Monthly breakdown" %}</h2>
+  <table class="w-full text-sm text-start">
+    <thead><tr class="text-muted">
+      <th class="text-start">{% trans "Month" %}</th><th class="text-start">MRR</th><th class="text-start">ARPA</th>
+      <th class="text-start">{% trans "Active at month end" %}</th><th class="text-start">{% trans "New" %}</th>
+      <th class="text-start">{% trans "Churned" %}</th><th class="text-start">{% trans "Logo churn" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for m in report.months %}
+      <tr><td>{{ m.month }}</td><td>{% if m.mrr is None %}—{% else %}{{ m.mrr }}{% endif %}</td><td>{% if m.arpa is None %}—{% else %}{{ m.arpa }}{% endif %}</td>
+        <td>{{ m.active_at_end }}</td><td>{{ m.new }}</td><td>{{ m.churned }}</td>
+        <td>{% if m.logo_churn is None %}—{% else %}{{ m.logo_churn }}%{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
