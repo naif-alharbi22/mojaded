@@ -1,14 +1,14 @@
 {% load i18n %}
 {% load static %}
 <div class="overflow-x-auto" id="users-table-wrap" hx-trigger="usersChanged from:body" hx-get="{% url 'setting:users_list' %}" hx-target="this" hx-swap="outerHTML">
-    <table class="w-full text-right table-cards">
+    <table class="w-full text-start table-cards">
         <thead class="bg-dark3/50 text-muted uppercase text-[11px] font-bold">
             <tr>
                 <th class="px-6 py-4">{% trans "User" %}</th>
                 <th class="px-6 py-4">{% trans "Mail" %}</th>
                 <th class="px-6 py-4">{% trans "Role" %}</th>
                 <th class="px-6 py-4">{% trans "Status" %}</th>
-                <th class="px-6 py-4 text-left">{% trans "Actions" %}</th>
+                <th class="px-6 py-4 text-end">{% trans "Actions" %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-g/5">
@@ -47,7 +47,7 @@
                     <span class="px-2 py-1 rounded-full bg-red-500/10 text-red-400 text-[10px] font-bold border border-red-500/20">{% trans "Suspended" %}</span>
                     {% endif %}
                 </td>
-                <td data-label="{% trans "Actions" %}" data-actions class="px-6 py-4 text-left">
+                <td data-label="{% trans "Actions" %}" data-actions class="px-6 py-4 text-end">
                     <div class="flex items-center justify-end gap-2">
                         {% if u.id != organization.owner_id and u.id != request.user.id %}
                         <button class="btn btn-ghost btn-sm text-g hover:bg-g/10"

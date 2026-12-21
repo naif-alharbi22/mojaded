@@ -125,7 +125,7 @@
               {% elif log.action == "created" and log.entity_type == "subscription" %}
                 {% trans "Added a new subscription for" %} <span class="font-medium">{{ log.metadata.client_name|default:"—" }}</span>
                 {% if log.metadata.value %}
-                  <span class="text-muted text-xs mr-1">· {{ log.metadata.value }} {% trans "SAR" %}</span>
+                  <span class="text-muted text-xs me-1">· {{ log.metadata.value }} {% trans "SAR" %}</span>
                 {% endif %}
               {% elif log.action == "created" and log.entity_type == "client" %}
                 {% trans "Added a new customer" %} <span class="font-medium">{{ log.metadata.client_name|default:"—" }}</span>
