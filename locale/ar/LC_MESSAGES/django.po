@@ -1850,3 +1850,15 @@ msgstr "غير متأخر"
 
 msgid "No outstanding receivables."
 msgstr "لا توجد ذمم مدينة مستحقة."
+
+msgid "<bdi>1-30</bdi> days"
+msgstr "<bdi>1-30</bdi> يومًا"
+
+msgid "<bdi>31-60</bdi> days"
+msgstr "<bdi>31-60</bdi> يومًا"
+
+msgid "<bdi>61-90</bdi> days"
+msgstr "<bdi>61-90</bdi> يومًا"
+
+msgid "<bdi>90+</bdi> days"
+msgstr "<bdi>90+</bdi> يومًا"
