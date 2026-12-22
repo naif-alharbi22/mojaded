@@ -94,6 +94,13 @@
     </section>
 </div>
 
+<section class="rounded-box border border-g/10 bg-dark3 p-4 mb-4" id="reminder-history">
+    <h2 class="font-bold mb-2">{% trans "Payment reminders" %}</h2>
+    {% for r in reminders %}
+    <div class="text-sm flex justify-between gap-2 py-1 border-b border-g/5"><span>{% if r.offset_days < 0 %}{% blocktrans with n=r.offset_days|stringformat:"d" %}{{ n }} days from due date{% endblocktrans %}{% elif r.offset_days == 0 %}{% trans "Due date" %}{% else %}{% blocktrans with n=r.offset_days %}+{{ n }} days after due date{% endblocktrans %}{% endif %} · <bdi dir="ltr">{{ r.recipient }}</bdi></span><span class="text-xs text-muted"><bdi dir="ltr">{{ r.sent_at|date:"Y-m-d H:i" }}</bdi></span></div>
+    {% empty %}<p class="text-sm text-muted">{% trans "No reminders sent." %}</p>{% endfor %}
+</section>
+
 <section class="rounded-box border border-g/10 bg-dark3 p-4 mb-4" id="zatca-status">
     <h2 class="font-bold mb-2">{% trans "ZATCA status" %}</h2>
     {% for row in zatca %}

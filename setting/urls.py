@@ -7,6 +7,8 @@ app_name = "setting"
 urlpatterns = [
     path("", views.view_settings, name="view_settings"),
 
+    path("dunning/", views.dunning_settings, name="dunning_settings"),
+
     # Users
     path("users/", views.users_list, name="users_list"),
     path("users/new/", views.new_user, name="new_user"),

@@ -9,11 +9,12 @@ class CustomerForm(forms.ModelForm):
     class Meta:
         model = Customer
         fields = ["name", "email", "phone", "vat_number", "vat_treatment", "vat_exemption_reason", "street", "building_number",
-                  "city", "postal_code", "country"]
+                  "city", "postal_code", "country", "language"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["vat_treatment"].required = False
+        self.fields["language"].required = False
 
     def clean_vat_treatment(self):
         return self.cleaned_data.get("vat_treatment") or "standard"

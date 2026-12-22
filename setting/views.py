@@ -19,7 +19,7 @@ from accounts.permissions import (
     require_permission,
 )
 from common.toast_utils import toast_response
-from setting.forms import EditUserForm, NewUserForm, OrganizationForm, RoleForm, SubscriptionStatusForm
+from setting.forms import DunningSettingsForm, EditUserForm, NewUserForm, OrganizationForm, RoleForm, SubscriptionStatusForm
 from subscriptions.models import SubscriptionStatus
 from django.db.models import Q
 
@@ -86,7 +86,10 @@ def view_settings(request):
     roles = _roles_qs(org)
     subscription_statuses = _statuses_qs(org)
 
+    from billing.models import DunningSettings
+    dunning_row = DunningSettings.objects.filter(organization=org).first() or DunningSettings(organization=org)
     return render(request, "setting/index.html", {
+        "dunning_form": DunningSettingsForm(instance=dunning_row),
         "form": form,
         "organization": org,
         "users": users,
@@ -94,6 +97,33 @@ def view_settings(request):
         "permission_groups": PERMISSION_GROUPS,
         "subscription_statuses": subscription_statuses,
     })
+
+
+@require_permission("settings.edit")
+@require_http_methods(["POST"])
+def dunning_settings(request):
+    from billing.models import DunningSettings
+    org = request.organization
+    row = DunningSettings.objects.filter(organization=org).first() or DunningSettings(organization=org)
+    before = {"enabled": row.enabled, "schedule": row.schedule, "max_attempts": row.max_attempts}
+    form = DunningSettingsForm(request.POST, instance=row)
+    if not form.is_valid():
+        response = render(request, "setting/_dunning_form.html", {"dunning_form": form})
+        response["HX-Retarget"] = "#dunning-form"
+        response["HX-Reswap"] = "outerHTML"
+        return response
+    row = form.save(commit=False)
+    row.organization = org
+    row.save()
+    from activity.models import ActivityLog
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.pk, action=ActivityLog.Action.UPDATED, entity_type=ActivityLog.EntityType.REPORT,
+        entity_id=org.pk, user=request.user,
+        metadata={"setting": "dunning", "before": before,
+                  "after": {"enabled": row.enabled, "schedule": row.schedule, "max_attempts": row.max_attempts}},
+    )
+    return toast_response(_("Dunning settings saved"), type="success", close_modal=False)
 
 
 # ---------- users ----------

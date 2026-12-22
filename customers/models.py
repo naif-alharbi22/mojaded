@@ -30,6 +30,9 @@ class Customer(models.Model):
     postal_code = models.CharField(max_length=10, blank=True, default="")
     country = models.CharField(max_length=2, blank=True, default="SA")
 
+    LANGUAGES = [("", "Default (bilingual)"), ("ar", "Arabic"), ("en", "English")]
+    language = models.CharField(max_length=2, choices=LANGUAGES, blank=True, default="")
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
