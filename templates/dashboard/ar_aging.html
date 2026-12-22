@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Accounts receivable aging" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "Accounts receivable aging" %}</h1>
+  <a href="{% url 'reports:export_ar_aging' %}?as_of={{ report.as_of|date:'Y-m-d' }}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-4">{% blocktrans with d=report.as_of|date:"Y-m-d" %}Outstanding balance of open invoices by days past due date, as of {{ d }}. Net of credit notes and payments.{% endblocktrans %}</p>
+<form method="get" class="flex items-center gap-2 mb-6">
+  <label for="as_of" class="text-sm text-muted">{% trans "As of" %}</label>
+  <input type="date" id="as_of" name="as_of" value="{{ report.as_of|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm">
+  <button type="submit" class="px-3 py-1 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Apply" %}</button>
+</form>
+
+{% for t in report.tables %}
+<div class="bg-dark3 shadow rounded-lg p-4 mb-6 overflow-x-auto" data-testid="ar-table-{{ t.currency }}">
+  <h2 class="text-lg font-semibold mb-3">{% blocktrans with c=t.currency %}Amounts in {{ c }}{% endblocktrans %}</h2>
+  <table class="w-full text-sm text-start">
+    <thead><tr class="text-muted">
+      <th class="text-start">{% trans "Customer" %}</th><th class="text-start">{% trans "Current" %}</th>
+      <th class="text-start">1-30</th><th class="text-start">31-60</th><th class="text-start">61-90</th>
+      <th class="text-start">90+</th><th class="text-start">{% trans "Total" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in t.rows %}
+      <tr><td>{{ r.customer|default:"—" }}</td><td>{{ r.buckets.current }}</td><td>{{ r.buckets.1_30 }}</td>
+        <td>{{ r.buckets.31_60 }}</td><td>{{ r.buckets.61_90 }}</td><td>{{ r.buckets.90_plus }}</td><td>{{ r.total }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="font-bold">
+      <td>{% trans "Total" %}</td><td>{{ t.totals.current }}</td><td>{{ t.totals.1_30 }}</td>
+      <td>{{ t.totals.31_60 }}</td><td>{{ t.totals.61_90 }}</td><td>{{ t.totals.90_plus }}</td><td>{{ t.total }}</td>
+    </tr></tfoot>
+  </table>
+</div>
+{% empty %}
+<p class="text-muted">{% trans "No outstanding receivables." %}</p>
+{% endfor %}
+{% endblock %}
