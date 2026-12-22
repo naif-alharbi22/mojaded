@@ -284,6 +284,35 @@ class InvoiceReminder(models.Model):
         ]
 
 
+class DunningSettings(models.Model):
+    """Per-organization dunning configuration (one row per tenant)."""
+    DEFAULT_SCHEDULE = "-3,1,7,14"
+    MAX_OFFSET = 365
+
+    objects = TenantManager()
+    organization = models.OneToOneField(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="dunning_settings",
+    )
+    enabled = models.BooleanField(default=True)
+    # Comma-separated day offsets from the due date (negative = before).
+    schedule = models.CharField(max_length=100, default=DEFAULT_SCHEDULE)
+    max_attempts = models.PositiveSmallIntegerField(default=4)
+
+    @staticmethod
+    def parse_schedule(raw):
+        """Parse "-3,1,7" into a sorted unique list of ints; ValueError if invalid."""
+        parts = [p.strip() for p in str(raw).split(",") if p.strip()]
+        if not parts:
+            raise ValueError("empty")
+        offsets = sorted({int(p) for p in parts})
+        if any(abs(o) > DunningSettings.MAX_OFFSET for o in offsets):
+            raise ValueError("range")
+        return offsets
+
+    def offsets(self):
+        return self.parse_schedule(self.schedule)
+
+
 class ZatcaSequence(models.Model):
     """Per-organization ZATCA chain head: last ICV and last document hash (PIH source)."""
     organization = models.OneToOneField(

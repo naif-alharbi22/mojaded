@@ -545,6 +545,7 @@ def invoice_detail(request, invoice_id):
         "customer": invoice.subscription.customer if invoice.subscription_id else None,
         "credit_notes": invoice.credit_notes.all(),
         "payments": invoice.payments.all(),
+        "reminders": invoice.reminders.filter(organization=request.organization).order_by("-sent_at"),
         "logs": logs,
         "zatca": _zatca_submissions(request, invoice),
         "qr_svg": zatca_qr_svg(invoice),

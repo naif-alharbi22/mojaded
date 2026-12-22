@@ -176,6 +176,14 @@
                 <span id="err_country" role="alert" class="text-red-500 text-sm mt-1">{{ form.country.errors.0 }}</span>
             {% endif %}
         </div>
+        <div class="form-control">
+            <label class="label" for="id_language"><span class="label-text">{% trans "Email language" %}</span></label>
+            <select name="language" id="id_language" class="select select-bordered w-full">
+                <option value="" {% if not form.language.value %}selected{% endif %}>{% trans "Arabic + English" %}</option>
+                <option value="ar" {% if form.language.value == 'ar' %}selected{% endif %}>{% trans "Arabic" %}</option>
+                <option value="en" {% if form.language.value == 'en' %}selected{% endif %}>{% trans "English" %}</option>
+            </select>
+        </div>
         </div>
         </div>
 

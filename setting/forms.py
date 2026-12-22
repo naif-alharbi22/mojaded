@@ -13,6 +13,30 @@ class OrganizationForm(forms.ModelForm):
         fields = ["name", "seller_name", "seller_name_ar", "vat_number", "vat_rate", "commercial_registration", "address", "phone", "email", "logo_url", "timezone", "require_2fa_for_admins"]
 
 
+class DunningSettingsForm(forms.ModelForm):
+    class Meta:
+        from billing.models import DunningSettings as _D
+        model = _D
+        fields = ["enabled", "schedule", "max_attempts"]
+
+    def clean_schedule(self):
+        from billing.models import DunningSettings
+        try:
+            offsets = DunningSettings.parse_schedule(self.cleaned_data["schedule"])
+        except ValueError:
+            raise forms.ValidationError(
+                _("Enter whole day offsets separated by commas, e.g. -3,1,7,14 (max 365)."))
+        if len(offsets) > 10:
+            raise forms.ValidationError(_("At most 10 reminder stages."))
+        return ",".join(str(o) for o in offsets)
+
+    def clean_max_attempts(self):
+        n = self.cleaned_data["max_attempts"]
+        if not 1 <= n <= 10:
+            raise forms.ValidationError(_("Max attempts must be between 1 and 10."))
+        return n
+
+
 class NewUserForm(forms.Form):
     username = forms.CharField(max_length=150)
     email = forms.EmailField()

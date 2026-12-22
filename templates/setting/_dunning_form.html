@@ -1,0 +1,25 @@
+{% load i18n %}
+<form id="dunning-form" method="post" hx-post="{% url 'setting:dunning_settings' %}" hx-swap="none" class="space-y-4">
+    {% csrf_token %}
+    <label class="flex items-center justify-between gap-4 p-4 bg-dark3 rounded-xl border border-g/5">
+        <span class="text-sm">
+            <span class="font-bold block">{% trans "Payment reminders (dunning)" %}</span>
+            <span class="text-xs text-muted">{% trans "Automatically email customers about unpaid invoices. After the final reminder the subscription becomes past due." %}</span>
+        </span>
+        <input type="checkbox" name="enabled" class="toggle toggle-success" {% if dunning_form.enabled.value %}checked{% endif %}>
+    </label>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+            <label class="text-sm font-medium text-muted px-1" for="id_dunning_schedule">{% trans "Reminder schedule (days from due date)" %}</label>
+            <input type="text" name="schedule" id="id_dunning_schedule" dir="ltr" value="{{ dunning_form.schedule.value|default:'-3,1,7,14' }}" aria-describedby="dunning_schedule_hint" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+            <p id="dunning_schedule_hint" class="text-xs text-muted px-1">{% trans "Negative = before the due date. Example: -3,1,7,14" %}</p>
+            {% for e in dunning_form.schedule.errors %}<span role="alert" class="block text-red-400 text-xs px-1">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="space-y-2">
+            <label class="text-sm font-medium text-muted px-1" for="id_dunning_max">{% trans "Maximum attempts" %}</label>
+            <input type="number" min="1" max="10" name="max_attempts" id="id_dunning_max" value="{{ dunning_form.max_attempts.value|default:4 }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 transition-all outline-none">
+            {% for e in dunning_form.max_attempts.errors %}<span role="alert" class="block text-red-400 text-xs px-1">{{ e }}</span>{% endfor %}
+        </div>
+    </div>
+    <button type="submit" class="w-full btn bg-g hover:bg-g2 text-dark font-bold border-none rounded-xl">{% trans "Save changes" %}</button>
+</form>
