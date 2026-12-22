@@ -170,3 +170,41 @@ def export_revenue_csv(request):
         metadata={"report": "revenue_metrics", "rows": len(report["months"])},
     )
     return resp
+
+
+def _ar_log(request, org, report, action):
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "ar_aging", "action": action,
+                  "filters": {"as_of": report["as_of"].isoformat()},
+                  "rows": sum(len(t["rows"]) for t in report["tables"])},
+    )
+
+
+@require_permission("billing.view")
+def ar_aging_view(request):
+    from .ar_aging import build_ar_aging, parse_as_of
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    report = build_ar_aging(org, parse_as_of(request.GET.get("as_of")))
+    _ar_log(request, org, report, "view")
+    return render(request, "dashboard/ar_aging.html", {"report": report})
+
+
+@require_permission("billing.view")
+def export_ar_aging_csv(request):
+    from django.http import HttpResponse
+    from .ar_aging import build_ar_aging, parse_as_of, write_ar_csv
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    report = build_ar_aging(org, parse_as_of(request.GET.get("as_of")))
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="ar-aging.csv"'
+    write_ar_csv(resp, report)
+    _ar_log(request, org, report, "export")
+    return resp

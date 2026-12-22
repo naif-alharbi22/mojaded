@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Accounts receivable aging" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "Accounts receivable aging" %}</h1>
+  <a href="{% url 'reports:export_ar_aging' %}?as_of={{ report.as_of|date:'Y-m-d' }}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-4">{% blocktrans with d=report.as_of|date:"Y-m-d" %}Outstanding balance of open invoices by days past due date, as of {{ d }}. Net of credit notes and payments.{% endblocktrans %}</p>
+<form method="get" class="flex flex-wrap items-center gap-2 mb-6">
+  <label for="as_of" class="text-sm text-muted">{% trans "As of" %}</label>
+  <input type="date" id="as_of" name="as_of" value="{{ report.as_of|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  <button type="submit" class="px-3 py-1 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Apply" %}</button>
+</form>
+
+{% for t in report.tables %}
+<div class="bg-dark3 shadow rounded-lg p-4 mb-6 overflow-x-auto" data-testid="ar-table-{{ t.currency }}">
+  <h2 class="text-lg font-semibold mb-3">{% blocktrans with c=t.currency %}Amounts in {{ c }}{% endblocktrans %}</h2>
+  <table class="w-full text-sm text-start">
+    <caption class="sr-only">{% blocktrans with c=t.currency %}Amounts in {{ c }}{% endblocktrans %}</caption>
+    <thead><tr class="text-muted">
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Customer" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Current" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% blocktrans %}<bdi>1-30</bdi> days{% endblocktrans %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% blocktrans %}<bdi>31-60</bdi> days{% endblocktrans %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% blocktrans %}<bdi>61-90</bdi> days{% endblocktrans %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% blocktrans %}<bdi>90+</bdi> days{% endblocktrans %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Total" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in t.rows %}
+      <tr class="border-b border-white/5">
+        <th scope="row" class="py-2 pe-4 text-start font-normal">{{ r.customer|default:"—" }}</th>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.buckets.current|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.buckets.1_30|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.buckets.31_60|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.buckets.61_90|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.buckets.90_plus|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.total|floatformat:"2g" }}</bdi></td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="font-bold border-t border-white/20">
+      <th scope="row" class="py-2 pe-4 text-start">{% trans "Total" %}</th>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ t.totals.current|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ t.totals.1_30|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ t.totals.31_60|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ t.totals.61_90|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ t.totals.90_plus|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ t.total|floatformat:"2g" }}</bdi></td>
+    </tr></tfoot>
+  </table>
+</div>
+{% empty %}
+<p class="text-muted">{% trans "No outstanding receivables." %}</p>
+{% endfor %}
+{% endblock %}

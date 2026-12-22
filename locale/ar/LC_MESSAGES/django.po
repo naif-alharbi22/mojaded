@@ -1826,3 +1826,39 @@ msgid ""
 msgstr ""
 "المبالغ صافية بدون ضريبة القيمة المضافة، بعملة %(c)s. تُستثنى الاشتراكات "
 "التجريبية والملغاة والمنتهية. لا تؤثر الإشعارات الدائنة على MRR."
+
+msgid "AR aging"
+msgstr "أعمار الذمم"
+
+msgid "Accounts receivable aging"
+msgstr "أعمار الذمم المدينة"
+
+msgid "Outstanding balance of open invoices by days past due date, as of %(d)s. Net of credit notes and payments."
+msgstr "الرصيد المستحق للفواتير المفتوحة حسب أيام التأخر عن تاريخ الاستحقاق، حتى %(d)s. صافي بعد الإشعارات الدائنة والمدفوعات."
+
+msgid "As of"
+msgstr "حتى تاريخ"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Amounts in %(c)s"
+msgstr "المبالغ بعملة %(c)s"
+
+msgid "Current"
+msgstr "غير متأخر"
+
+msgid "No outstanding receivables."
+msgstr "لا توجد ذمم مدينة مستحقة."
+
+msgid "<bdi>1-30</bdi> days"
+msgstr "<bdi>1-30</bdi> يومًا"
+
+msgid "<bdi>31-60</bdi> days"
+msgstr "<bdi>31-60</bdi> يومًا"
+
+msgid "<bdi>61-90</bdi> days"
+msgstr "<bdi>61-90</bdi> يومًا"
+
+msgid "<bdi>90+</bdi> days"
+msgstr "<bdi>90+</bdi> يومًا"
