@@ -1,0 +1,8 @@
+{% load i18n %}
+{# Shared audit row cells; all values auto-escaped. Expects `log`. #}
+<td data-label="{% trans "Action" %}">{{ log.get_action_display }}</td>
+<td data-label="{% trans "Actor" %}">{{ log.actor_name|default:"—" }}</td>
+<td data-label="{% trans "Changes" %}" class="text-xs">
+  {% for field, before, after in log.changes %}<div>{% if field %}<span class="text-muted">{{ field }}:</span> {% endif %}<bdi>{{ before|default:"—" }}</bdi> → <bdi>{{ after|default:"—" }}</bdi></div>{% endfor %}
+  {% if log.details %}<div class="text-muted break-words">{{ log.details }}</div>{% endif %}
+</td>

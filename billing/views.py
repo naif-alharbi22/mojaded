@@ -533,12 +533,9 @@ def _invoice_for_detail(request, invoice_id):
 
 @require_permission("billing.view")
 def invoice_detail(request, invoice_id):
-    from activity.models import ActivityLog
     invoice = _invoice_for_detail(request, invoice_id)
-    logs = ActivityLog.objects.filter(
-        org_id=request.organization.pk, entity_type=ActivityLog.EntityType.INVOICE,
-        entity_id=_uuid_for(invoice.pk),
-    ).select_related("user")[:50]
+    from activity import audit
+    logs = audit.decorate(audit.invoice_trail(request.organization, invoice)[:100])
     return render(request, "billing/detail.html", {
         "invoice": invoice,
         "org": request.organization,
