@@ -208,3 +208,53 @@ def export_ar_aging_csv(request):
     write_ar_csv(resp, report)
     _ar_log(request, org, report, "export")
     return resp
+
+
+def _vat_log(request, org, report, kind, action):
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "vat_summary", "action": action,
+                  "filters": {"period": kind, "start": report["start"].isoformat(),
+                              "end": report["end"].isoformat()},
+                  "rows": len(report["rows"])},
+    )
+
+
+@require_permission("billing.view")
+def vat_summary_view(request):
+    from django.utils import timezone
+
+    from .vat_summary import build_vat_summary, resolve_period_checked
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    kind, start, end, valid = resolve_period_checked(request.GET)
+    report = build_vat_summary(org, start, end)
+    _vat_log(request, org, report, kind, "view")
+    year_now = timezone.localdate().year
+    return render(request, "dashboard/vat_summary.html", {
+        "report": report, "kind": kind, "valid": valid,
+        "month_value": start.strftime("%Y-%m") if kind == "month" else "",
+        "quarter_year": start.year if kind == "quarter" else year_now,
+        "quarter_num": (start.month - 1) // 3 + 1,
+        "years": range(year_now + 1, year_now - 8, -1),
+        "quarters": (1, 2, 3, 4)})
+
+
+@require_permission("billing.view")
+def export_vat_summary_csv(request):
+    from django.http import HttpResponse
+    from .vat_summary import build_vat_summary, resolve_period, write_vat_csv
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    kind, start, end = resolve_period(request.GET)
+    report = build_vat_summary(org, start, end)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="vat-summary.csv"'
+    write_vat_csv(resp, report)
+    _vat_log(request, org, report, kind, "export")
+    return resp
