@@ -49,6 +49,7 @@
     groups.forEach(function (g) {
       var on = g.getAttribute("data-period-fields") === sel.value;
       g.hidden = !on;
+      g.style.display = on ? "" : "none";
       g.querySelectorAll("input,select").forEach(function (el) { el.disabled = !on; });
     });
   }
