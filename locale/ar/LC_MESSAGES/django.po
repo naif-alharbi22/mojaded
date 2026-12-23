@@ -1924,3 +1924,44 @@ msgstr "الفترة غير صالحة، يتم عرض الشهر الحالي."
 
 msgid "Year"
 msgstr "السنة"
+
+msgid "Invoice audit trail"
+msgstr "سجل تدقيق الفواتير"
+
+msgid "Activity"
+msgstr "النشاط"
+
+msgid ""
+"Read-only record of invoice actions. Times are shown in the organization "
+"time zone."
+msgstr "سجل للقراءة فقط لإجراءات الفواتير. تُعرض الأوقات بتوقيت المنشأة."
+
+msgid "Action"
+msgstr "الإجراء"
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Invoice number"
+msgstr "رقم الفاتورة"
+
+msgid "Actor"
+msgstr "المنفّذ"
+
+msgid "Changes"
+msgstr "التغييرات"
+
+msgid "No audit entries match."
+msgstr "لا توجد سجلات مطابقة."
+
+msgid "Pagination"
+msgstr "التنقل بين الصفحات"
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "Page %(n)s of %(total)s"
+msgstr "صفحة %(n)s من %(total)s"

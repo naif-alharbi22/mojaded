@@ -124,12 +124,15 @@
         <div class="inline-block bg-white p-2 rounded [&_svg]:w-40 [&_svg]:h-40">{{ qr_svg|safe }}</div>
     </section>
     <section class="rounded-box border border-g/10 bg-dark3 p-4">
-        <h2 class="font-bold mb-2">{% trans "Activity log" %}</h2>
-        <ul class="text-sm space-y-1 max-h-64 overflow-y-auto">
+        <h2 class="font-bold mb-2">{% trans "Activity" %}</h2>
+        <div class="max-h-64 overflow-y-auto"><table class="table table-sm table-cards" id="table-invoice-activity"><tbody>
             {% for log in logs %}
-            <li class="flex justify-between gap-2"><span>{{ log.get_action_display }}{% if log.user %} · {{ log.user.get_full_name|default:log.user.username }}{% endif %}</span><span class="text-xs text-muted"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i" }}</bdi></span></li>
-            {% empty %}<li class="text-muted">{% trans "No activity yet." %}</li>{% endfor %}
-        </ul>
+            <tr>
+                <th data-label="{% trans "Time" %}" data-primary class="font-normal"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i" }}</bdi></th>
+                {% include "components/_audit_rows.html" %}
+            </tr>
+            {% empty %}<tr><td class="text-muted">{% trans "No activity yet." %}</td></tr>{% endfor %}
+        </tbody></table></div>
     </section>
 </div>
 </div>

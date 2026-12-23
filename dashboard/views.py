@@ -258,3 +258,66 @@ def export_vat_summary_csv(request):
     write_vat_csv(resp, report)
     _vat_log(request, org, report, kind, "export")
     return resp
+
+
+def _audit_forbidden(request):
+    from django.shortcuts import render as _render
+    return _render(request, "access_denied.html", {
+        "permission": "billing.credit",
+        "message": _("You do not have permission to perform this action")}, status=403)
+
+
+def _audit_guard(view):
+    """Audit trail is restricted to roles holding billing.credit (admin/finance); real 403."""
+    from functools import wraps
+
+    from accounts.permissions import has_permission
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.organization is None or not has_permission(request.user, "billing.credit"):
+            return _audit_forbidden(request)
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+@_audit_guard
+def audit_view(request):
+    from django.core.paginator import Paginator
+    from django.contrib.auth import get_user_model
+
+    from activity import audit
+    org = request.organization
+    f = audit.parse_filters(request.GET)
+    page = Paginator(audit.audit_queryset(org, f), 25).get_page(request.GET.get("page"))
+    page.object_list = audit.decorate(page.object_list)
+    query = request.GET.copy()
+    query.pop("page", None)
+    return render(request, "dashboard/audit.html", {
+        "page": page, "f": f, "query": query.urlencode(),
+        "actions": [(a.value, a.label) for a in audit.INVOICE_ACTIONS],
+        "actors": get_user_model().objects.filter(organization=org).order_by("username"),
+    })
+
+
+@_audit_guard
+def export_audit_csv(request):
+    from django.http import HttpResponse
+
+    from activity import audit
+    from activity.services import ActivityLogService
+    from .reports import write_csv
+    org = request.organization
+    f = audit.parse_filters(request.GET)
+    qs = audit.audit_queryset(org, f)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="invoice-audit.csv"'
+    write_csv(resp, audit.CSV_HEADER, audit.csv_rows(qs.iterator()))
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "invoice_audit", "filters": {
+            k: str(v) for k, v in f.items() if v}},
+    )
+    return resp

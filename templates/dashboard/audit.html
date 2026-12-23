@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Invoice audit trail" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "Invoice audit trail" %}</h1>
+  <a href="{% url 'reports:export_audit' %}{% if query %}?{{ query }}{% endif %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-4">{% trans "Read-only record of invoice actions. Times are shown in the organization time zone." %}</p>
+
+<form method="get" class="flex flex-wrap items-end gap-3 mb-6">
+  <div><label for="date_from" class="block text-xs text-muted">{% trans "From" %}</label>
+    <input type="date" id="date_from" name="date_from" value="{{ f.date_from|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm"></div>
+  <div><label for="date_to" class="block text-xs text-muted">{% trans "To" %}</label>
+    <input type="date" id="date_to" name="date_to" value="{{ f.date_to|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm"></div>
+  <div><label for="action" class="block text-xs text-muted">{% trans "Action" %}</label>
+    <select id="action" name="action" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm">
+      <option value="">{% trans "All" %}</option>
+      {% for value, label in actions %}<option value="{{ value }}" {% if f.action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+  <div><label for="invoice" class="block text-xs text-muted">{% trans "Invoice number" %}</label>
+    <input type="text" id="invoice" name="invoice" value="{{ f.invoice }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm"></div>
+  <div><label for="actor" class="block text-xs text-muted">{% trans "Actor" %}</label>
+    <select id="actor" name="actor" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm">
+      <option value="">{% trans "All" %}</option>
+      {% for u in actors %}<option value="{{ u.pk }}" {% if f.actor == u.pk %}selected{% endif %}>{{ u.get_full_name|default:u.username }}</option>{% endfor %}
+    </select></div>
+  <button type="submit" class="px-3 py-1 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Apply" %}</button>
+</form>
+
+<div class="rounded-box border border-g/10 bg-dark3">
+  <table class="table table-sm table-cards" id="table-audit">
+    <thead><tr>
+      <th>{% trans "Time" %}</th><th>{% trans "Invoice" %}</th><th>{% trans "Action" %}</th>
+      <th>{% trans "Actor" %}</th><th>{% trans "Changes" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for log in page.object_list %}
+      <tr>
+        <th data-label="{% trans "Time" %}" data-primary class="font-normal"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i:s" }}</bdi></th>
+        <td data-label="{% trans "Invoice" %}"><bdi>{{ log.invoice_number|default:"—" }}</bdi></td>
+        {% include "components/_audit_rows.html" %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-muted">{% trans "No audit entries match." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="flex items-center justify-between gap-3 mt-4 text-sm" aria-label="{% trans "Pagination" %}">
+  {% if page.has_previous %}<a class="link" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+  <span class="text-muted">{% blocktrans with n=page.number total=page.paginator.num_pages %}Page {{ n }} of {{ total }}{% endblocktrans %}</span>
+  {% if page.has_next %}<a class="link" href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page.next_page_number }}">{% trans "Next" %}</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
