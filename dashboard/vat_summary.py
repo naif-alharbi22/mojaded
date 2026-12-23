@@ -36,29 +36,41 @@ def _date(raw):
 
 def resolve_period(params, today=None):
     """Return (kind, start, end) inclusive. Falls back to the current month."""
+    return resolve_period_checked(params, today)[:3]
+
+
+def resolve_period_checked(params, today=None):
+    """Like resolve_period but returns (kind, start, end, valid).
+
+    ``valid`` is False only when the caller supplied a period that could not
+    be parsed and the current month was used instead.
+    """
     today = today or timezone.localdate()
     kind = params.get("period", "month")
     value = params.get("value", "")
     try:
         if kind == "quarter":
+            if not value and params.get("year") and params.get("quarter"):
+                value = "%s-Q%s" % (params["year"], params["quarter"])
             y, q = value.split("-Q")
             y, q = int(y), int(q)
             if not 1 <= q <= 4 or not 1 <= y <= 9998:
                 raise ValueError
             m = 3 * (q - 1) + 1
-            return "quarter", date(y, m, 1), date(y, m + 2, calendar.monthrange(y, m + 2)[1])
+            return "quarter", date(y, m, 1), date(y, m + 2, calendar.monthrange(y, m + 2)[1]), True
         if kind == "custom":
             s, e = _date(params.get("start")), _date(params.get("end"))
             if s and e and s <= e:
-                return "custom", s, e
+                return "custom", s, e, True
             raise ValueError
         if kind == "month" and value:
             y, m = (int(x) for x in value.split("-"))
-            return "month", date(y, m, 1), date(y, m, calendar.monthrange(y, m)[1])
+            return "month", date(y, m, 1), date(y, m, calendar.monthrange(y, m)[1]), True
     except (ValueError, TypeError):
         pass
+    supplied = "period" in params and not (kind == "month" and not value)
     return "month", today.replace(day=1), today.replace(
-        day=calendar.monthrange(today.year, today.month)[1])
+        day=calendar.monthrange(today.year, today.month)[1]), not supplied
 
 
 def _blank():

@@ -132,3 +132,23 @@ def test_languages(client, lang, marker):
     client.cookies["django_language"] = lang
     resp = client.get("/reports/vat/", HTTP_ACCEPT_LANGUAGE=lang)
     assert resp.status_code == 200 and marker in resp.content.decode()
+
+
+def test_invalid_period_notice(client):
+    org, owner = make_org("vinv")
+    client.force_login(owner)
+    bad = client.get("/reports/vat/?period=quarter&value=2026-Q9").content.decode()
+    assert 'role="status"' in bad and "Invalid period" in bad
+    bad_custom = client.get("/reports/vat/?period=custom&start=2026-02-01&end=2026-01-01").content.decode()
+    assert 'role="status"' in bad_custom
+    for ok in ("/reports/vat/", "/reports/vat/?period=month&value=2026-06",
+               "/reports/vat/?period=quarter&year=2026&quarter=2"):
+        assert "Invalid period" not in client.get(ok).content.decode()
+
+
+def test_quarter_selects_and_period_fields(client):
+    org, owner = make_org("vq")
+    client.force_login(owner)
+    html = client.get("/reports/vat/?period=quarter&year=2026&quarter=2").content.decode()
+    assert 'type="month"' in html and 'name="quarter"' in html and 'data-period-fields="custom"' in html
+    assert resolve_period({"period": "quarter", "year": "2026", "quarter": "2"})[1:] == (date(2026, 4, 1), date(2026, 6, 30))

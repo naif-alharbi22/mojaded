@@ -1918,3 +1918,9 @@ msgstr "صافي الضريبة المستحقة"
 
 msgid "No invoices or credit notes in this period."
 msgstr "لا توجد فواتير أو إشعارات دائنة في هذه الفترة."
+
+msgid "Invalid period, showing current month."
+msgstr "الفترة غير صالحة، يتم عرض الشهر الحالي."
+
+msgid "Year"
+msgstr "السنة"

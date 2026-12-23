@@ -225,15 +225,23 @@ def _vat_log(request, org, report, kind, action):
 
 @require_permission("billing.view")
 def vat_summary_view(request):
-    from .vat_summary import build_vat_summary, resolve_period
+    from django.utils import timezone
+
+    from .vat_summary import build_vat_summary, resolve_period_checked
     org = request.organization
     if org is None:
         return permission_denied_response(request, "billing.view")
-    kind, start, end = resolve_period(request.GET)
+    kind, start, end, valid = resolve_period_checked(request.GET)
     report = build_vat_summary(org, start, end)
     _vat_log(request, org, report, kind, "view")
+    year_now = timezone.localdate().year
     return render(request, "dashboard/vat_summary.html", {
-        "report": report, "kind": kind, "value": request.GET.get("value", "")})
+        "report": report, "kind": kind, "valid": valid,
+        "month_value": start.strftime("%Y-%m") if kind == "month" else "",
+        "quarter_year": start.year if kind == "quarter" else year_now,
+        "quarter_num": (start.month - 1) // 3 + 1,
+        "years": range(year_now + 1, year_now - 8, -1),
+        "quarters": (1, 2, 3, 4)})
 
 
 @require_permission("billing.view")
