@@ -1833,8 +1833,12 @@ msgstr "أعمار الذمم"
 msgid "Accounts receivable aging"
 msgstr "أعمار الذمم المدينة"
 
-msgid "Outstanding balance of open invoices by days past due date, as of %(d)s. Net of credit notes and payments."
-msgstr "الرصيد المستحق للفواتير المفتوحة حسب أيام التأخر عن تاريخ الاستحقاق، حتى %(d)s. صافي بعد الإشعارات الدائنة والمدفوعات."
+msgid ""
+"Outstanding balance of open invoices by days past due date, as of %(d)s. Net"
+" of credit notes and payments."
+msgstr ""
+"الرصيد المستحق للفواتير المفتوحة حسب أيام التأخر عن تاريخ الاستحقاق، حتى "
+"%(d)s. صافي بعد الإشعارات الدائنة والمدفوعات."
 
 msgid "As of"
 msgstr "حتى تاريخ"
@@ -1862,3 +1866,55 @@ msgstr "<bdi>61-90</bdi> يومًا"
 
 msgid "<bdi>90+</bdi> days"
 msgstr "<bdi>90+</bdi> يومًا"
+
+msgid "VAT summary"
+msgstr "ملخص ضريبة القيمة المضافة"
+
+msgid ""
+"Output VAT on invoices issued from %(s)s to %(e)s, less VAT on credit notes "
+"issued in the same period."
+msgstr ""
+"ضريبة المخرجات على الفواتير الصادرة من %(s)s إلى %(e)s، مخصومًا منها ضريبة "
+"الإشعارات الدائنة الصادرة في الفترة نفسها."
+
+msgid "Period"
+msgstr "الفترة"
+
+msgid "Month"
+msgstr "شهر"
+
+msgid "Quarter"
+msgstr "ربع سنة"
+
+msgid "Custom range"
+msgstr "نطاق مخصص"
+
+msgid "Month (YYYY-MM) or quarter (YYYY-Q1)"
+msgstr "الشهر (YYYY-MM) أو الربع (YYYY-Q1)"
+
+msgid "From"
+msgstr "من"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Taxable sales"
+msgstr "المبيعات الخاضعة للضريبة"
+
+msgid "Output VAT"
+msgstr "ضريبة المخرجات"
+
+msgid "Credit notes taxable"
+msgstr "المبلغ الخاضع في الإشعارات الدائنة"
+
+msgid "Credit notes VAT"
+msgstr "ضريبة الإشعارات الدائنة"
+
+msgid "Net taxable"
+msgstr "صافي الخاضع للضريبة"
+
+msgid "Net VAT payable"
+msgstr "صافي الضريبة المستحقة"
+
+msgid "No invoices or credit notes in this period."
+msgstr "لا توجد فواتير أو إشعارات دائنة في هذه الفترة."

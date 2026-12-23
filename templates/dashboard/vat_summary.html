@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "VAT summary" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "VAT summary" %}</h1>
+  <a href="{% url 'reports:export_vat_summary' %}?period={{ kind }}&amp;value={{ value|urlencode }}&amp;start={{ report.start|date:'Y-m-d' }}&amp;end={{ report.end|date:'Y-m-d' }}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-4">{% blocktrans with s=report.start|date:"Y-m-d" e=report.end|date:"Y-m-d" %}Output VAT on invoices issued from {{ s }} to {{ e }}, less VAT on credit notes issued in the same period.{% endblocktrans %}</p>
+<form method="get" class="flex flex-wrap items-end gap-2 mb-6">
+  <label for="period" class="text-sm text-muted">{% trans "Period" %}</label>
+  <select id="period" name="period" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+    <option value="month" {% if kind == "month" %}selected{% endif %}>{% trans "Month" %}</option>
+    <option value="quarter" {% if kind == "quarter" %}selected{% endif %}>{% trans "Quarter" %}</option>
+    <option value="custom" {% if kind == "custom" %}selected{% endif %}>{% trans "Custom range" %}</option>
+  </select>
+  <label for="value" class="text-sm text-muted">{% trans "Month (YYYY-MM) or quarter (YYYY-Q1)" %}</label>
+  <input type="text" id="value" name="value" value="{{ value }}" placeholder="2026-06 / 2026-Q2" dir="ltr" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  <label for="start" class="text-sm text-muted">{% trans "From" %}</label>
+  <input type="date" id="start" name="start" value="{{ report.start|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  <label for="end" class="text-sm text-muted">{% trans "To" %}</label>
+  <input type="date" id="end" name="end" value="{{ report.end|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  <button type="submit" class="px-3 py-1 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Apply" %}</button>
+</form>
+
+<div class="bg-dark3 shadow rounded-lg p-4 mb-6 overflow-x-auto" data-testid="vat-table">
+  <h2 class="text-lg font-semibold mb-3">{% blocktrans with c=report.currency %}Amounts in {{ c }}{% endblocktrans %}</h2>
+  <table class="w-full text-sm text-start">
+    <caption class="sr-only">{% trans "VAT summary" %}</caption>
+    <thead><tr class="text-muted">
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "VAT rate" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Taxable sales" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Output VAT" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Credit notes taxable" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Credit notes VAT" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Net taxable" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Net VAT payable" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in report.rows %}
+      <tr class="border-b border-white/5">
+        <th scope="row" class="py-2 pe-4 text-start font-normal"><bdi>{{ r.rate|floatformat:"2" }}%</bdi></th>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.inv_taxable|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.inv_vat|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.cn_taxable|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.cn_vat|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.net_taxable|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.net_vat|floatformat:"2g" }}</bdi></td></tr>
+    {% empty %}
+      <tr><td colspan="7" class="py-2 text-muted">{% trans "No invoices or credit notes in this period." %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="font-bold border-t border-white/20">
+      <th scope="row" class="py-2 pe-4 text-start">{% trans "Total" %}</th>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ report.totals.inv_taxable|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ report.totals.inv_vat|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ report.totals.cn_taxable|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ report.totals.cn_vat|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ report.totals.net_taxable|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums" data-testid="net-vat"><bdi>{{ report.totals.net_vat|floatformat:"2g" }}</bdi></td>
+    </tr></tfoot>
+  </table>
+</div>
+{% endblock %}
