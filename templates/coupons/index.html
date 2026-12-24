@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load partials %}
+{% load perms %}
+
+{% block title %}{% trans "Coupons" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+    <h1 class="text-2xl font-bold">{% trans "Coupons" %}</h1>
+    <div class="flex items-center gap-2">
+        <form id="filters" method="get" hx-get="{% url 'subscriptions:coupons' %}"
+            hx-trigger="input delay:500ms from:input[name='search'], keyup[key=='Enter']"
+            hx-target="#tbody" hx-swap="innerHTML" class="flex items-center gap-2">
+            <input type="search" placeholder="{% trans 'Search...' %}" name="search" value="{{ search }}"
+                aria-label="{% trans 'Search...' %}"
+                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-64" />
+        </form>
+        {% has_perm "coupons.create" as can_create_coupon %}
+        {% if can_create_coupon %}
+        <button class="px-5 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 transition-all flex items-center gap-2"
+            hx-get="{% url 'subscriptions:new_coupon' %}" hx-target="#main-content" hx-swap="beforeend">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            {% trans "Add coupon" %}
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
+    <table class="table table-cards" id="table-coupons">
+        <thead>
+            <tr>
+                <th>{% trans "Code" %}</th>
+                <th>{% trans "Discount" %}</th>
+                <th>{% trans "Duration" %}</th>
+                <th>{% trans "Validity" %}</th>
+                <th>{% trans "Redemptions" %}</th>
+                <th>{% trans "Status" %}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody class="table-body" id="tbody" hx-trigger="refresh from:body"
+               hx-get="{% url 'subscriptions:coupons' %}" hx-target="this" hx-swap="innerHTML" hx-include="#filters">
+        {% partialdef content %}
+            {% for coupon in coupons %}
+            <tr>
+                <td data-label="{% trans 'Code' %}" data-primary><bdi dir="ltr" class="font-mono">{{ coupon.code }}</bdi></td>
+                <td data-label="{% trans 'Discount' %}"><bdi dir="ltr">{% if coupon.discount_type == "percent" %}{{ coupon.value|floatformat:"-2" }}%{% else %}{{ coupon.value|floatformat:2 }} {% trans "SAR" %}{% endif %}</bdi></td>
+                <td data-label="{% trans 'Duration' %}">
+                    {% if coupon.duration == "once" %}{% trans "Once" %}
+                    {% elif coupon.duration == "forever" %}{% trans "Forever" %}
+                    {% else %}{% blocktrans with n=coupon.duration_cycles %}{{ n }} billing cycles{% endblocktrans %}{% endif %}
+                </td>
+                <td data-label="{% trans 'Validity' %}"><bdi dir="ltr">{{ coupon.valid_from|date:"Y-m-d"|default:"—" }} → {{ coupon.valid_until|date:"Y-m-d"|default:"—" }}</bdi></td>
+                <td data-label="{% trans 'Redemptions' %}"><bdi dir="ltr">{{ coupon.times_redeemed }}{% if coupon.max_redemptions %} / {{ coupon.max_redemptions }}{% endif %}</bdi></td>
+                <td data-label="{% trans 'Status' %}">
+                    {% if not coupon.is_active %}<span class="badge badge-ghost">{% trans "Inactive" %}</span>
+                    {% elif coupon.valid_until and coupon.valid_until < today %}<span class="badge badge-warning">{% trans "Expired" %}</span>
+                    {% else %}<span class="badge badge-success">{% trans "Active" %}</span>{% endif %}
+                </td>
+                <td data-actions>
+                    {% has_perm "coupons.edit" as can_edit_coupon %}
+                    {% if can_edit_coupon and coupon.is_active %}
+                    <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10"
+                        hx-post="{% url 'subscriptions:deactivate_coupon' coupon.id %}"
+                        hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                        hx-confirm="{% trans 'Deactivate this coupon? It can no longer be applied to subscriptions.' %}"
+                        hx-swap="none" title="{% trans 'Deactivate' %}" aria-label="{% trans 'Deactivate' %}">
+                        <i data-lucide="ban" class="w-4 h-4"></i>
+                    </button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center py-4">{% trans "No coupons yet." %}</td></tr>
+            {% endfor %}
+        {% endpartialdef %}{% partial content %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

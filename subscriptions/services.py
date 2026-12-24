@@ -5,6 +5,7 @@ from dateutil.relativedelta import relativedelta
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from activity.models import ActivityLog
 from activity.services import ActivityLogService
@@ -332,38 +333,164 @@ class CouponError(SubscriptionError):
     pass
 
 
+def _coupon_log(coupon, user, action, **meta):
+    return ActivityLogService.log(
+        org_id=coupon.organization_id, action=action,
+        entity_type=ActivityLog.EntityType.COUPON, entity_id=coupon.pk,
+        user=user, metadata={"code": coupon.code, **meta},
+    )
+
+
+def coupon_snapshot(coupon):
+    return {
+        "code": coupon.code, "discount_type": coupon.discount_type,
+        "value": str(coupon.value), "duration": coupon.duration,
+        "duration_cycles": coupon.duration_cycles,
+        "max_redemptions": coupon.max_redemptions, "times_redeemed": coupon.times_redeemed,
+        "valid_from": str(coupon.valid_from) if coupon.valid_from else None,
+        "valid_until": str(coupon.valid_until) if coupon.valid_until else None,
+        "is_active": coupon.is_active,
+    }
+
+
+@transaction.atomic
+def create_coupon(organization, *, code, discount_type, value, duration="once",
+                  duration_cycles=None, max_redemptions=None, valid_from=None,
+                  valid_until=None, user=None):
+    code = (code or "").strip().upper()
+    if not code:
+        raise CouponError(gettext_noop("Coupon code is required"))
+    if len(code) > 50:
+        raise CouponError(gettext_noop("Coupon code is too long"))
+    if discount_type not in (Coupon.PERCENT, Coupon.FIXED):
+        raise CouponError(gettext_noop("Invalid discount type"))
+    try:
+        value = Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+    except Exception:
+        raise CouponError(gettext_noop("Invalid discount value"))
+    if not value.is_finite() or value <= 0:
+        raise CouponError(gettext_noop("Discount value must be greater than zero"))
+    if discount_type == Coupon.PERCENT and value > 100:
+        raise CouponError(gettext_noop("A percentage discount cannot exceed 100"))
+    if value >= Decimal("100000000"):
+        raise CouponError(gettext_noop("Invalid discount value"))
+    if duration not in (Coupon.ONCE, Coupon.REPEATING, Coupon.FOREVER):
+        raise CouponError(gettext_noop("Invalid coupon duration"))
+    if duration == Coupon.REPEATING:
+        if not duration_cycles or int(duration_cycles) < 1:
+            raise CouponError(gettext_noop("Repeating coupons need a number of billing cycles"))
+        duration_cycles = int(duration_cycles)
+    else:
+        duration_cycles = None
+    if max_redemptions is not None and int(max_redemptions) < 1:
+        raise CouponError(gettext_noop("Maximum redemptions must be at least 1"))
+    if valid_from and valid_until and valid_until < valid_from:
+        raise CouponError(gettext_noop("The end date cannot be before the start date"))
+    if Coupon.objects.for_org(organization).filter(code=code).exists():
+        raise CouponError(gettext_noop("A coupon with this code already exists"))
+    coupon = Coupon.objects.create(
+        organization=organization, code=code, discount_type=discount_type, value=value,
+        duration=duration, duration_cycles=duration_cycles,
+        max_redemptions=max_redemptions, valid_from=valid_from, valid_until=valid_until,
+    )
+    _coupon_log(coupon, user, ActivityLog.Action.CREATED, after=coupon_snapshot(coupon))
+    return coupon
+
+
+@transaction.atomic
+def deactivate_coupon(coupon, *, user=None):
+    """Coupons are never deleted. Deactivating blocks new applications; subscriptions that
+    already hold the coupon keep their remaining discounted cycles."""
+    coupon = Coupon.objects.select_for_update().get(pk=coupon.pk)
+    if not coupon.is_active:
+        raise CouponError(gettext_noop("Coupon is already inactive"))
+    before = coupon_snapshot(coupon)
+    coupon.is_active = False
+    coupon.save(update_fields=["is_active"])
+    _coupon_log(coupon, user, ActivityLog.Action.DEACTIVATED,
+                before=before, after=coupon_snapshot(coupon))
+    return coupon
+
+
 def validate_coupon(organization, code, *, today=None):
     """Return a usable Coupon of ``organization`` or raise CouponError."""
     today = today or timezone.localdate()
     coupon = Coupon.objects.for_org(organization).filter(
         code=(code or "").strip().upper()).first()
     if coupon is None:
-        raise CouponError("Invalid coupon code")
+        raise CouponError(gettext_noop("Invalid coupon code"))
     if not coupon.is_active:
-        raise CouponError("Coupon is not active")
+        raise CouponError(gettext_noop("Coupon is not active"))
     if coupon.valid_from and today < coupon.valid_from:
-        raise CouponError("Coupon is not valid yet")
+        raise CouponError(gettext_noop("Coupon is not valid yet"))
     if coupon.valid_until and today > coupon.valid_until:
-        raise CouponError("Coupon has expired")
+        raise CouponError(gettext_noop("Coupon has expired"))
     if coupon.max_redemptions is not None and coupon.times_redeemed >= coupon.max_redemptions:
-        raise CouponError("Coupon has reached its redemption limit")
+        raise CouponError(gettext_noop("Coupon has reached its redemption limit"))
     return coupon
 
 
 @transaction.atomic
 def apply_coupon(sub, code, *, user=None, today=None):
-    """Attach a coupon to the subscription; its discount applies to each invoice."""
+    """Attach a coupon to the subscription; its discount applies to the next invoices."""
+    Subscription.objects.select_for_update().get(pk=sub.pk)  # lock the row
+    sub.refresh_from_db(fields=["coupon", "coupon_cycles_used"])
     coupon = validate_coupon(sub.organization, code, today=today)
     # Re-check under a row lock so concurrent redemptions cannot exceed the cap.
     coupon = Coupon.objects.select_for_update().get(pk=coupon.pk)
     coupon = validate_coupon(sub.organization, coupon.code, today=today)
     if sub.coupon_id == coupon.id:
-        raise CouponError("Coupon already applied")
+        raise CouponError(gettext_noop("Coupon already applied"))
     if sub.coupon_id:
-        raise CouponError("Subscription already has a coupon")
+        raise CouponError(gettext_noop("Subscription already has a coupon"))
+    before = coupon_snapshot(coupon)
     Coupon.objects.filter(pk=coupon.pk).update(times_redeemed=F("times_redeemed") + 1)
     sub.coupon = coupon
-    sub.save(update_fields=["coupon", "updated_at"])
+    sub.coupon_cycles_used = 0
+    sub.save(update_fields=["coupon", "coupon_cycles_used", "updated_at"])
+    coupon.refresh_from_db()
     _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
         "coupon": {"old": None, "new": coupon.code}})
+    _coupon_log(coupon, user, ActivityLog.Action.APPLIED, subscription_id=sub.pk,
+                client_name=sub.customer.name, before=before, after=coupon_snapshot(coupon))
     return coupon
+
+
+@transaction.atomic
+def remove_coupon(sub, *, user=None, reason="removed"):
+    """Detach the coupon (future invoices are no longer discounted; issued ones stay)."""
+    Subscription.objects.select_for_update().get(pk=sub.pk)  # lock the row
+    sub.refresh_from_db(fields=["coupon", "coupon_cycles_used"])
+    coupon = sub.coupon
+    if coupon is None:
+        raise CouponError(gettext_noop("Subscription has no coupon"))
+    sub.coupon = None
+    sub.coupon_cycles_used = 0
+    sub.save(update_fields=["coupon", "coupon_cycles_used", "updated_at"])
+    _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
+        "coupon": {"old": coupon.code, "new": None}})
+    _coupon_log(coupon, user, ActivityLog.Action.REMOVED, subscription_id=sub.pk,
+                client_name=sub.customer.name, reason=reason)
+    return coupon
+
+
+def redeem_coupon_discount(sub, subtotal, *, user=None):
+    """Called while issuing an invoice. Returns ``(discount, coupon_code)`` and consumes one
+    discounted cycle; detaches the coupon once its duration is used up."""
+    coupon = sub.coupon
+    if coupon is None or not coupon.covers_cycle(sub.coupon_cycles_used):
+        return Decimal("0.00"), ""
+    discount = coupon.discount_for(subtotal)
+    if discount <= 0:
+        return Decimal("0.00"), ""
+    sub.coupon_cycles_used += 1
+    _coupon_log(coupon, user, ActivityLog.Action.REDEEMED, subscription_id=sub.pk,
+                client_name=sub.customer.name, discount=str(discount),
+                cycle=sub.coupon_cycles_used)
+    if not coupon.covers_cycle(sub.coupon_cycles_used):
+        sub.coupon = None
+        sub.coupon_cycles_used = 0
+        _coupon_log(coupon, user, ActivityLog.Action.REMOVED, subscription_id=sub.pk,
+                    client_name=sub.customer.name, reason="duration_ended")
+    sub.save(update_fields=["coupon", "coupon_cycles_used", "updated_at"])
+    return discount, coupon.code
