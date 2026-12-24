@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.shortcuts import render
 from django.utils import timezone
 from django.http import HttpResponse
@@ -13,6 +15,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils.translation import gettext as _
 from subscriptions import services
+from billing.services import SellerDetailsError
 
 
 def paywall(request):
@@ -230,6 +233,34 @@ def cancel_subscription_view(request, subscription_id):
 
 
 @require_permission("subscriptions.edit")
+def pause_subscription_view(request, subscription_id):
+    sub = _own_subscription(request, subscription_id, "subscriptions.edit")
+    if sub is None:
+        return permission_denied_response(request, "subscriptions.edit")
+    if request.method == "POST":
+        try:
+            if request.POST.get("action") == "resume":
+                _sub, invoice = services.resume_subscription(sub, user=request.user)
+                return toast_response(_("Subscription resumed"), type="success")
+            raw = request.POST.get("resume_date", "").strip()
+            resume_date = None
+            if raw:
+                try:
+                    resume_date = date.fromisoformat(raw)
+                except ValueError:
+                    return toast_response(_("Enter a valid date"), type="error")
+            services.pause_subscription(
+                sub, at_period_end=request.POST.get("when") == "period_end",
+                resume_date=resume_date, user=request.user)
+        except services.SubscriptionError as exc:
+            return toast_response(str(exc), type="error")
+        except SellerDetailsError as exc:
+            return toast_response(str(exc), type="error")
+        return toast_response(_("Subscription paused"), type="success")
+    return render(request, "subscription/pause_modal.html", {"subscription": sub})
+
+
+@require_permission("subscriptions.edit")
 def change_plan_view(request, subscription_id):
     sub = _own_subscription(request, subscription_id, "subscriptions.edit")
     if sub is None:
@@ -257,6 +288,6 @@ def apply_coupon_view(request, subscription_id):
         try:
             services.apply_coupon(sub, request.POST.get("code", ""), user=request.user)
         except services.SubscriptionError as exc:
-            return toast_response(_(str(exc)), type="error")
+            return toast_response(str(exc), type="error")
         return toast_response(_("Coupon applied"), type="success")
     return render(request, "subscription/coupon_modal.html", {"subscription": sub})

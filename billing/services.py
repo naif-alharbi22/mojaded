@@ -281,6 +281,9 @@ def _advance_subscription(invoice):
     # Adjustment/manual invoices (e.g. proration) must not advance the cycle.
     if subscription is None or invoice.invoice_type != "subscription":
         return
+    # Paying an old invoice must not reactivate or advance a paused subscription.
+    if subscription.status_id and subscription.status.name.lower() == "paused":
+        return
 
     statuses = SubscriptionStatus.objects.filter(name__iexact="active")
     active = (

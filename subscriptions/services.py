@@ -59,6 +59,10 @@ def cancel_subscription(sub, *, reason="", at_period_end=False, user=None):
     if _is_cancelled(sub):
         raise SubscriptionError("Subscription is already cancelled")
     sub.cancellation_reason = reason or ""
+    if sub.pause_at_period_end or sub.resume_date:
+        sub.pause_at_period_end = False
+        sub.resume_date = None
+        sub.save(update_fields=["pause_at_period_end", "resume_date"])
     if at_period_end:
         sub.cancel_at_period_end = True
         sub.save(update_fields=["cancel_at_period_end", "cancellation_reason", "updated_at"])
@@ -144,6 +148,8 @@ def change_plan(sub, new_plan, *, user=None, today=None):
         raise SubscriptionError("Subscription is already on this plan")
     if not sub.next_billing_date:
         raise SubscriptionError("Subscription has no billing period")
+    if is_paused(sub):
+        raise SubscriptionError("Cannot change the plan of a paused subscription")
 
     old_plan = sub.plan
     old_amount = sub.amount
@@ -173,6 +179,119 @@ def change_plan(sub, new_plan, *, user=None, today=None):
         "amount": {"old": str(old_amount), "new": str(new_plan.amount)},
     }, proration={"credit": str(credit), "charge": str(charge), "net": str(net)})
     return invoice, net
+
+
+# ── Pause & resume ────────────────────────────────────────────────────────
+def is_paused(sub):
+    return bool(sub.status and sub.status.name.lower() == "paused")
+
+
+def _status_name(sub):
+    return sub.status.name.lower() if sub.status_id else ""
+
+
+def _log_status(sub, user, old, new, **meta):
+    return _log(sub, user, ActivityLog.Action.STATUS_CHANGED,
+                changed_fields={"status": {"old": old, "new": new}}, **meta)
+
+
+@transaction.atomic
+def pause_subscription(sub, *, at_period_end=False, resume_date=None, user=None,
+                       today=None):
+    """Pause billing now, or schedule the pause for the next billing date.
+
+    While paused the renewal job creates no invoices. ``resume_date`` (optional)
+    makes the renewal job resume the subscription automatically.
+    """
+    today = today or timezone.localdate()
+    if _status_name(sub) != "active":
+        raise SubscriptionError("Only an active subscription can be paused")
+    if sub.cancel_at_period_end:
+        raise SubscriptionError("Remove the scheduled cancellation before pausing")
+    if sub.pause_at_period_end:
+        raise SubscriptionError("A pause is already scheduled")
+    effective = sub.next_billing_date if at_period_end else today
+    if at_period_end and not effective:
+        raise SubscriptionError("Subscription has no billing period")
+    if resume_date and resume_date <= effective:
+        raise SubscriptionError("Resume date must be after the pause date")
+    sub.resume_date = resume_date
+    if at_period_end:
+        sub.pause_at_period_end = True
+        sub.save(update_fields=["pause_at_period_end", "resume_date", "updated_at"])
+        _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
+            "pause_at_period_end": {"old": False, "new": True}},
+            effective_date=str(effective),
+            resume_date=str(resume_date) if resume_date else None)
+        return sub
+    _apply_pause(sub, user, effective)
+    return sub
+
+
+def _apply_pause(sub, user, effective):
+    old = _status_name(sub)
+    sub.status = _status("paused", sub.organization)
+    sub.pause_at_period_end = False
+    sub.paused_at = effective
+    sub.save(update_fields=["status", "pause_at_period_end", "paused_at",
+                            "resume_date", "updated_at"])
+    _log_status(sub, user, old, "paused", paused_at=str(effective),
+                resume_date=str(sub.resume_date) if sub.resume_date else None)
+
+
+def finalize_scheduled_pause(sub):
+    """Called by the renewal job when the period of a flagged subscription ends."""
+    _apply_pause(sub, None, sub.next_billing_date)
+    return sub
+
+
+def paused_credit(sub):
+    """Unused, already-billed part of the period that was interrupted by the pause."""
+    if not sub.paused_at or not sub.next_billing_date or sub.paused_at >= sub.next_billing_date:
+        return Decimal("0.00")
+    cycle = sub.plan.billing_cycle
+    credit, _, _ = compute_proration(
+        old_amount=sub.amount, old_cycle=cycle, new_amount=0, new_cycle=cycle,
+        period_end=sub.next_billing_date, today=sub.paused_at)
+    return credit
+
+
+@transaction.atomic
+def resume_subscription(sub, *, user=None, today=None):
+    """Resume now: a new period starts today and is invoiced immediately.
+
+    The unused part of the period that was already billed when the pause began
+    is credited against that invoice, so the paused interval is never billed
+    twice. Invoice numbering stays gapless (create_invoice allocates it).
+    Resuming an active subscription only clears a scheduled pause.
+    """
+    from billing.services import create_invoice
+
+    today = today or timezone.localdate()
+    if _status_name(sub) == "active" and sub.pause_at_period_end:
+        sub.pause_at_period_end = False
+        sub.resume_date = None
+        sub.save(update_fields=["pause_at_period_end", "resume_date", "updated_at"])
+        _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
+            "pause_at_period_end": {"old": True, "new": False}})
+        return sub, None
+    if not is_paused(sub):
+        raise SubscriptionError("Subscription is not paused")
+    credit = paused_credit(sub)
+    paused_at = sub.paused_at
+    sub.status = _status("active", sub.organization)
+    sub.next_billing_date = today
+    sub._schedule_snapshot = sub._schedule_values()
+    sub.paused_at = None
+    sub.resume_date = None
+    sub.credit_balance = (sub.credit_balance or Decimal("0")) + credit
+    sub.save(update_fields=["status", "next_billing_date", "paused_at", "resume_date",
+                            "credit_balance", "updated_at"])
+    invoice = create_invoice(sub, user)
+    _log_status(sub, user, "paused", "active", paused_at=str(paused_at),
+                resumed_on=str(today), proration_credit=str(credit),
+                invoice_id=invoice.pk)
+    return sub, invoice
 
 
 # ── Trials ────────────────────────────────────────────────────────────────

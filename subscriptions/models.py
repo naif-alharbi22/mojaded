@@ -109,6 +109,12 @@ class Subscription(models.Model):
     # Proration credit carried forward and applied to the next renewal invoice.
     credit_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     trial_end = models.DateField(null=True, blank=True)
+    # Pause: ``paused_at`` is the day billing stopped; ``resume_date`` the optional
+    # automatic resume day; ``pause_at_period_end`` schedules the pause for the
+    # next billing date.
+    paused_at = models.DateField(null=True, blank=True)
+    resume_date = models.DateField(null=True, blank=True)
+    pause_at_period_end = models.BooleanField(default=False)
     coupon = models.ForeignKey(
         "subscriptions.Coupon", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="subscriptions",
