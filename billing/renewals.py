@@ -6,7 +6,10 @@ from django.utils import timezone
 from billing.models import Invoice
 from billing.services import SellerDetailsError, change_invoice_status, create_invoice
 from subscriptions.models import Subscription, SubscriptionStatus
-from subscriptions.services import convert_trial, finalize_scheduled_cancellation
+from subscriptions.services import (
+    SubscriptionError, convert_trial, finalize_scheduled_cancellation,
+    finalize_scheduled_pause, resume_subscription,
+)
 
 GRACE_DAYS = 7
 PAST_DUE = "past_due"
@@ -55,9 +58,31 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
                     created += 1
                     converted += 1
 
+    resumed = 0
+    to_resume = Subscription.objects.filter(
+        status__name__iexact="paused", resume_date__lte=today).order_by("id")
+    for sub in to_resume:
+        try:
+            with transaction.atomic():
+                sub = Subscription.objects.select_for_update().get(pk=sub.pk)
+                if sub.status and sub.status.name.lower() == "paused":
+                    resume_subscription(sub, today=today)
+                    resumed += 1
+                    created += 1
+        except SellerDetailsError as exc:
+            from billing.views import log_seller_blocked
+            log_seller_blocked(sub.organization, None, str(exc))  # retried next run
+        except SubscriptionError:
+            continue
+
     for sub in due:
         with transaction.atomic():
             sub = Subscription.objects.select_for_update().get(pk=sub.pk)
+            if sub.status.name.lower() != "active":
+                continue  # changed (e.g. paused/resumed) since the query ran
+            if sub.pause_at_period_end:
+                finalize_scheduled_pause(sub)
+                continue
             if sub.cancel_at_period_end:
                 finalize_scheduled_cancellation(sub)
                 cancelled += 1
@@ -92,4 +117,4 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
 
     return {"invoices_created": created, "invoices_overdue": overdue,
             "subscriptions_cancelled": cancelled,
-            "trials_converted": converted}
+            "trials_converted": converted, "subscriptions_resumed": resumed}

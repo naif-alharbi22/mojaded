@@ -106,6 +106,10 @@
                             hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Apply coupon' %}" aria-label="{% trans 'Apply coupon' %}">
                             <i data-lucide="ticket" class="w-4 h-4"></i>
                         </button>
+                        <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:pause_subscription' subscription.id %}"
+                            hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Pause / resume' %}" aria-label="{% trans 'Pause / resume' %}">
+                            <i data-lucide="pause" class="w-4 h-4"></i>
+                        </button>
                         <button class="btn btn-ghost btn-sm" hx-get="{% url 'subscriptions:cancel_subscription' subscription.id %}"
                             hx-target="#main-content" hx-swap="beforeend" title="{% trans 'Cancel subscription' %}" aria-label="{% trans 'Cancel subscription' %}">
                             <i data-lucide="ban" class="w-4 h-4"></i>
