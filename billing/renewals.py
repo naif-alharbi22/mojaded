@@ -69,7 +69,9 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
             if not exists:
                 try:
                     create_invoice(sub)
-                except SellerDetailsError:
+                except SellerDetailsError as exc:
+                    from billing.views import log_seller_blocked
+                    log_seller_blocked(sub.organization, None, str(exc))
                     continue  # seller details missing: skip, retried once they are filled in
                 created += 1
 

@@ -1,10 +1,11 @@
 from django.db import models
+from common.validators import validate_saudi_vat
 from decimal import Decimal
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
-from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 
 def validate_timezone_name(value):
     import zoneinfo
@@ -47,7 +48,7 @@ class Organization(models.Model):
     )
     vat_number = models.CharField(
         max_length=15, blank=True,
-        validators=[RegexValidator(r"^3\d{13}3$", _("VAT number must be 15 digits starting and ending with 3"))],
+        validators=[validate_saudi_vat],
     )
     seller_name_ar = models.CharField(max_length=255, blank=True)
     commercial_registration = models.CharField(max_length=20, blank=True)

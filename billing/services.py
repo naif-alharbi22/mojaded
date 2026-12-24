@@ -89,11 +89,11 @@ class SellerDetailsError(PaymentError):
 
 
 def missing_seller_details(org):
-    import re
+    from common.validators import is_valid_saudi_vat
     missing = []
     if not (org.seller_name or "").strip():
         missing.append("seller_name")
-    if not re.fullmatch(r"3\d{13}3", org.vat_number or ""):
+    if not is_valid_saudi_vat(org.vat_number):
         missing.append("vat_number")
     return missing
 

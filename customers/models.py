@@ -1,4 +1,4 @@
-from django.core.validators import RegexValidator
+from common.validators import validate_saudi_vat
 from django.db import models
 from organizations.models import Organization
 from common.managers import TenantManager
@@ -18,7 +18,7 @@ class Customer(models.Model):
     # Buyer identity for ZATCA standard (B2B) invoices.
     vat_number = models.CharField(
         max_length=15, blank=True, default="",
-        validators=[RegexValidator(r"^3\d{13}3$", "VAT number must be 15 digits starting and ending with 3")],
+        validators=[validate_saudi_vat],
     )
     VAT_STANDARD, VAT_ZERO, VAT_EXEMPT = "standard", "zero_rated", "exempt"
     VAT_TREATMENTS = [(VAT_STANDARD, "Standard rate"), (VAT_ZERO, "Zero-rated"), (VAT_EXEMPT, "Exempt")]
