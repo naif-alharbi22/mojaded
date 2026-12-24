@@ -8,8 +8,8 @@ from django.views.decorators.http import require_http_methods
 from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from customers.models import Customer
-from subscriptions.forms import NewSubscriptionForm, PlanForm
-from subscriptions.models import Plan, Subscription, SubscriptionStatus
+from subscriptions.forms import CouponForm, NewSubscriptionForm, PlanForm
+from subscriptions.models import Coupon, Plan, Subscription, SubscriptionStatus
 from activity.services import ActivityLogService
 from django.db import transaction
 from django.db.models import Q
@@ -286,8 +286,55 @@ def apply_coupon_view(request, subscription_id):
         return permission_denied_response(request, "subscriptions.edit")
     if request.method == "POST":
         try:
+            if request.POST.get("remove"):
+                services.remove_coupon(sub, user=request.user)
+                return toast_response(_("Coupon removed"), type="success")
             services.apply_coupon(sub, request.POST.get("code", ""), user=request.user)
         except services.SubscriptionError as exc:
-            return toast_response(str(exc), type="error")
+            return toast_response(_(str(exc)), type="error")
         return toast_response(_("Coupon applied"), type="success")
     return render(request, "subscription/coupon_modal.html", {"subscription": sub})
+
+
+# ── Coupon management (per organization; never deleted, only deactivated) ──
+@require_permission("coupons.view")
+def coupons_view(request):
+    coupons = Coupon.objects.for_org(request.organization).order_by("-is_active", "-created_at")
+    q = request.GET.get("search", "").strip()
+    if q:
+        coupons = coupons.filter(code__icontains=q.upper())
+    ctx = {"coupons": coupons, "search": q, "today": timezone.localdate()}
+    if request.headers.get("HX-Request"):
+        return render(request, "coupons/index.html#content", ctx)
+    return render(request, "coupons/index.html", ctx)
+
+
+@require_permission("coupons.create")
+def new_coupon(request):
+    form = CouponForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            services.create_coupon(
+                request.organization, user=request.user, code=d["code"],
+                discount_type=d["discount_type"], value=d["value"], duration=d["duration"],
+                duration_cycles=d["duration_cycles"], max_redemptions=d["max_redemptions"],
+                valid_from=d["valid_from"], valid_until=d["valid_until"])
+        except services.CouponError as exc:
+            form.add_error(None, _(str(exc)))
+        else:
+            return toast_response(_("Coupon created"), type="success")
+    return render(request, "coupons/modal.html", {"form": form})
+
+
+@require_http_methods(["POST"])
+@require_permission("coupons.edit")
+def deactivate_coupon_view(request, coupon_id):
+    coupon = Coupon.objects.for_org(request.organization).filter(id=coupon_id).first()
+    if coupon is None:
+        return permission_denied_response(request, "coupons.edit")
+    try:
+        services.deactivate_coupon(coupon, user=request.user)
+    except services.CouponError as exc:
+        return toast_response(_(str(exc)), type="error")
+    return toast_response(_("Coupon deactivated"), type="success")

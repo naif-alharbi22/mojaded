@@ -15,6 +15,8 @@ def snapshot(invoice):
         "status": invoice.status,
         "amount": str(invoice.amount),
         "subtotal": str(invoice.subtotal),
+        "discount_amount": str(invoice.discount_amount),
+        "coupon_code": invoice.coupon_code,
         "tax_amount": str(invoice.tax_amount),
         "due_date": str(invoice.due_date),
         "amount_paid": str(invoice.amount_paid),

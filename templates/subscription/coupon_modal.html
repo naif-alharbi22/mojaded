@@ -11,6 +11,12 @@
       <label class="block"><span class="label-text">{% trans "Coupon code" %}</span>
         <input name="code" required class="bg-dark4 border border-g/20 text-textMain rounded-lg px-4 py-2 w-full"></label>
     </div>
+    {% if subscription.coupon %}
+    <div class="px-6 py-3 bg-dark text-sm flex items-center justify-between gap-3">
+      <span>{% trans "Current coupon" %}: <bdi dir="ltr" class="font-mono">{{ subscription.coupon.code }}</bdi></span>
+      <button type="submit" name="remove" value="1" formnovalidate class="text-red-400 hover:text-red-500 font-bold">{% trans "Remove coupon" %}</button>
+    </div>
+    {% endif %}
     <div class="px-6 py-4 border-t border-g/10 bg-dark3 flex justify-end gap-3">
       <button type="submit" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2">{% trans "Confirm" %}</button>
     </div>

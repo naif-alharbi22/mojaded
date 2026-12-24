@@ -37,6 +37,10 @@ class ActivityLog(models.Model):
         DELIVERED = "delivered", _("Webhook delivery")
         ZATCA_SUBMITTED = "zatca_submitted", _("ZATCA submission attempt")
         EXPORTED = "exported", _("Exported")
+        APPLIED = "applied", _("Applied")
+        REDEEMED = "redeemed", _("Redeemed")
+        DEACTIVATED = "deactivated", _("Deactivated")
+        REMOVED = "removed", _("Removed")
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", _("Subscription")
@@ -50,6 +54,7 @@ class ActivityLog(models.Model):
         WEBHOOK_ENDPOINT = "webhook_endpoint", _("Webhook")
         WEBHOOK_DELIVERY = "webhook_delivery", _("Webhook delivery")
         REPORT = "report", _("Report")
+        COUPON = "coupon", _("Coupon")
 
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     org_id      = models.UUIDField(db_index=True)

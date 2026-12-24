@@ -116,21 +116,25 @@ def create_invoice(subscription, user=None):
         due_date=subscription.next_billing_date,
     )
     subtotal = subscription.total_amount
-    coupon = subscription.coupon
-    if coupon is not None:
-        discount = coupon.discount_for(subtotal)
-        if discount > 0:
-            subtotal -= discount
-            invoice.discount_amount = discount
-            invoice.coupon_code = coupon.code
+    from subscriptions.services import redeem_coupon_discount
+    discount, code = redeem_coupon_discount(subscription, subtotal, user=user)
+    if discount > 0:
+        subtotal -= discount
+        invoice.discount_amount = discount
+        invoice.coupon_code = code
     credit = min(subscription.credit_balance or Decimal("0"), subtotal)
     if credit > 0:
         subtotal -= credit
         subscription.credit_balance -= credit
         subscription.save(update_fields=["credit_balance", "updated_at"])
     apply_vat(invoice, subtotal)
+    if invoice.amount == 0:  # fully discounted/credited: nothing to collect
+        invoice.status, invoice.paid_at = "paid", timezone.now()
     invoice.save()
     record_issued(invoice, user)
+    if invoice.status == "paid":
+        log_invoice(invoice, A.PAID, user, reason="zero_total")
+        _advance_subscription(invoice)
     return invoice
 
 

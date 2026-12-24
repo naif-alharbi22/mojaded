@@ -51,6 +51,16 @@ PERMISSION_GROUPS = [
         ],
     },
     {
+        "key": "coupons",
+        "label": _l("Coupons"),
+        "icon": "ticket",
+        "permissions": [
+            ("coupons.view",   _l("View coupons")),
+            ("coupons.create", _l("Add coupon")),
+            ("coupons.edit",   _l("Deactivate coupon")),
+        ],
+    },
+    {
         "key": "billing",
         "label": _l("Invoices"),
         "icon": "receipt",
@@ -106,6 +116,7 @@ SYSTEM_ROLES = [
             "customers.view", "customers.create", "customers.edit",
             "subscriptions.view", "subscriptions.create", "subscriptions.edit",
             "plans.view", "plans.create", "plans.edit",
+            "coupons.view", "coupons.create", "coupons.edit",
             "billing.view", "billing.create", "billing.edit",
             "settings.view",
         ],
@@ -118,6 +129,7 @@ SYSTEM_ROLES = [
             "customers.view",
             "subscriptions.view",
             "plans.view",
+            "coupons.view",
             "billing.view",
             "settings.view",
         ],

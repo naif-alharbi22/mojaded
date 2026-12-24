@@ -5,7 +5,7 @@ from customers.models import Customer
 from dateutil.relativedelta import relativedelta
 from billing.models import Invoice
 from django.utils import timezone
-from common.managers import TenantManager
+from common.managers import TenantManager, TenantQuerySet
 from django.utils.translation import gettext as _
 
 
@@ -119,6 +119,8 @@ class Subscription(models.Model):
         "subscriptions.Coupon", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="subscriptions",
     )
+    # Invoices already discounted by the attached coupon (drives once/repeating).
+    coupon_cycles_used = models.PositiveIntegerField(default=0)
 
     _SCHEDULE_FIELDS = ("start_date", "duration_months", "plan_id")
 
@@ -268,8 +270,17 @@ class SubscriptionAddOn(models.Model):
         super().save(*args, **kwargs)
 
 
+class CouponDeleteError(Exception):
+    """Coupons are deactivated, never deleted (they are referenced by invoices)."""
+
+
+class CouponQuerySet(TenantQuerySet):
+    def delete(self):
+        raise CouponDeleteError("Coupons cannot be deleted; deactivate them instead")
+
+
 class Coupon(models.Model):
-    objects = TenantManager()
+    objects = models.Manager.from_queryset(CouponQuerySet)()
 
     PERCENT = "percent"
     FIXED = "fixed"
@@ -285,6 +296,10 @@ class Coupon(models.Model):
     valid_until = models.DateField(null=True, blank=True)
     max_redemptions = models.PositiveIntegerField(null=True, blank=True)
     times_redeemed = models.PositiveIntegerField(default=0)
+    ONCE, REPEATING, FOREVER = "once", "repeating", "forever"
+    DURATION_CHOICES = [(ONCE, "Once"), (REPEATING, "Repeating"), (FOREVER, "Forever")]
+    duration = models.CharField(max_length=10, choices=DURATION_CHOICES, default=ONCE)
+    duration_cycles = models.PositiveIntegerField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -299,6 +314,19 @@ class Coupon(models.Model):
 
     def __str__(self):
         return self.code
+
+    def delete(self, *args, **kwargs):
+        raise CouponDeleteError("Coupons cannot be deleted; deactivate them instead")
+
+    @property
+    def max_cycles(self):
+        """Number of invoices the discount applies to (None = unlimited)."""
+        if self.duration == self.FOREVER:
+            return None
+        return 1 if self.duration == self.ONCE else (self.duration_cycles or 1)
+
+    def covers_cycle(self, cycles_used):
+        return self.max_cycles is None or cycles_used < self.max_cycles
 
     def discount_for(self, subtotal):
         """Discount on ``subtotal``; never more than the subtotal itself."""

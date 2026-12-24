@@ -1965,3 +1965,165 @@ msgstr "التالي"
 
 msgid "Page %(n)s of %(total)s"
 msgstr "صفحة %(n)s من %(total)s"
+
+msgid "Coupon code is required"
+msgstr "رمز القسيمة مطلوب"
+
+msgid "Coupon code is too long"
+msgstr "رمز القسيمة طويل جدًا"
+
+msgid "Invalid discount type"
+msgstr "نوع الخصم غير صالح"
+
+msgid "Invalid discount value"
+msgstr "قيمة الخصم غير صالحة"
+
+msgid "Discount value must be greater than zero"
+msgstr "يجب أن تكون قيمة الخصم أكبر من صفر"
+
+msgid "A percentage discount cannot exceed 100"
+msgstr "لا يمكن أن تتجاوز نسبة الخصم 100"
+
+msgid "Invalid coupon duration"
+msgstr "مدة القسيمة غير صالحة"
+
+msgid "Repeating coupons need a number of billing cycles"
+msgstr "القسائم المتكررة تتطلب عدد دورات الفوترة"
+
+msgid "Maximum redemptions must be at least 1"
+msgstr "الحد الأقصى للاستخدام يجب ألا يقل عن 1"
+
+msgid "The end date cannot be before the start date"
+msgstr "لا يمكن أن يسبق تاريخ الانتهاء تاريخ البدء"
+
+msgid "A coupon with this code already exists"
+msgstr "توجد قسيمة بهذا الرمز بالفعل"
+
+msgid "Coupon is already inactive"
+msgstr "القسيمة غير مفعّلة بالفعل"
+
+msgid "Invalid coupon code"
+msgstr "رمز القسيمة غير صالح"
+
+msgid "Coupon is not active"
+msgstr "القسيمة غير مفعّلة"
+
+msgid "Coupon is not valid yet"
+msgstr "القسيمة غير سارية بعد"
+
+msgid "Coupon has expired"
+msgstr "انتهت صلاحية القسيمة"
+
+msgid "Coupon has reached its redemption limit"
+msgstr "بلغت القسيمة الحد الأقصى للاستخدام"
+
+msgid "Coupon already applied"
+msgstr "القسيمة مطبّقة بالفعل"
+
+msgid "Subscription already has a coupon"
+msgstr "الاشتراك لديه قسيمة بالفعل"
+
+msgid "Subscription has no coupon"
+msgstr "لا توجد قسيمة على هذا الاشتراك"
+
+msgid "Coupon removed"
+msgstr "تمت إزالة القسيمة"
+
+msgid "Coupon created"
+msgstr "تم إنشاء القسيمة"
+
+msgid "Coupon deactivated"
+msgstr "تم تعطيل القسيمة"
+
+msgid "Coupons"
+msgstr "القسائم"
+
+msgid "View coupons"
+msgstr "عرض القسائم"
+
+msgid "Add coupon"
+msgstr "إضافة قسيمة"
+
+msgid "Deactivate coupon"
+msgstr "تعطيل قسيمة"
+
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Validity"
+msgstr "الصلاحية"
+
+msgid "Redemptions"
+msgstr "عدد الاستخدامات"
+
+msgid "Once"
+msgstr "مرة واحدة"
+
+msgid "Forever"
+msgstr "دائمًا"
+
+msgid "Repeating"
+msgstr "متكرر"
+
+msgid "%(n)s billing cycles"
+msgstr "%(n)s دورات فوترة"
+
+msgid "Inactive"
+msgstr "غير مفعّلة"
+
+msgid "Deactivate"
+msgstr "تعطيل"
+
+msgid "Deactivate this coupon? It can no longer be applied to subscriptions."
+msgstr "تعطيل هذه القسيمة؟ لن يمكن تطبيقها على الاشتراكات بعد ذلك."
+
+msgid "No coupons yet."
+msgstr "لا توجد قسائم بعد."
+
+msgid "Coupon code"
+msgstr "رمز القسيمة"
+
+msgid "Discount type"
+msgstr "نوع الخصم"
+
+msgid "Percent"
+msgstr "نسبة مئوية"
+
+msgid "Fixed amount (SAR)"
+msgstr "مبلغ ثابت (ر.س)"
+
+msgid "Value"
+msgstr "القيمة"
+
+msgid "Billing cycles (repeating)"
+msgstr "دورات الفوترة (للمتكرر)"
+
+msgid "Maximum redemptions (optional)"
+msgstr "الحد الأقصى للاستخدام (اختياري)"
+
+msgid "Valid from"
+msgstr "صالحة من"
+
+msgid "Valid until"
+msgstr "صالحة حتى"
+
+msgid "Current coupon"
+msgstr "القسيمة الحالية"
+
+msgid "Remove coupon"
+msgstr "إزالة القسيمة"
+
+msgid "Applied"
+msgstr "تم التطبيق"
+
+msgid "Redeemed"
+msgstr "تم الاستخدام"
+
+msgid "Deactivated"
+msgstr "تم التعطيل"
+
+msgid "Removed"
+msgstr "تمت الإزالة"
+
+msgid "Coupon"
+msgstr "قسيمة"
