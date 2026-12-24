@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.utils.deconstruct import deconstructible
 from django.utils.translation import gettext_lazy as _
 
-VAT_RE = re.compile(r"3\d{13}3")
+VAT_RE = re.compile(r"3[0-9]{13}3")
 
 
 def is_valid_saudi_vat(value):

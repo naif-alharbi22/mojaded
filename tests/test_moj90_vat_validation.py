@@ -19,6 +19,7 @@ BAD = [
     " 300000000000003",
     "3000 0000 0000 03",
     "٣٠٠٠٠٠٠٠٠٠٠٠٠٠٣",     # Arabic-Indic digits
+    "3" + "٠" * 13 + "3",   # ASCII 3 at ends, Arabic-Indic zeros in the middle
 ]
 
 
