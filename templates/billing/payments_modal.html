@@ -52,6 +52,14 @@
         <p class="text-sm text-muted">{% trans "No payments yet." %}</p>
         {% endif %}
 
+        {% if invoice.balance > 0 and invoice.status != "cancelled" and invoice.status != "credited" and invoice.subscription_id %}
+        <form hx-post="{% url 'billing:retry_payment' invoice.id %}" hx-swap="none" class="flex items-center justify-between gap-3 border-t border-g/10 pt-4">
+            {% csrf_token %}
+            <span class="text-xs text-muted">{% trans "Start a new online payment attempt and email the customer the pay link." %}</span>
+            <button type="submit" class="px-4 py-2 rounded-lg text-sm font-bold border border-g/30 text-g hover:bg-g/10 transition-all">{% trans "Retry payment now" %}</button>
+        </form>
+        {% endif %}
+
         {% if invoice.balance > 0 and invoice.status != "cancelled" and invoice.status != "credited" %}
         <form method="post" hx-post="{% url 'billing:payments' invoice.id %}" hx-target="#modal" hx-swap="outerHTML"
               class="space-y-4 border-t border-g/10 pt-4">

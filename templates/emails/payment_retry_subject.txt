@@ -1,0 +1,1 @@
+{% load i18n %}{% if lang == "ar" %}تعذّر سداد الفاتورة {{ invoice.display_number }}{% elif lang == "en" %}Payment problem on invoice {{ invoice.display_number }}{% else %}تعذّر سداد الفاتورة {{ invoice.display_number }} / Payment problem on invoice {{ invoice.display_number }}{% endif %}

@@ -105,7 +105,9 @@ def dunning_settings(request):
     from billing.models import DunningSettings
     org = request.organization
     row = DunningSettings.objects.filter(organization=org).first() or DunningSettings(organization=org)
-    before = {"enabled": row.enabled, "schedule": row.schedule, "max_attempts": row.max_attempts}
+    keys = ("enabled", "schedule", "max_attempts", "retry_enabled", "retry_schedule",
+            "grace_days", "final_action")
+    before = {k: getattr(row, k) for k in keys}
     form = DunningSettingsForm(request.POST, instance=row)
     if not form.is_valid():
         response = render(request, "setting/_dunning_form.html", {"dunning_form": form})
@@ -121,7 +123,7 @@ def dunning_settings(request):
         org_id=org.pk, action=ActivityLog.Action.UPDATED, entity_type=ActivityLog.EntityType.REPORT,
         entity_id=org.pk, user=request.user,
         metadata={"setting": "dunning", "before": before,
-                  "after": {"enabled": row.enabled, "schedule": row.schedule, "max_attempts": row.max_attempts}},
+                  "after": {k: getattr(row, k) for k in keys}},
     )
     return toast_response(_("Dunning settings saved"), type="success", close_modal=False)
 

@@ -17,7 +17,13 @@ class DunningSettingsForm(forms.ModelForm):
     class Meta:
         from billing.models import DunningSettings as _D
         model = _D
-        fields = ["enabled", "schedule", "max_attempts"]
+        fields = ["enabled", "schedule", "max_attempts", "retry_enabled", "retry_schedule",
+                  "grace_days", "final_action"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("retry_schedule", "grace_days", "final_action"):
+            self.fields[name].required = False  # omitted => keep current/default value
 
     def clean_schedule(self):
         from billing.models import DunningSettings
@@ -29,6 +35,35 @@ class DunningSettingsForm(forms.ModelForm):
         if len(offsets) > 10:
             raise forms.ValidationError(_("At most 10 reminder stages."))
         return ",".join(str(o) for o in offsets)
+
+    def clean_retry_schedule(self):
+        from billing.models import DunningSettings
+        if not self.cleaned_data.get("retry_schedule"):
+            return self.instance.retry_schedule or DunningSettings.DEFAULT_RETRY_SCHEDULE
+        try:
+            offsets = DunningSettings.parse_schedule(self.cleaned_data["retry_schedule"])
+            if any(o < 1 for o in offsets):
+                raise ValueError
+        except ValueError:
+            raise forms.ValidationError(
+                _("Enter whole days after the due date separated by commas, e.g. 1,3,5,7 (1-365)."))
+        if len(offsets) > 10:
+            raise forms.ValidationError(_("At most 10 retries."))
+        return ",".join(str(o) for o in offsets)
+
+    def clean_grace_days(self):
+        n = self.cleaned_data["grace_days"]
+        if n is None:
+            return self.instance.grace_days
+        if not 0 <= n <= 60:
+            raise forms.ValidationError(_("Grace period must be between 0 and 60 days."))
+        return n
+
+    def clean_final_action(self):
+        value = self.cleaned_data.get("final_action") or self.instance.final_action
+        if value not in ("unpaid", "cancelled"):
+            raise forms.ValidationError(_("Choose unpaid or cancelled."))
+        return value
 
     def clean_max_attempts(self):
         n = self.cleaned_data["max_attempts"]
