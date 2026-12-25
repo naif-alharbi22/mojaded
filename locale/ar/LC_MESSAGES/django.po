@@ -2127,3 +2127,84 @@ msgstr "تمت الإزالة"
 
 msgid "Coupon"
 msgstr "قسيمة"
+
+msgid "Payment reminders (dunning)"
+msgstr "تذكيرات الدفع (المتابعة)"
+
+msgid "Automatically email customers about unpaid invoices. After the final reminder the subscription becomes past due."
+msgstr "إرسال رسائل بريد تلقائية للعملاء عن الفواتير غير المسددة. بعد التذكير الأخير يصبح الاشتراك متأخر السداد."
+
+msgid "Reminder schedule (days from due date)"
+msgstr "جدول التذكيرات (بالأيام من تاريخ الاستحقاق)"
+
+msgid "Negative = before the due date. Example: -3,1,7,14"
+msgstr "القيمة السالبة = قبل تاريخ الاستحقاق. مثال: -3,1,7,14"
+
+msgid "Maximum attempts"
+msgstr "الحد الأقصى للمحاولات"
+
+msgid "Failed-payment retries"
+msgstr "إعادة محاولة الدفع الفاشل"
+
+msgid "Start a new payment attempt and email the customer on each retry day. The subscription becomes past due, then moves to the final status after the grace period."
+msgstr "بدء محاولة دفع جديدة وإرسال بريد للعميل في كل يوم إعادة محاولة. يصبح الاشتراك متأخر السداد ثم ينتقل إلى الحالة النهائية بعد فترة السماح."
+
+msgid "Retry schedule (days after due date)"
+msgstr "جدول إعادة المحاولة (بالأيام بعد تاريخ الاستحقاق)"
+
+msgid "Example: 1,3,5,7"
+msgstr "مثال: 1,3,5,7"
+
+msgid "Grace period after last retry (days)"
+msgstr "فترة السماح بعد آخر محاولة (بالأيام)"
+
+msgid "If still unpaid"
+msgstr "إذا بقي غير مسدد"
+
+msgid "Mark subscription unpaid"
+msgstr "تحويل الاشتراك إلى غير مسدد"
+
+msgid "Cancel subscription"
+msgstr "إلغاء الاشتراك"
+
+msgid "Retry payment now"
+msgstr "إعادة محاولة الدفع الآن"
+
+msgid "Start a new online payment attempt and email the customer the pay link."
+msgstr "بدء محاولة دفع إلكتروني جديدة وإرسال رابط الدفع للعميل بالبريد."
+
+msgid "Payment retry started and customer notified"
+msgstr "بدأت إعادة محاولة الدفع وتم إشعار العميل"
+
+msgid "Retry could not start a payment attempt"
+msgstr "تعذّر بدء محاولة الدفع عند إعادة المحاولة"
+
+msgid "This invoice has no outstanding balance to retry"
+msgstr "لا يوجد رصيد مستحق على هذه الفاتورة لإعادة المحاولة"
+
+msgid "A payment attempt was started a moment ago"
+msgstr "بدأت محاولة دفع قبل لحظات"
+
+msgid "Dunning settings saved"
+msgstr "تم حفظ إعدادات المتابعة"
+
+msgid "Enter whole day offsets separated by commas, e.g. -3,1,7,14 (max 365)."
+msgstr "أدخل أعداد أيام صحيحة مفصولة بفواصل، مثل -3,1,7,14 (بحد أقصى 365)."
+
+msgid "At most 10 reminder stages."
+msgstr "الحد الأقصى 10 مراحل تذكير."
+
+msgid "Enter whole days after the due date separated by commas, e.g. 1,3,5,7 (1-365)."
+msgstr "أدخل أعداد أيام صحيحة بعد تاريخ الاستحقاق مفصولة بفواصل، مثل 1,3,5,7 (من 1 إلى 365)."
+
+msgid "At most 10 retries."
+msgstr "الحد الأقصى 10 محاولات."
+
+msgid "Grace period must be between 0 and 60 days."
+msgstr "يجب أن تكون فترة السماح بين 0 و60 يومًا."
+
+msgid "Choose unpaid or cancelled."
+msgstr "اختر غير مسدد أو ملغى."
+
+msgid "Max attempts must be between 1 and 10."
+msgstr "يجب أن يكون الحد الأقصى للمحاولات بين 1 و10."
