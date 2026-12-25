@@ -203,6 +203,8 @@ AUTHENTICATION_BACKENDS = [
 # on the number of reminders sent per invoice.
 DUNNING_SCHEDULE = [-3, 0, 3, 7]
 DUNNING_MAX_ATTEMPTS = 4
+# Public base URL used in payment-retry links when no request is available (command/job).
+SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').strip().rstrip('/')
 
 
 # Logging: one JSON object per line on stdout (Cloud Run / Vercel friendly).

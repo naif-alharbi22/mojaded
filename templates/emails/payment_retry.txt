@@ -1,0 +1,15 @@
+{% if lang != "en" %}مرحبًا {{ customer.name }}،
+
+لم نتمكن من تحصيل دفعة الفاتورة {{ invoice.display_number }} من {{ organization.name }}.
+المبلغ المتبقي: {{ balance }}
+{% if pay_url %}يمكنك السداد بأمان عبر الرابط: {{ pay_url }}{% else %}يرجى التواصل معنا لإتمام السداد.{% endif %}
+{% endif %}{% if not lang %}
+----------------------------------------
+{% endif %}{% if lang != "ar" %}Hello {{ customer.name }},
+
+We could not collect the payment for invoice {{ invoice.display_number }} from {{ organization.name }}.
+Outstanding balance: {{ balance }}
+{% if pay_url %}Pay securely here: {{ pay_url }}{% else %}Please contact us to complete the payment.{% endif %}
+
+— {{ organization.name }}
+{% endif %}

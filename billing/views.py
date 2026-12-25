@@ -177,6 +177,23 @@ def _payments_modal(request, invoice, form, status=200):
     }, status=status)
 
 
+@require_http_methods(["POST"])
+@require_permission("billing.edit")
+def retry_payment_view(request, invoice_id):
+    """Manual "retry now": start a fresh payment attempt and notify the customer."""
+    from billing.retries import RetryError, retry_now
+    invoice = Invoice.objects.for_org(request.organization).filter(id=invoice_id).first()
+    if invoice is None:
+        raise Http404
+    try:
+        retry = retry_now(invoice, request.user)
+    except RetryError as exc:
+        return toast_response(_(str(exc)), type="error", close_modal=False)
+    if retry.outcome == "failed":
+        return toast_response(_("Retry could not start a payment attempt"), type="error", close_modal=False)
+    return toast_response(_("Payment retry started and customer notified"), type="success")
+
+
 @require_permission("billing.edit")
 def payments_view(request, invoice_id):
     """Payment ledger of an invoice + form to record a (partial) payment."""

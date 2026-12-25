@@ -41,6 +41,7 @@ class ActivityLog(models.Model):
         REDEEMED = "redeemed", _("Redeemed")
         DEACTIVATED = "deactivated", _("Deactivated")
         REMOVED = "removed", _("Removed")
+        RETRY_ATTEMPTED = "retry_attempted", _("Payment retry attempted")
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", _("Subscription")

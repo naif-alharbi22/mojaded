@@ -298,6 +298,22 @@ class DunningSettings(models.Model):
     schedule = models.CharField(max_length=100, default=DEFAULT_SCHEDULE)
     max_attempts = models.PositiveSmallIntegerField(default=4)
 
+    # Failed-payment retries (MOJ-96): days after the due date on which a fresh
+    # payment attempt is started and the customer is notified.
+    DEFAULT_RETRY_SCHEDULE = "1,3,5,7"
+    FINAL_UNPAID, FINAL_CANCELLED = "unpaid", "cancelled"
+    FINAL_CHOICES = [(FINAL_UNPAID, "Unpaid"), (FINAL_CANCELLED, "Cancelled")]
+    retry_enabled = models.BooleanField(default=True)
+    retry_schedule = models.CharField(max_length=100, default=DEFAULT_RETRY_SCHEDULE)
+    grace_days = models.PositiveSmallIntegerField(default=2)
+    final_action = models.CharField(max_length=10, choices=FINAL_CHOICES, default=FINAL_UNPAID)
+
+    def retry_offsets(self):
+        offsets = self.parse_schedule(self.retry_schedule)
+        if any(o < 1 for o in offsets):
+            raise ValueError("retry offsets must be >= 1")
+        return offsets
+
     @staticmethod
     def parse_schedule(raw):
         """Parse "-3,1,7" into a sorted unique list of ints; ValueError if invalid."""
@@ -311,6 +327,33 @@ class DunningSettings(models.Model):
 
     def offsets(self):
         return self.parse_schedule(self.schedule)
+
+
+class DunningRetry(models.Model):
+    """One failed-payment retry slot for an invoice (unique per scheduled slot => idempotent)."""
+    objects = TenantManager()
+
+    SCHEDULED, MANUAL = "scheduled", "manual"
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="dunning_retries")
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="dunning_retries")
+    kind = models.CharField(max_length=10, default=SCHEDULED)
+    attempt_no = models.PositiveSmallIntegerField(default=0)
+    outcome = models.CharField(max_length=20, default="started")  # started | failed
+    payment_attempt = models.ForeignKey(
+        "PaymentAttempt", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    notified = models.BooleanField(default=False)
+    error = models.CharField(max_length=255, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [models.UniqueConstraint(
+            fields=["invoice", "attempt_no"], condition=models.Q(kind="scheduled"),
+            name="uniq_scheduled_retry_per_invoice_slot")]
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Dunning retries are part of the audit trail")
 
 
 class ZatcaSequence(models.Model):
