@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Invoice & credit-note export" %}{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-2">{% trans "Invoice & credit-note export" %}</h1>
+<p class="text-sm text-muted mb-4">{% trans "Download issued invoices and credit notes for a period as CSV. Credit notes appear as negative amounts and reference the original invoice. This export is read-only and is recorded in the activity log." %}</p>
+{% if invalid_range %}
+<p role="alert" class="mb-4 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm">{% trans "The start date must not be after the end date. The date range was ignored." %}</p>
+{% endif %}
+<form method="get" action="{% url 'reports:export_documents' %}" class="flex flex-wrap items-end gap-3 mb-6">
+  <div class="flex flex-col gap-1">
+    <label for="start" class="text-sm text-muted">{% trans "From" %}</label>
+    <input type="date" id="start" name="start" value="{{ f.start|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  </div>
+  <div class="flex flex-col gap-1">
+    <label for="end" class="text-sm text-muted">{% trans "To" %}</label>
+    <input type="date" id="end" name="end" value="{{ f.end|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  </div>
+  <div class="flex flex-col gap-1">
+    <label for="type" class="text-sm text-muted">{% trans "Document type" %}</label>
+    <select id="type" name="type" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+      <option value="" {% if not f.type %}selected{% endif %}>{% trans "Invoices and credit notes" %}</option>
+      <option value="invoice" {% if f.type == "invoice" %}selected{% endif %}>{% trans "Invoices only" %}</option>
+      <option value="credit_note" {% if f.type == "credit_note" %}selected{% endif %}>{% trans "Credit notes only" %}</option>
+    </select>
+  </div>
+  <div class="flex flex-col gap-1">
+    <label for="status" class="text-sm text-muted">{% trans "Status" %}</label>
+    <select id="status" name="status" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+      <option value="" {% if not f.status %}selected{% endif %}>{% trans "All statuses" %}</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if f.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</button>
+</form>
+{% endblock %}
