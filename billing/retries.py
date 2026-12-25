@@ -70,7 +70,7 @@ def _sub_log(sub, before, after, reason, invoice):
 def _move_subscription(invoice, to_name, reason, only_from=RECOVERABLE):
     """Idempotent, locked status transition. Returns True if it changed."""
     with transaction.atomic():
-        sub = type(invoice.subscription).objects.select_for_update().select_related(
+        sub = type(invoice.subscription).objects.select_for_update(of=("self",)).select_related(
             "status", "organization").get(pk=invoice.subscription_id)
         before = sub.status.name.lower() if sub.status_id else ""
         if before not in only_from or before == to_name:
