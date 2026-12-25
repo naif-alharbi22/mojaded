@@ -2208,3 +2208,27 @@ msgstr "اختر غير مسدد أو ملغى."
 
 msgid "Max attempts must be between 1 and 10."
 msgstr "يجب أن يكون الحد الأقصى للمحاولات بين 1 و10."
+
+msgid "Invoice & credit-note export"
+msgstr "تصدير الفواتير والإشعارات الدائنة"
+
+msgid "Download issued invoices and credit notes for a period as CSV. Credit notes appear as negative amounts and reference the original invoice. This export is read-only and is recorded in the activity log."
+msgstr "نزّل الفواتير والإشعارات الدائنة الصادرة لفترة معينة بصيغة CSV. تظهر الإشعارات الدائنة بمبالغ سالبة مع الإشارة إلى الفاتورة الأصلية. هذا التصدير للقراءة فقط ويُسجَّل في سجل النشاط."
+
+msgid "The start date must not be after the end date. The date range was ignored."
+msgstr "يجب ألا يكون تاريخ البداية بعد تاريخ النهاية. تم تجاهل نطاق التاريخ."
+
+msgid "Document type"
+msgstr "نوع المستند"
+
+msgid "Invoices and credit notes"
+msgstr "الفواتير والإشعارات الدائنة"
+
+msgid "Invoices only"
+msgstr "الفواتير فقط"
+
+msgid "Credit notes only"
+msgstr "الإشعارات الدائنة فقط"
+
+msgid "All statuses"
+msgstr "جميع الحالات"

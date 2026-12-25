@@ -321,3 +321,44 @@ def export_audit_csv(request):
             k: str(v) for k, v in f.items() if v}},
     )
     return resp
+
+
+def _doc_export_log(request, org, f, count):
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "invoice_credit_note_export",
+                  "filters": {"start": f["start"].isoformat() if f["start"] else "",
+                              "end": f["end"].isoformat() if f["end"] else "",
+                              "type": f["type"], "status": f["status"]},
+                  "rows": count},
+    )
+
+
+@require_permission("billing.view")
+def doc_export_view(request):
+    from .doc_export import parse_filters
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    f = parse_filters(request.GET)
+    return render(request, "dashboard/doc_export.html", {
+        "f": f, "statuses": Invoice.STATUS_CHOICES, "invalid_range": not f["valid"],
+        "query": request.GET.urlencode()})
+
+
+@require_permission("billing.view")
+def export_documents_csv(request):
+    from django.http import HttpResponse
+    from .doc_export import parse_filters, write_csv
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    f = parse_filters(request.GET)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="invoices-credit-notes.csv"'
+    count = write_csv(resp, f, org)
+    _doc_export_log(request, org, f, count)
+    return resp
