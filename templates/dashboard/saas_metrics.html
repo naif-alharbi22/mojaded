@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "SaaS metrics" %}{% endblock %}
+
+{% block content %}
+{% with c=report.current %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "SaaS metrics" %}</h1>
+  <a href="{% url 'reports:export_saas_metrics' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-6">{% blocktrans with cur=report.currency %}All amounts are net of VAT and credit notes, in {{ cur }}. Yearly and multi-month plans are normalised to a monthly value. Trials and cancelled subscriptions do not count.{% endblocktrans %}</p>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "MRR" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="mrr"><bdi>{{ c.mrr|floatformat:"2g" }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "ARR" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="arr"><bdi>{{ c.arr|floatformat:"2g" }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Active subscribers" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="active"><bdi>{{ c.active }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "ARPA" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="arpa"><bdi>{{ c.arpa|floatformat:"2g" }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "New MRR (this month)" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="new-mrr"><bdi>{{ c.new_mrr|floatformat:"2g" }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Churned MRR (this month)" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="churned-mrr"><bdi>{{ c.churned_mrr|floatformat:"2g" }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Logo churn (this month)" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="logo-churn"><bdi>{% if c.logo_churn is None %}—{% else %}{{ c.logo_churn }}%{% endif %}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Net revenue retention" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="nrr"><bdi>{% if c.nrr is None %}—{% else %}{{ c.nrr }}%{% endif %}</bdi></p></div>
+</div>
+
+<div class="bg-dark3 shadow rounded-lg p-4 overflow-x-auto">
+  <h2 class="text-lg font-semibold mb-3">{% trans "Monthly breakdown" %}</h2>
+  <table class="w-full text-sm text-start">
+    <caption class="sr-only">{% trans "Monthly breakdown" %}</caption>
+    <thead><tr class="text-muted">
+      <th scope="col" class="text-start pe-3">{% trans "Month" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "MRR" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "ARR" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "Active subscribers" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "New MRR" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "Churned MRR" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "Logo churn" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "ARPA" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "NRR" %}</th>
+      <th scope="col" class="text-end">{% trans "Net revenue" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for m in report.months %}
+      <tr class="border-b border-white/5 tabular-nums">
+        <th scope="row" class="text-start pe-3 font-normal"><bdi>{{ m.month }}</bdi></th>
+        <td class="text-end pe-3"><bdi>{{ m.mrr|floatformat:"2g" }}</bdi></td>
+        <td class="text-end pe-3"><bdi>{{ m.arr|floatformat:"2g" }}</bdi></td>
+        <td class="text-end pe-3"><bdi>{{ m.active }}</bdi></td>
+        <td class="text-end pe-3"><bdi>{{ m.new_mrr|floatformat:"2g" }}</bdi></td>
+        <td class="text-end pe-3"><bdi>{{ m.churned_mrr|floatformat:"2g" }}</bdi></td>
+        <td class="text-end pe-3"><bdi>{% if m.logo_churn is None %}—{% else %}{{ m.logo_churn }}%{% endif %}</bdi></td>
+        <td class="text-end pe-3"><bdi>{{ m.arpa|floatformat:"2g" }}</bdi></td>
+        <td class="text-end pe-3"><bdi>{% if m.nrr is None %}—{% else %}{{ m.nrr }}%{% endif %}</bdi></td>
+        <td class="text-end"><bdi>{{ m.net_revenue|floatformat:"2g" }}</bdi></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endwith %}
+{% endblock %}
