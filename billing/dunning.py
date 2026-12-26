@@ -129,6 +129,9 @@ def run_dunning(today=None, organization=None):
         if offset is None or not email:
             skipped += 1
             continue
+        if invoice.balance <= 0:  # settled via payments/credit notes, status not yet synced
+            skipped += 1
+            continue
         try:
             with transaction.atomic():
                 done = InvoiceReminder.objects.filter(invoice=invoice)
