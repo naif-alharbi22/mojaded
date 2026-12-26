@@ -2232,3 +2232,44 @@ msgstr "الإشعارات الدائنة فقط"
 
 msgid "All statuses"
 msgstr "جميع الحالات"
+
+# MOJ-101
+
+msgid "Your plan was upgraded. A prorated invoice was issued."
+msgstr "تمت ترقية باقتك وصدرت فاتورة بالتناسب."
+
+msgid "Your plan change is scheduled for the end of the current billing period."
+msgstr "تمت جدولة تغيير باقتك في نهاية فترة الفوترة الحالية."
+
+msgid "The scheduled plan change was cancelled."
+msgstr "تم إلغاء تغيير الباقة المجدول."
+
+msgid "The plan could not be changed."
+msgstr "تعذّر تغيير الباقة."
+
+msgid "My subscription"
+msgstr "اشتراكي"
+
+msgid "Current plan"
+msgstr "الباقة الحالية"
+
+msgid "Next billing"
+msgstr "الفوترة القادمة"
+
+msgid "Change plan"
+msgstr "تغيير الباقة"
+
+msgid "Confirm change"
+msgstr "تأكيد التغيير"
+
+msgid "takes effect at the end of the period"
+msgstr "يسري في نهاية الفترة"
+
+msgid "Plan change proration credit"
+msgstr "رصيد التناسب لتغيير الباقة"
+
+msgid "Scheduled change to %(plan)s on %(date)s."
+msgstr "تغيير مجدول إلى %(plan)s بتاريخ %(date)s."
+
+msgid "upgrade now, due today %(total)s incl. VAT"
+msgstr "ترقية فورية، المستحق اليوم %(total)s شامل الضريبة"

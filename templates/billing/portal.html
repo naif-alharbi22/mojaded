@@ -25,6 +25,26 @@
   <p>{% trans "Customer" %}: <strong>{{ customer.name }}</strong></p>
   <p class="balance">{% trans "Outstanding balance" %}: <strong>{{ balance }}</strong></p>
 
+  {% if plan_result == "upgraded" %}<p role="status"><strong>{% trans "Your plan was upgraded. A prorated invoice was issued." %}</strong></p>
+  {% elif plan_result == "scheduled" %}<p role="status"><strong>{% trans "Your plan change is scheduled for the end of the current billing period." %}</strong></p>
+  {% elif plan_result == "cleared" %}<p role="status"><strong>{% trans "The scheduled plan change was cancelled." %}</strong></p>
+  {% elif plan_result == "error" %}<p role="alert"><strong>{% trans "The plan could not be changed." %}</strong></p>{% endif %}
+
+  {% if subscriptions %}<h2>{% trans "My subscription" %}</h2>
+  {% for item in subscriptions %}
+  <section>
+    <p>{% trans "Current plan" %}: <strong>{{ item.sub.plan.name }}</strong> — {{ item.sub.plan.amount }} ({{ item.sub.plan.get_billing_cycle_display }}) · {% trans "Next billing" %}: {{ item.sub.next_billing_date|date:"Y-m-d" }}</p>
+    {% if item.sub.pending_plan %}<p>{% blocktrans with plan=item.sub.pending_plan.name date=item.sub.next_billing_date|date:"Y-m-d" %}Scheduled change to {{ plan }} on {{ date }}.{% endblocktrans %}</p>{% endif %}
+    {% if item.options %}<form method="post" action="{{ item.url }}">{% csrf_token %}
+      <label for="plan-{{ item.sub.pk }}">{% trans "Change plan" %}</label>
+      <select id="plan-{{ item.sub.pk }}" name="plan" required>
+        {% for opt in item.options %}<option value="{{ opt.plan.pk }}">{{ opt.plan.name }} — {{ opt.plan.amount }} ({{ opt.plan.get_billing_cycle_display }}){% if opt.kind == "upgrade" %} · {% blocktrans with total=opt.total %}upgrade now, due today {{ total }} incl. VAT{% endblocktrans %}{% else %} · {% trans "takes effect at the end of the period" %}{% endif %}</option>{% endfor %}
+      </select>
+      <button type="submit">{% trans "Confirm change" %}</button>
+    </form>{% endif %}
+  </section>
+  {% endfor %}{% endif %}
+
   <h2>{% trans "Invoices" %}</h2>
   <div class="table-scroll"><table>
     <thead><tr><th>{% trans "Number" %}</th><th>{% trans "Date" %}</th><th>{% trans "Due" %}</th><th>{% trans "Total" %}</th><th>{% trans "Paid" %}</th><th>{% trans "Balance" %}</th><th>{% trans "Status" %}</th></tr></thead>

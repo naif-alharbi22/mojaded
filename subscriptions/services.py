@@ -46,11 +46,11 @@ def _is_cancelled(sub):
     return bool(sub.status and sub.status.name.lower() == "cancelled")
 
 
-def _log(sub, user, action, **meta):
+def _log(sub, user, action, ip=None, **meta):
     return ActivityLogService.log(
         org_id=sub.organization_id, action=action,
         entity_type=ActivityLog.EntityType.SUBSCRIPTION, entity_id=sub.id,
-        user=user, metadata={"client_name": sub.customer.name, **meta},
+        user=user, ip_address=ip, metadata={"client_name": sub.customer.name, **meta},
     )
 
 
@@ -135,8 +135,14 @@ def compute_proration(*, old_amount, old_cycle, new_amount, new_cycle,
 
 
 @transaction.atomic
-def change_plan(sub, new_plan, *, user=None, today=None):
-    """Switch plan mid-cycle; bill/credit the prorated difference."""
+def change_plan(sub, new_plan, *, user=None, today=None, credit_as_note=False, ip=None,
+                extra_log=None):
+    """Switch plan mid-cycle; bill/credit the prorated difference.
+
+    A proration credit goes to ``credit_balance`` unless ``credit_as_note`` is set and
+    a prior invoice can absorb it, in which case a credit note is issued (prior
+    invoices are never edited).
+    """
     from billing.models import Invoice
     from billing.services import apply_vat, record_issued
 
@@ -166,20 +172,137 @@ def change_plan(sub, new_plan, *, user=None, today=None):
     if net > 0:
         invoice = Invoice(
             organization=sub.organization, subscription=sub, invoice_type="adjustment",
+            vat_treatment=sub.customer.vat_treatment,
+            vat_exemption_reason=sub.customer.vat_exemption_reason,
             issue_date=today, due_date=today,
         )
         apply_vat(invoice, net)
         invoice.save()
         record_issued(invoice, user)
-    elif net < 0:
-        sub.credit_balance = (sub.credit_balance or Decimal("0")) + (-net)
+    credit_note = None
+    if net < 0:
+        if credit_as_note:
+            credit_note = _proration_credit_note(sub, -net, user)
+        if credit_note is None:
+            sub.credit_balance = (sub.credit_balance or Decimal("0")) + (-net)
+    sub.pending_plan = None
     sub.save()
 
-    _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
+    meta = {"proration": {"credit": str(credit), "charge": str(charge), "net": str(net)}}
+    if invoice is not None:
+        meta["invoice"] = invoice.display_number
+    if credit_note is not None:
+        meta["credit_note"] = credit_note.display_number
+    meta.update(extra_log or {})
+    _log(sub, user, ActivityLog.Action.UPDATED, ip=ip, changed_fields={
         "plan": {"old": old_plan.name, "new": new_plan.name},
         "amount": {"old": str(old_amount), "new": str(new_plan.amount)},
-    }, proration={"credit": str(credit), "charge": str(charge), "net": str(net)})
+    }, **meta)
     return invoice, net
+
+
+def _proration_credit_note(sub, net_credit, user):
+    """Credit note (gross, VAT included) on the latest invoice that can absorb it."""
+    from billing.models import Invoice
+    from billing.services import CreditNoteError, compute_vat, create_credit_note
+
+    for inv in Invoice.objects.filter(
+        organization_id=sub.organization_id, subscription=sub,
+    ).exclude(status__in=("cancelled", "credited", "draft")).order_by("-issue_date", "-id"):
+        _tax, gross = compute_vat(net_credit, inv.vat_rate)
+        if inv.remaining_amount >= gross:
+            try:
+                return create_credit_note(
+                    inv, reason=gettext_noop("Plan change proration credit"), amount=gross, user=user)
+            except CreditNoteError:
+                return None
+    return None
+
+
+# ── Plan change requested by the customer (portal) ────────────────────────
+_PER_MONTH = {"monthly": Decimal("1"), "yearly": Decimal("12")}
+
+
+def monthly_equivalent(plan):
+    return Decimal(plan.amount) / _PER_MONTH.get(plan.billing_cycle, Decimal("1"))
+
+
+def is_upgrade(old_plan, new_plan):
+    return monthly_equivalent(new_plan) > monthly_equivalent(old_plan)
+
+
+def preview_plan_change(sub, new_plan, *, today=None):
+    """What the customer would be charged now: dict(kind, net, vat, total, effective)."""
+    today = today or timezone.localdate()
+    if not is_upgrade(sub.plan, new_plan):
+        return {"kind": "downgrade", "net": Decimal("0.00"), "vat": Decimal("0.00"),
+                "total": Decimal("0.00"), "effective": sub.next_billing_date}
+    from billing.services import compute_vat
+    _c, _ch, net = compute_proration(
+        old_amount=sub.amount, old_cycle=sub.plan.billing_cycle, new_amount=new_plan.amount,
+        new_cycle=new_plan.billing_cycle, period_end=sub.next_billing_date, today=today)
+    rate = Decimal("0") if sub.customer.vat_treatment != "standard" else sub.organization.vat_rate
+    tax, total = compute_vat(max(net, Decimal("0")), rate)
+    return {"kind": "upgrade", "net": net, "vat": tax, "total": total, "effective": today}
+
+
+def request_plan_change(sub, new_plan, *, ip=None, today=None):
+    """Customer self-service: upgrade now (prorated), downgrade at period end.
+
+    Every failure is audit-logged. Returns ``"upgraded"`` or ``"scheduled"``.
+    """
+    today = today or timezone.localdate()
+    try:
+        with transaction.atomic():
+            sub = Subscription.objects.select_for_update().select_related(
+                "plan", "customer", "organization").get(pk=sub.pk, organization_id=sub.organization_id)
+            if new_plan.organization_id != sub.organization_id:
+                raise SubscriptionError("Plan belongs to another organization")
+            if sub.plan_id == new_plan.id:
+                if sub.pending_plan_id:
+                    # Choosing the current plan cancels a scheduled downgrade.
+                    old = sub.pending_plan
+                    sub.pending_plan = None
+                    sub.save(update_fields=["pending_plan", "updated_at"])
+                    _log(sub, None, ActivityLog.Action.UPDATED, ip=ip, portal=True,
+                         changed_fields={"pending_plan": {"old": old.name, "new": None}})
+                    return "cleared"
+                raise SubscriptionError("Subscription is already on this plan")
+            if is_upgrade(sub.plan, new_plan):
+                change_plan(sub, new_plan, today=today, credit_as_note=True, ip=ip,
+                            extra_log={"portal": True, "kind": "upgrade"})
+                return "upgraded"
+            if _is_cancelled(sub) or is_paused(sub) or sub.cancel_at_period_end:
+                raise SubscriptionError("This subscription cannot be changed")
+            old = sub.pending_plan
+            sub.pending_plan = new_plan
+            sub.save(update_fields=["pending_plan", "updated_at"])
+            _log(sub, None, ActivityLog.Action.UPDATED, ip=ip, portal=True, kind="downgrade",
+                 changed_fields={"pending_plan": {"old": old.name if old else None, "new": new_plan.name}},
+                 effective=str(sub.next_billing_date))
+            return "scheduled"
+    except SubscriptionError as exc:
+        _log(sub, None, ActivityLog.Action.FAILED, ip=ip, portal=True, attempted="plan_change",
+             error=str(exc), requested_plan=new_plan.name, requested_plan_id=new_plan.pk)
+        raise
+
+
+def apply_pending_plan(sub):
+    """Renewal hook: switch to the scheduled downgrade plan before invoicing."""
+    plan = sub.pending_plan
+    if plan is None:
+        return False
+    old = sub.plan
+    sub.pending_plan = None
+    if plan.organization_id == sub.organization_id:
+        sub.plan = plan
+        sub._schedule_snapshot = sub._schedule_values()  # keep next_billing_date as is
+    sub.save()
+    _log(sub, None, ActivityLog.Action.UPDATED, changed_fields={
+        "plan": {"old": old.name, "new": plan.name},
+        "amount": {"old": str(old.amount), "new": str(plan.amount)},
+    }, scheduled_downgrade=True)
+    return True
 
 
 # ── Pause & resume ────────────────────────────────────────────────────────

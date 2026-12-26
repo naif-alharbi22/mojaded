@@ -84,6 +84,10 @@ class Subscription(models.Model):
         on_delete=models.PROTECT,
         related_name="subscriptions",
     )
+    # Downgrade requested (e.g. from the customer portal), applied at the next renewal.
+    pending_plan = models.ForeignKey(
+        Plan, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
 
     updated_at = models.DateTimeField(auto_now=True)
 
