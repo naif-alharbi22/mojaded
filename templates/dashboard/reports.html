@@ -10,6 +10,7 @@
     <a href="{% url 'reports:revenue' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Revenue metrics" %}</a>
     <a href="{% url 'reports:ar_aging' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "AR aging" %}</a>
     {% has_perm "billing.credit" as can_audit %}{% if can_audit %}<a href="{% url 'reports:audit' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Invoice audit trail" %}</a>{% endif %}
+    <a href="{% url 'reports:renewals' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Upcoming renewals" %}</a>
     <a href="{% url 'reports:vat_summary' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "VAT summary" %}</a>
     <a href="{% url 'reports:doc_export' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Invoice & credit-note export" %}</a>
     <a href="{% url 'reports:export_subscriptions' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export subscriptions (CSV)" %}</a>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Upcoming renewals" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "Upcoming renewals" %}</h1>
+  <a href="{% url 'reports:export_renewals' %}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-4">{% blocktrans with a=report.today|date:"Y-m-d" b=report.end|date:"Y-m-d" d=report.days %}Active subscriptions renewing in the next {{ d }} days ({{ a }} to {{ b }}). Amounts include VAT and mirror the invoice that will be issued. Subscriptions set to cancel or pause at period end are excluded.{% endblocktrans %}</p>
+
+<div class="grid gap-4 sm:grid-cols-2 mb-6">
+  <div class="bg-dark3 shadow rounded-lg p-4" data-testid="renewal-total">
+    <div class="text-sm text-muted">{% trans "Expected renewal revenue (incl. VAT)" %}</div>
+    <div class="text-2xl font-bold tabular-nums"><bdi>{{ report.renewal_total|floatformat:"2g" }}</bdi> <span class="text-sm text-muted">{{ report.currency }}</span></div>
+  </div>
+  <div class="bg-dark3 shadow rounded-lg p-4" data-testid="at-risk-total">
+    <div class="text-sm text-muted">{% trans "Revenue at risk (past-due subscriptions)" %}</div>
+    <div class="text-2xl font-bold tabular-nums"><bdi>{{ report.at_risk_total|floatformat:"2g" }}</bdi> <span class="text-sm text-muted">{{ report.currency }}</span></div>
+    <div class="text-xs text-muted">{% blocktrans with n=report.at_risk_invoices %}{{ n }} open invoice(s) outstanding{% endblocktrans %}</div>
+  </div>
+</div>
+
+<div class="bg-dark3 shadow rounded-lg p-4 mb-6 overflow-x-auto">
+  <table class="w-full text-sm text-start">
+    <caption class="sr-only">{% trans "Upcoming renewals" %}</caption>
+    <thead><tr class="text-muted">
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Customer" %}</th>
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Plan" %}</th>
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Status" %}</th>
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Renewal date" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Amount incl. VAT" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in report.rows %}
+      <tr class="border-b border-white/5">
+        <th scope="row" class="py-2 pe-4 text-start font-normal">{{ r.customer }}</th>
+        <td class="py-2 pe-4 text-start">{{ r.plan }}</td>
+        <td class="py-2 pe-4 text-start">{{ r.status }}</td>
+        <td class="py-2 pe-4 text-start"><bdi>{{ r.date|date:"Y-m-d" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.total|floatformat:"2g" }}</bdi></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="py-3 text-muted">{% trans "No renewals in this period." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

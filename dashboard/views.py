@@ -362,3 +362,40 @@ def export_documents_csv(request):
     count = write_csv(resp, f, org)
     _doc_export_log(request, org, f, count)
     return resp
+
+
+def _renewals_log(request, org, report, action):
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "upcoming_renewals", "action": action,
+                  "filters": {"days": report["days"]}, "rows": len(report["rows"])},
+    )
+
+
+@require_permission("billing.view")
+def renewals_view(request):
+    from .renewals_report import build_renewals
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    report = build_renewals(org)
+    _renewals_log(request, org, report, "view")
+    return render(request, "dashboard/renewals.html", {"report": report})
+
+
+@require_permission("billing.view")
+def export_renewals_csv(request):
+    from django.http import HttpResponse
+    from .renewals_report import build_renewals, write_renewals_csv
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    report = build_renewals(org)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="upcoming-renewals.csv"'
+    write_renewals_csv(resp, report)
+    _renewals_log(request, org, report, "export")
+    return resp

@@ -2273,3 +2273,24 @@ msgstr "تغيير مجدول إلى %(plan)s بتاريخ %(date)s."
 
 msgid "upgrade now, due today %(total)s incl. VAT"
 msgstr "ترقية فورية، المستحق اليوم %(total)s شامل الضريبة"
+
+msgid "Upcoming renewals"
+msgstr "التجديدات القادمة"
+
+msgid "Active subscriptions renewing in the next %(d)s days (%(a)s to %(b)s). Amounts include VAT and mirror the invoice that will be issued. Subscriptions set to cancel or pause at period end are excluded."
+msgstr "الاشتراكات النشطة التي تتجدد خلال %(d)s يومًا القادمة (من %(a)s إلى %(b)s). المبالغ شاملة الضريبة وتطابق الفاتورة التي ستُصدر. تُستثنى الاشتراكات المجدولة للإلغاء أو الإيقاف في نهاية الفترة."
+
+msgid "Expected renewal revenue (incl. VAT)"
+msgstr "إيرادات التجديد المتوقعة (شاملة الضريبة)"
+
+msgid "Revenue at risk (past-due subscriptions)"
+msgstr "الإيرادات المعرضة للخطر (اشتراكات متأخرة السداد)"
+
+msgid "%(n)s open invoice(s) outstanding"
+msgstr "%(n)s فاتورة مفتوحة غير مسددة"
+
+msgid "Amount incl. VAT"
+msgstr "المبلغ شامل الضريبة"
+
+msgid "No renewals in this period."
+msgstr "لا توجد تجديدات في هذه الفترة."
