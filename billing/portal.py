@@ -101,3 +101,22 @@ def portal_data(customer):
         organization_id=org_id, invoice__subscription__customer=customer).select_related("invoice").order_by("-paid_at"))
     balance = sum((i.balance for i in invoices if i.status != "cancelled"), Decimal("0.00"))
     return {"invoices": invoices, "credit_notes": notes, "payments": payments, "balance": balance}
+
+
+def plan_change_options(customer, token):
+    """Changeable subscriptions of this customer with every other plan of the org and a price preview."""
+    from django.urls import reverse
+    from subscriptions.models import Plan, Subscription
+    from subscriptions.services import preview_plan_change
+    plans = list(Plan.objects.filter(organization_id=customer.organization_id).order_by("amount", "id"))
+    subs = (Subscription.objects.filter(organization_id=customer.organization_id, customer=customer,
+                                        next_billing_date__isnull=False, cancelled_at__isnull=True,
+                                        cancel_at_period_end=False)
+            .exclude(status__name__iexact="cancelled").exclude(status__name__iexact="paused")
+            .select_related("plan", "pending_plan", "customer", "organization").order_by("id"))
+    out = []
+    for sub in subs:
+        options = [{"plan": p, **preview_plan_change(sub, p)} for p in plans if p.pk != sub.plan_id]
+        out.append({"sub": sub, "options": options,
+                    "url": reverse("billing:portal_change_plan", args=[token, sub.pk])})
+    return out

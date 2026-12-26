@@ -20,6 +20,7 @@ urlpatterns = [
     path("share/<str:token>/", views.shared_document, name="shared_document"),
     path("share/<str:token>/pay/", views.shared_pay, name="shared_pay"),
     path("portal/<str:token>/", views.portal_home, name="portal_home"),
+    path("portal/<str:token>/subscription/<int:subscription_id>/change-plan/", views.portal_change_plan, name="portal_change_plan"),
     path("portal/<str:token>/invoice/<int:invoice_id>/", views.portal_invoice, name="portal_invoice"),
     path("portal/<str:token>/invoice/<int:invoice_id>/pay/", views.portal_pay, name="portal_pay"),
     path("portal/<str:token>/credit-note/<int:note_id>/", views.portal_credit_note, name="portal_credit_note"),

@@ -8,7 +8,7 @@ from billing.services import SellerDetailsError, change_invoice_status, create_i
 from subscriptions.models import Subscription, SubscriptionStatus
 from subscriptions.services import (
     SubscriptionError, convert_trial, finalize_scheduled_cancellation,
-    finalize_scheduled_pause, resume_subscription,
+    apply_pending_plan, finalize_scheduled_pause, resume_subscription,
 )
 
 GRACE_DAYS = 7
@@ -87,6 +87,7 @@ def run_renewals(today=None, grace_days=GRACE_DAYS):
                 finalize_scheduled_cancellation(sub)
                 cancelled += 1
                 continue
+            apply_pending_plan(sub)
             exists = Invoice.objects.filter(
                 subscription=sub, due_date=sub.next_billing_date,
                 invoice_type="subscription",

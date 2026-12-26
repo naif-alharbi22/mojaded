@@ -36,7 +36,10 @@ from billing import payments, portal
 from accounts.throttle import client_ip as throttle_client_ip
 from customers.models import Customer
 from billing.zatca import generate_document
-from subscriptions.models import Subscription
+from activity.models import ActivityLog
+from activity.services import ActivityLogService
+from subscriptions.models import Plan, Subscription
+from subscriptions.services import SubscriptionError, request_plan_change
 
 logger = logging.getLogger(__name__)
 
@@ -442,7 +445,34 @@ def portal_home(request, token):
     for note in data["credit_notes"]:
         note.portal_url = reverse("billing:portal_credit_note", args=[token, note.pk])
     return _portal_response(render(request, "billing/portal.html", {
-        "customer": customer, "org": customer.organization, **data}))
+        "customer": customer, "org": customer.organization,
+        "plan_result": request.GET.get("plan"),
+        "subscriptions": portal.plan_change_options(customer, token), **data}))
+
+
+@require_http_methods(["POST"])
+def portal_change_plan(request, token, subscription_id):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    sub = get_object_or_404(
+        Subscription.objects.filter(organization_id=customer.organization_id, customer=customer),
+        pk=subscription_id)
+    home = reverse("billing:portal_home", args=[token])
+    plan = Plan.objects.filter(organization_id=customer.organization_id, pk=request.POST.get("plan") or 0).first()
+    if plan is None:
+        result = "error"
+        ActivityLogService.log(
+            org_id=customer.organization_id, action=ActivityLog.Action.FAILED,
+            entity_type=ActivityLog.EntityType.SUBSCRIPTION, entity_id=sub.id, ip_address=ip,
+            metadata={"portal": True, "attempted": "plan_change", "error": "Unknown plan",
+                      "client_name": customer.name})
+    else:
+        try:
+            result = request_plan_change(sub, plan, ip=ip)
+        except (SubscriptionError, PaymentError):
+            result = "error"
+    return _portal_response(HttpResponseRedirect(f"{home}?plan={result}"))
 
 
 @require_http_methods(["GET"])
