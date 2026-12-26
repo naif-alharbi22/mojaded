@@ -399,3 +399,36 @@ def export_renewals_csv(request):
     write_renewals_csv(resp, report)
     _renewals_log(request, org, report, "export")
     return resp
+
+
+def _saas_log(request, org, action):
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "saas_metrics", "action": action},
+    )
+
+
+@require_permission("billing.view")
+def saas_metrics_view(request):
+    from .saas_metrics import build_saas_metrics
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    return render(request, "dashboard/saas_metrics.html", {"report": build_saas_metrics(org)})
+
+
+@require_permission("billing.view")
+def export_saas_metrics_csv(request):
+    from django.http import HttpResponse
+    from .saas_metrics import build_saas_metrics, write_saas_metrics_csv
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="saas-metrics.csv"'
+    write_saas_metrics_csv(resp, build_saas_metrics(org))
+    _saas_log(request, org, "export")
+    return resp

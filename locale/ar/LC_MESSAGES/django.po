@@ -2131,8 +2131,12 @@ msgstr "قسيمة"
 msgid "Payment reminders (dunning)"
 msgstr "تذكيرات الدفع (المتابعة)"
 
-msgid "Automatically email customers about unpaid invoices. After the final reminder the subscription becomes past due."
-msgstr "إرسال رسائل بريد تلقائية للعملاء عن الفواتير غير المسددة. بعد التذكير الأخير يصبح الاشتراك متأخر السداد."
+msgid ""
+"Automatically email customers about unpaid invoices. After the final "
+"reminder the subscription becomes past due."
+msgstr ""
+"إرسال رسائل بريد تلقائية للعملاء عن الفواتير غير المسددة. بعد التذكير الأخير"
+" يصبح الاشتراك متأخر السداد."
 
 msgid "Reminder schedule (days from due date)"
 msgstr "جدول التذكيرات (بالأيام من تاريخ الاستحقاق)"
@@ -2146,8 +2150,13 @@ msgstr "الحد الأقصى للمحاولات"
 msgid "Failed-payment retries"
 msgstr "إعادة محاولة الدفع الفاشل"
 
-msgid "Start a new payment attempt and email the customer on each retry day. The subscription becomes past due, then moves to the final status after the grace period."
-msgstr "بدء محاولة دفع جديدة وإرسال بريد للعميل في كل يوم إعادة محاولة. يصبح الاشتراك متأخر السداد ثم ينتقل إلى الحالة النهائية بعد فترة السماح."
+msgid ""
+"Start a new payment attempt and email the customer on each retry day. The "
+"subscription becomes past due, then moves to the final status after the "
+"grace period."
+msgstr ""
+"بدء محاولة دفع جديدة وإرسال بريد للعميل في كل يوم إعادة محاولة. يصبح "
+"الاشتراك متأخر السداد ثم ينتقل إلى الحالة النهائية بعد فترة السماح."
 
 msgid "Retry schedule (days after due date)"
 msgstr "جدول إعادة المحاولة (بالأيام بعد تاريخ الاستحقاق)"
@@ -2170,7 +2179,8 @@ msgstr "إلغاء الاشتراك"
 msgid "Retry payment now"
 msgstr "إعادة محاولة الدفع الآن"
 
-msgid "Start a new online payment attempt and email the customer the pay link."
+msgid ""
+"Start a new online payment attempt and email the customer the pay link."
 msgstr "بدء محاولة دفع إلكتروني جديدة وإرسال رابط الدفع للعميل بالبريد."
 
 msgid "Payment retry started and customer notified"
@@ -2194,8 +2204,12 @@ msgstr "أدخل أعداد أيام صحيحة مفصولة بفواصل، مث
 msgid "At most 10 reminder stages."
 msgstr "الحد الأقصى 10 مراحل تذكير."
 
-msgid "Enter whole days after the due date separated by commas, e.g. 1,3,5,7 (1-365)."
-msgstr "أدخل أعداد أيام صحيحة بعد تاريخ الاستحقاق مفصولة بفواصل، مثل 1,3,5,7 (من 1 إلى 365)."
+msgid ""
+"Enter whole days after the due date separated by commas, e.g. 1,3,5,7 "
+"(1-365)."
+msgstr ""
+"أدخل أعداد أيام صحيحة بعد تاريخ الاستحقاق مفصولة بفواصل، مثل 1,3,5,7 (من 1 "
+"إلى 365)."
 
 msgid "At most 10 retries."
 msgstr "الحد الأقصى 10 محاولات."
@@ -2212,10 +2226,17 @@ msgstr "يجب أن يكون الحد الأقصى للمحاولات بين 1 �
 msgid "Invoice & credit-note export"
 msgstr "تصدير الفواتير والإشعارات الدائنة"
 
-msgid "Download issued invoices and credit notes for a period as CSV. Credit notes appear as negative amounts and reference the original invoice. This export is read-only and is recorded in the activity log."
-msgstr "نزّل الفواتير والإشعارات الدائنة الصادرة لفترة معينة بصيغة CSV. تظهر الإشعارات الدائنة بمبالغ سالبة مع الإشارة إلى الفاتورة الأصلية. هذا التصدير للقراءة فقط ويُسجَّل في سجل النشاط."
+msgid ""
+"Download issued invoices and credit notes for a period as CSV. Credit notes "
+"appear as negative amounts and reference the original invoice. This export "
+"is read-only and is recorded in the activity log."
+msgstr ""
+"نزّل الفواتير والإشعارات الدائنة الصادرة لفترة معينة بصيغة CSV. تظهر "
+"الإشعارات الدائنة بمبالغ سالبة مع الإشارة إلى الفاتورة الأصلية. هذا التصدير "
+"للقراءة فقط ويُسجَّل في سجل النشاط."
 
-msgid "The start date must not be after the end date. The date range was ignored."
+msgid ""
+"The start date must not be after the end date. The date range was ignored."
 msgstr "يجب ألا يكون تاريخ البداية بعد تاريخ النهاية. تم تجاهل نطاق التاريخ."
 
 msgid "Document type"
@@ -2234,11 +2255,11 @@ msgid "All statuses"
 msgstr "جميع الحالات"
 
 # MOJ-101
-
 msgid "Your plan was upgraded. A prorated invoice was issued."
 msgstr "تمت ترقية باقتك وصدرت فاتورة بالتناسب."
 
-msgid "Your plan change is scheduled for the end of the current billing period."
+msgid ""
+"Your plan change is scheduled for the end of the current billing period."
 msgstr "تمت جدولة تغيير باقتك في نهاية فترة الفوترة الحالية."
 
 msgid "The scheduled plan change was cancelled."
@@ -2277,8 +2298,14 @@ msgstr "ترقية فورية، المستحق اليوم %(total)s شامل ا�
 msgid "Upcoming renewals"
 msgstr "التجديدات القادمة"
 
-msgid "Active subscriptions renewing in the next %(d)s days (%(a)s to %(b)s). Amounts include VAT and mirror the invoice that will be issued. Subscriptions set to cancel or pause at period end are excluded."
-msgstr "الاشتراكات النشطة التي تتجدد خلال %(d)s يومًا القادمة (من %(a)s إلى %(b)s). المبالغ شاملة الضريبة وتطابق الفاتورة التي ستُصدر. تُستثنى الاشتراكات المجدولة للإلغاء أو الإيقاف في نهاية الفترة."
+msgid ""
+"Active subscriptions renewing in the next %(d)s days (%(a)s to %(b)s). "
+"Amounts include VAT and mirror the invoice that will be issued. "
+"Subscriptions set to cancel or pause at period end are excluded."
+msgstr ""
+"الاشتراكات النشطة التي تتجدد خلال %(d)s يومًا القادمة (من %(a)s إلى %(b)s). "
+"المبالغ شاملة الضريبة وتطابق الفاتورة التي ستُصدر. تُستثنى الاشتراكات "
+"المجدولة للإلغاء أو الإيقاف في نهاية الفترة."
 
 msgid "Expected renewal revenue (incl. VAT)"
 msgstr "إيرادات التجديد المتوقعة (شاملة الضريبة)"
@@ -2294,3 +2321,45 @@ msgstr "المبلغ شامل الضريبة"
 
 msgid "No renewals in this period."
 msgstr "لا توجد تجديدات في هذه الفترة."
+
+msgid "SaaS metrics"
+msgstr "مقاييس SaaS"
+
+msgid "ARR"
+msgstr "الإيراد السنوي المتكرر (ARR)"
+
+msgid "ARPA"
+msgstr "متوسط الإيراد لكل حساب (ARPA)"
+
+msgid "Active subscribers"
+msgstr "المشتركون النشطون"
+
+msgid "New MRR (this month)"
+msgstr "MRR الجديد (هذا الشهر)"
+
+msgid "Churned MRR (this month)"
+msgstr "MRR المفقود (هذا الشهر)"
+
+msgid "Net revenue retention"
+msgstr "صافي الاحتفاظ بالإيرادات"
+
+msgid "New MRR"
+msgstr "MRR الجديد"
+
+msgid "Churned MRR"
+msgstr "MRR المفقود"
+
+msgid "NRR"
+msgstr "صافي الاحتفاظ (NRR)"
+
+msgid "Net revenue"
+msgstr "صافي الإيرادات"
+
+msgid ""
+"All amounts are net of VAT and credit notes, in %(cur)s. Yearly and multi-"
+"month plans are normalised to a monthly value. Trials and cancelled "
+"subscriptions do not count."
+msgstr ""
+"جميع المبالغ صافية من ضريبة القيمة المضافة والإشعارات الدائنة، بعملة "
+"%(cur)s. تُحوَّل الخطط السنوية ومتعددة الأشهر إلى قيمة شهرية. لا تُحتسب "
+"الفترات التجريبية والاشتراكات الملغاة."
