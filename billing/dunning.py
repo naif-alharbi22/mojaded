@@ -120,6 +120,9 @@ def run_dunning(today=None, organization=None):
     if organization is not None:
         invoices = invoices.filter(organization=organization)
     for invoice in invoices:
+        if invoice.subscription.status_id and invoice.subscription.status.name.lower() == "paused":
+            skipped += 1  # no dunning while the subscription is paused
+            continue
         enabled, schedule, max_attempts = org_policy(invoice.organization, cache)
         if not enabled:
             skipped += 1

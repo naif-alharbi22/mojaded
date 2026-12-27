@@ -201,7 +201,7 @@ def change_plan(sub, new_plan, *, user=None, today=None, credit_as_note=False, i
     return invoice, net
 
 
-def _proration_credit_note(sub, net_credit, user):
+def _proration_credit_note(sub, net_credit, user, reason=gettext_noop("Plan change proration credit")):
     """Credit note (gross, VAT included) on the latest invoice that can absorb it."""
     from billing.models import Invoice
     from billing.services import CreditNoteError, compute_vat, create_credit_note
@@ -213,7 +213,7 @@ def _proration_credit_note(sub, net_credit, user):
         if inv.remaining_amount >= gross:
             try:
                 return create_credit_note(
-                    inv, reason=gettext_noop("Plan change proration credit"), amount=gross, user=user)
+                    inv, reason=reason, amount=gross, user=user)
             except CreditNoteError:
                 return None
     return None
@@ -314,14 +314,14 @@ def _status_name(sub):
     return sub.status.name.lower() if sub.status_id else ""
 
 
-def _log_status(sub, user, old, new, **meta):
-    return _log(sub, user, ActivityLog.Action.STATUS_CHANGED,
+def _log_status(sub, user, old, new, ip=None, **meta):
+    return _log(sub, user, ActivityLog.Action.STATUS_CHANGED, ip=ip,
                 changed_fields={"status": {"old": old, "new": new}}, **meta)
 
 
 @transaction.atomic
 def pause_subscription(sub, *, at_period_end=False, resume_date=None, user=None,
-                       today=None):
+                       today=None, ip=None):
     """Pause billing now, or schedule the pause for the next billing date.
 
     While paused the renewal job creates no invoices. ``resume_date`` (optional)
@@ -345,22 +345,36 @@ def pause_subscription(sub, *, at_period_end=False, resume_date=None, user=None,
         sub.save(update_fields=["pause_at_period_end", "resume_date", "updated_at"])
         _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
             "pause_at_period_end": {"old": False, "new": True}},
-            effective_date=str(effective),
+            effective_date=str(effective), ip=ip,
             resume_date=str(resume_date) if resume_date else None)
         return sub
-    _apply_pause(sub, user, effective)
+    _apply_pause(sub, user, effective, ip=ip, credit_unused=True)
     return sub
 
 
-def _apply_pause(sub, user, effective):
+def _apply_pause(sub, user, effective, ip=None, credit_unused=False):
     old = _status_name(sub)
     sub.status = _status("paused", sub.organization)
     sub.pause_at_period_end = False
     sub.paused_at = effective
+    sub.pause_credited = Decimal("0.00")
+    note = None
+    if credit_unused:
+        # Unused prepaid time: credit note on an invoice that can absorb it (invoices
+        # are never edited). If none can, the credit is applied on resume instead.
+        credit = paused_credit(sub)
+        if credit > 0:
+            note = _proration_credit_note(sub, credit, user, reason=gettext_noop(
+                "Unused time credit for paused subscription"))
+            if note is not None:
+                sub.pause_credited = credit
     sub.save(update_fields=["status", "pause_at_period_end", "paused_at",
-                            "resume_date", "updated_at"])
-    _log_status(sub, user, old, "paused", paused_at=str(effective),
-                resume_date=str(sub.resume_date) if sub.resume_date else None)
+                            "pause_credited", "resume_date", "updated_at"])
+    meta = {"credit_note": note.display_number} if note is not None else {}
+    _log(sub, user, ActivityLog.Action.STATUS_CHANGED, ip=ip,
+         changed_fields={"status": {"old": old, "new": "paused"}},
+         paused_at=str(effective), pause_credit=str(sub.pause_credited),
+         resume_date=str(sub.resume_date) if sub.resume_date else None, **meta)
 
 
 def finalize_scheduled_pause(sub):
@@ -381,7 +395,7 @@ def paused_credit(sub):
 
 
 @transaction.atomic
-def resume_subscription(sub, *, user=None, today=None):
+def resume_subscription(sub, *, user=None, today=None, ip=None):
     """Resume now: a new period starts today and is invoiced immediately.
 
     The unused part of the period that was already billed when the pause began
@@ -396,23 +410,25 @@ def resume_subscription(sub, *, user=None, today=None):
         sub.pause_at_period_end = False
         sub.resume_date = None
         sub.save(update_fields=["pause_at_period_end", "resume_date", "updated_at"])
-        _log(sub, user, ActivityLog.Action.UPDATED, changed_fields={
+        _log(sub, user, ActivityLog.Action.UPDATED, ip=ip, changed_fields={
             "pause_at_period_end": {"old": True, "new": False}})
         return sub, None
     if not is_paused(sub):
         raise SubscriptionError("Subscription is not paused")
-    credit = paused_credit(sub)
+    # Part already credited by a credit note at pause time is not credited twice.
+    credit = max(paused_credit(sub) - (sub.pause_credited or Decimal("0")), Decimal("0.00"))
     paused_at = sub.paused_at
     sub.status = _status("active", sub.organization)
     sub.next_billing_date = today
     sub._schedule_snapshot = sub._schedule_values()
     sub.paused_at = None
     sub.resume_date = None
+    sub.pause_credited = Decimal("0.00")
     sub.credit_balance = (sub.credit_balance or Decimal("0")) + credit
     sub.save(update_fields=["status", "next_billing_date", "paused_at", "resume_date",
-                            "credit_balance", "updated_at"])
+                            "pause_credited", "credit_balance", "updated_at"])
     invoice = create_invoice(sub, user)
-    _log_status(sub, user, "paused", "active", paused_at=str(paused_at),
+    _log_status(sub, user, "paused", "active", ip=ip, paused_at=str(paused_at),
                 resumed_on=str(today), proration_credit=str(credit),
                 invoice_id=invoice.pk)
     return sub, invoice

@@ -39,6 +39,7 @@ from billing.zatca import generate_document
 from activity.models import ActivityLog
 from activity.services import ActivityLogService
 from subscriptions.models import Plan, Subscription
+from subscriptions import services as subscription_services
 from subscriptions.services import SubscriptionError, request_plan_change
 
 logger = logging.getLogger(__name__)
@@ -500,6 +501,8 @@ def portal_home(request, token):
         "card_remove_url": reverse("billing:portal_method_remove", args=[token, card.pk]) if card else "",
         "card_add_url": reverse("billing:portal_method_add", args=[token]),
         "moyasar_key": settings.MOYASAR_PUBLISHABLE_KEY, "moyasar_api": settings.MOYASAR_API_URL,
+        "pause_result": request.GET.get("pause"),
+        "pausable": portal.pause_options(customer, token),
         "subscriptions": portal.plan_change_options(customer, token), **data}))
 
 
@@ -526,6 +529,37 @@ def portal_change_plan(request, token, subscription_id):
         except (SubscriptionError, PaymentError):
             result = "error"
     return _portal_response(HttpResponseRedirect(f"{home}?plan={result}"))
+
+
+def _portal_pause_resume(request, token, subscription_id, action):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    sub = get_object_or_404(
+        Subscription.objects.filter(organization_id=customer.organization_id, customer=customer),
+        pk=subscription_id)
+    try:
+        if action == "resume":
+            subscription_services.resume_subscription(sub, ip=ip)
+            result = "resumed"
+        else:
+            at_end = request.POST.get("when") == "period_end"
+            subscription_services.pause_subscription(sub, at_period_end=at_end, ip=ip)
+            result = "scheduled" if at_end else "paused"
+    except (SubscriptionError, PaymentError):
+        result = "error"
+    home = reverse("billing:portal_home", args=[token])
+    return _portal_response(HttpResponseRedirect(f"{home}?pause={result}"))
+
+
+@require_http_methods(["POST"])
+def portal_pause(request, token, subscription_id):
+    return _portal_pause_resume(request, token, subscription_id, "pause")
+
+
+@require_http_methods(["POST"])
+def portal_resume(request, token, subscription_id):
+    return _portal_pause_resume(request, token, subscription_id, "resume")
 
 
 @require_http_methods(["GET"])

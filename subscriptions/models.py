@@ -119,6 +119,8 @@ class Subscription(models.Model):
     paused_at = models.DateField(null=True, blank=True)
     resume_date = models.DateField(null=True, blank=True)
     pause_at_period_end = models.BooleanField(default=False)
+    # Part of the unused-time credit already issued as a credit note when pausing.
+    pause_credited = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     coupon = models.ForeignKey(
         "subscriptions.Coupon", null=True, blank=True,
         on_delete=models.SET_NULL, related_name="subscriptions",
