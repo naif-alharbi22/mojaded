@@ -170,3 +170,10 @@ def test_permission_required(client):
     client.logout()
     assert client.get("/reports/revenue-recognition/").status_code in (302, 403)
     assert client.get("/reports/revenue-recognition.csv").status_code in (302, 403)
+
+
+def test_create_invoice_and_helper_transaction_wrapping():
+    """create_invoice must be atomic (gapless numbering); the helper is a plain function."""
+    from billing import services
+    assert hasattr(services.create_invoice, "__wrapped__")
+    assert not hasattr(services._service_period, "__wrapped__")

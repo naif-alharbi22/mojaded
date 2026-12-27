@@ -104,7 +104,6 @@ def ensure_seller_ready(org):
         raise SellerDetailsError(gettext_noop(
             "Add your company legal name and a valid VAT number in Settings before issuing invoices"))
 
-@transaction.atomic
 def _service_period(subscription):
     """(start, end inclusive) of the billing period an invoice created now covers."""
     start = subscription.next_billing_date
@@ -115,6 +114,7 @@ def _service_period(subscription):
     return start, start + step - timedelta(days=1)
 
 
+@transaction.atomic
 def create_invoice(subscription, user=None):
     ensure_seller_ready(subscription.organization)
     customer = subscription.customer
