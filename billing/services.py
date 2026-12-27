@@ -127,10 +127,17 @@ def create_invoice(subscription, user=None):
         subtotal -= credit
         subscription.credit_balance -= credit
         subscription.save(update_fields=["credit_balance", "updated_at"])
+    # Metered usage is added after discount/credit (those apply to the fixed charges).
+    from subscriptions.usage import attach_usage, collect_usage
+    usage_lines, usage_ids, usage_total = collect_usage(subscription, subscription.next_billing_date)
+    if usage_total > 0:
+        subtotal += usage_total
+        invoice.usage_amount = usage_total
     apply_vat(invoice, subtotal)
     if invoice.amount == 0:  # fully discounted/credited: nothing to collect
         invoice.status, invoice.paid_at = "paid", timezone.now()
     invoice.save()
+    attach_usage(invoice, usage_lines, usage_ids)
     record_issued(invoice, user)
     if invoice.status == "paid":
         log_invoice(invoice, A.PAID, user, reason="zero_total")

@@ -2634,3 +2634,81 @@ msgstr "مفتاح منع التكرار مفقود"
 
 msgid "Idempotency key already used"
 msgstr "مفتاح منع التكرار مستخدم مسبقاً"
+
+msgid "Usage"
+msgstr "الاستهلاك"
+
+msgid "Metered item"
+msgstr "عنصر قياس"
+
+msgid "Metered items"
+msgstr "عناصر القياس"
+
+msgid "Quantity"
+msgstr "الكمية"
+
+msgid "Record usage"
+msgstr "تسجيل الاستهلاك"
+
+msgid "Usage recorded"
+msgstr "تم تسجيل الاستهلاك"
+
+msgid "No usage recorded yet."
+msgstr "لا يوجد استهلاك مسجل بعد."
+
+msgid "This plan has no active metered items."
+msgstr "لا توجد عناصر قياس نشطة في هذه الباقة."
+
+msgid "Invoiced"
+msgstr "تمت فوترته"
+
+msgid "Unit price"
+msgstr "سعر الوحدة"
+
+msgid "Included units"
+msgstr "الوحدات المضمّنة"
+
+msgid "No metered items yet."
+msgstr "لا توجد عناصر قياس بعد."
+
+msgid "Add metered item"
+msgstr "إضافة عنصر قياس"
+
+msgid "Metered item saved"
+msgstr "تم حفظ عنصر القياس"
+
+msgid "Metered item not found"
+msgstr "عنصر القياس غير موجود"
+
+msgid "Select a valid metered item"
+msgstr "اختر عنصر قياس صالحاً"
+
+msgid "A metered item name is required (max 100 characters)"
+msgstr "اسم عنصر القياس مطلوب (100 حرف كحد أقصى)"
+
+msgid "Invalid unit price"
+msgstr "سعر الوحدة غير صالح"
+
+msgid "Invalid included units"
+msgstr "عدد الوحدات المضمّنة غير صالح"
+
+msgid "This plan already has a metered item with that name"
+msgstr "توجد في هذه الباقة عنصر قياس بنفس الاسم"
+
+msgid "An idempotency key (max 100 characters) is required"
+msgstr "مفتاح منع التكرار مطلوب (100 حرف كحد أقصى)"
+
+msgid "Quantity must be a positive number"
+msgstr "يجب أن تكون الكمية رقماً موجباً"
+
+msgid "This metered item does not belong to the subscription's plan"
+msgstr "عنصر القياس هذا لا يتبع باقة الاشتراك"
+
+msgid "This metered item is inactive"
+msgstr "عنصر القياس هذا غير نشط"
+
+msgid "Idempotency key already used with different data"
+msgstr "مفتاح منع التكرار مستخدم مسبقاً ببيانات مختلفة"
+
+msgid "Usage record"
+msgstr "سجل استهلاك"
