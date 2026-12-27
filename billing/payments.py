@@ -111,6 +111,20 @@ class MoyasarProvider(PaymentProvider):
     def delete_token(self, token):
         self._request("DELETE", "/tokens/" + urllib.parse.quote(str(token), safe=""))
 
+    def fetch_payment(self, attempt):
+        """Current provider status of a previously started charge (read-only)."""
+        data = self._request("GET", "/payments/" + urllib.parse.quote(attempt.provider_ref, safe=""))
+        source = data.get("source") if isinstance(data.get("source"), dict) else {}
+        status = {"paid": "paid", "failed": "failed"}.get(str(data.get("status")), "pending")
+        try:
+            amount_ok = int(data.get("amount") or 0) == to_minor(attempt.amount)
+        except (TypeError, ValueError):
+            amount_ok = False
+        if status == "paid" and (not amount_ok or str(data.get("currency", "")).upper() != attempt.currency):
+            status = "failed"
+        return ChargeResult(status, str(data.get("id") or attempt.provider_ref),
+                            str(source.get("message") or data.get("message") or "")[:200])
+
     def charge_token(self, attempt, token, *, description, callback_url):
         """Charge a stored token. ``given_id`` makes provider-side retries idempotent."""
         data = self._post("/payments", {
