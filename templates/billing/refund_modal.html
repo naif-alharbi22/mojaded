@@ -1,0 +1,34 @@
+{% load i18n %}
+<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<form method="post" hx-post="{% url 'billing:refund' note.id %}" hx-target="#modal" hx-swap="outerHTML"
+      class="modal-box max-w-xl p-0 overflow-hidden rounded-2xl bg-dark2 border border-g/20 shadow-2xl">
+    {% csrf_token %}
+    <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+    <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
+        <h3 id="modal-title" class="text-base font-bold">{% trans "Refund credit note" %} {{ note.display_number }}</h3>
+        <button type="button" onclick="closeModal(this)" aria-label="{% trans "Close" %}"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="p-6 space-y-5 bg-dark">
+        {% if error %}<div class="alert alert-error text-sm">{{ error }}</div>{% endif %}
+        {% if pays %}
+        <div class="form-control">
+            <label class="label" for="refund-payment"><span class="label-text">{% trans "Card payment" %}</span></label>
+            <select id="refund-payment" name="payment" class="bg-dark4 border border-g/20 text-textMain rounded-lg px-4 py-2 w-full">
+                {% for p, maxamt in pays %}<option value="{{ p.pk }}">{{ p.paid_at|date:"Y-m-d" }} · {{ p.amount }} · {% trans "Refundable" %}: {{ maxamt }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-control">
+            <label class="label" for="refund-amount"><span class="label-text">{% trans "Amount" %}</span></label>
+            <input id="refund-amount" type="number" step="0.01" min="0.01" name="amount" value="{{ request.POST.amount }}"
+                   class="bg-dark4 border border-g/20 text-textMain rounded-lg px-4 py-2 w-full" />
+            <span class="text-xs text-muted mt-1">{% trans "Leave empty to refund the maximum" %}</span>
+        </div>
+        {% else %}
+        <p class="text-sm text-muted">{% trans "No gateway card payment to refund for this invoice." %}</p>
+        {% endif %}
+    </div>
+    {% if pays %}<div class="px-6 py-4 border-t border-g/10 bg-dark3 flex justify-end gap-3">
+        <button type="submit" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 transition-all">{% trans "Refund" %}</button>
+    </div>{% endif %}
+</form>
+</dialog>

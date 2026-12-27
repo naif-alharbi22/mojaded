@@ -589,3 +589,44 @@ class ZatcaCredential(models.Model):
 
     def __str__(self):
         return f"ZATCA credential ({self.organization_id}, {self.environment}, {self.status})"
+
+
+class Refund(models.Model):
+    """Gateway refund of (part of) a card payment, driven by a credit note.
+
+    Mutable only in its status/provider fields (pending -> succeeded/failed; failed rows are
+    retried in place). The invoice, credit note and payment ledger are never touched.
+    ``idempotency_key`` makes a repeated submit return the same row instead of a second refund.
+    """
+    objects = TenantManager()
+
+    STATUS_CHOICES = [("pending", "Pending"), ("succeeded", "Succeeded"), ("failed", "Failed")]
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="refunds"
+    )
+    credit_note = models.ForeignKey(CreditNote, on_delete=models.PROTECT, related_name="refunds")
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="refunds")
+    provider = models.CharField(max_length=20)
+    provider_ref = models.CharField(max_length=100, blank=True, default="")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    error = models.CharField(max_length=255, blank=True, default="")
+    attempts = models.PositiveSmallIntegerField(default=0)
+    idempotency_key = models.CharField(max_length=64)
+    created_by = models.ForeignKey(
+        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "idempotency_key"], name="uniq_refund_idem_per_org"),
+            models.CheckConstraint(condition=models.Q(amount__gt=0), name="refund_amount_positive"),
+        ]
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Refunds are part of the audit trail")

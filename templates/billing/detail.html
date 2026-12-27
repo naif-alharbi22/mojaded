@@ -84,6 +84,14 @@
         {% for cn in credit_notes %}
         <div class="text-sm flex justify-between py-1 border-b border-g/5"><a class="link" target="_blank" href="{% url 'billing:credit_note_print' cn.id %}">{{ cn.display_number }}</a><span class="tabular-nums"><bdi dir="ltr">−{{ cn.amount }}</bdi></span></div>
         <div class="text-xs text-muted">{{ cn.reason }}</div>
+        {% for rf in cn.refunds.all %}
+        <div class="text-xs flex justify-between items-center py-1 ps-3">
+            <span>{% trans "Refund" %} · {{ rf.get_status_display }}{% if rf.error %} · {{ rf.error }}{% endif %}</span>
+            <span class="flex items-center gap-2"><bdi dir="ltr" class="tabular-nums">{{ rf.amount }}</bdi>
+            {% if can_credit_perm and rf.status == "failed" %}<button type="button" class="btn btn-xs btn-outline" hx-post="{% url 'billing:retry_refund' rf.id %}" hx-swap="none">{% trans "Retry" %}</button>{% endif %}</span>
+        </div>
+        {% endfor %}
+        {% if can_credit_perm %}<button type="button" class="btn btn-xs btn-outline mb-1" hx-get="{% url 'billing:refund' cn.id %}" hx-select="unset" hx-target="#main-content" hx-swap="beforeend">{% trans "Refund to card" %}</button>{% endif %}
         {% empty %}<p class="text-sm text-muted">{% trans "No credit notes." %}</p>{% endfor %}
     </section>
     <section class="rounded-box border border-g/10 bg-dark3 p-4">
