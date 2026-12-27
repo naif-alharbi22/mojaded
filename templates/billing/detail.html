@@ -47,7 +47,7 @@
         <h2 id="buyer-h" class="font-bold mb-2">{% trans "Buyer" %}</h2>
         <div class="text-sm space-y-1">
             {% if customer %}
-            <div class="font-semibold">{{ customer.name }}</div>
+            <div class="font-semibold">{{ customer.fiscal_name }}</div>
             <div>{% trans "VAT number" %}: <bdi dir="ltr">{{ customer.vat_number|default:"—" }}</bdi></div>
             <div>{{ customer.street }} {{ customer.building_number }} {{ customer.city }} {{ customer.postal_code }}</div>
             {% if customer.email %}<div><bdi dir="ltr">{{ customer.email }}</bdi></div>{% endif %}

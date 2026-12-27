@@ -2712,3 +2712,30 @@ msgstr "مفتاح منع التكرار مستخدم مسبقاً ببيانا�
 
 msgid "Usage record"
 msgstr "سجل استهلاك"
+
+msgid "Only administrators can export customer data"
+msgstr "يمكن للمسؤولين فقط تصدير بيانات العميل"
+
+msgid "Only administrators can anonymise customers"
+msgstr "يمكن للمسؤولين فقط إخفاء هوية العملاء"
+
+msgid "This customer is already anonymised"
+msgstr "تم إخفاء هوية هذا العميل مسبقًا"
+
+msgid "This customer has unpaid invoices. Settle or credit them before anonymising."
+msgstr "لدى هذا العميل فواتير غير مسددة. قم بتسويتها أو إصدار إشعار دائن قبل إخفاء الهوية."
+
+msgid "Customer anonymised. Issued invoices and credit notes were kept."
+msgstr "تم إخفاء هوية العميل. تم الإبقاء على الفواتير والإشعارات الدائنة الصادرة."
+
+msgid "Export customer data (JSON)"
+msgstr "تصدير بيانات العميل (JSON)"
+
+msgid "Export customer data (CSV)"
+msgstr "تصدير بيانات العميل (CSV)"
+
+msgid "Anonymise customer data"
+msgstr "إخفاء هوية بيانات العميل"
+
+msgid "Anonymise this customer? Name, email and phone are replaced, subscriptions are cancelled and saved cards removed. Issued invoices and credit notes are kept. This cannot be undone."
+msgstr "هل تريد إخفاء هوية هذا العميل؟ سيتم استبدال الاسم والبريد والجوال، وإلغاء الاشتراكات، وحذف البطاقات المحفوظة. تبقى الفواتير والإشعارات الدائنة الصادرة كما هي. لا يمكن التراجع."

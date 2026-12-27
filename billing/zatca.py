@@ -100,7 +100,7 @@ def build_xml(doc, *, uuid, icv, pih, standard):
         f'<cbc:EmbeddedDocumentBinaryObject mimeType="text/plain">{_e(pih)}</cbc:EmbeddedDocumentBinaryObject>'
         "</cac:Attachment></cac:AdditionalDocumentReference>",
         _party("AccountingSupplierParty", org.seller_name or org.name, org.vat_number),
-        _party("AccountingCustomerParty", cust.name if cust else "", cust.vat_number if cust else "",
+        _party("AccountingCustomerParty", cust.fiscal_name if cust else "", cust.vat_number if cust else "",
                cust.street if cust else "", cust.building_number if cust else "",
                cust.city if cust else "", cust.postal_code if cust else "",
                cust.country if cust else "SA"),
