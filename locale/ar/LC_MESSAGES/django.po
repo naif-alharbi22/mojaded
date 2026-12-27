@@ -2466,11 +2466,117 @@ msgstr "طريقة الدفع غير موجودة"
 msgid "%(brand)s card ending %(last4)s, expires %(month)s/%(year)s"
 msgstr "بطاقة %(brand)s تنتهي بـ %(last4)s، تنتهي صلاحيتها %(month)s/%(year)s"
 
-msgid "Remove this card? Automatic renewals will stop and invoices will be paid by link."
-msgstr "هل تريد إزالة هذه البطاقة؟ سيتوقف التجديد التلقائي وسيتم دفع الفواتير عبر الرابط."
+msgid ""
+"Remove this card? Automatic renewals will stop and invoices will be paid by "
+"link."
+msgstr ""
+"هل تريد إزالة هذه البطاقة؟ سيتوقف التجديد التلقائي وسيتم دفع الفواتير عبر "
+"الرابط."
 
 msgid "Removing the card stops automatic renewals."
 msgstr "إزالة البطاقة توقف التجديد التلقائي."
 
 msgid "Saving…"
 msgstr "جارٍ الحفظ…"
+
+msgid "ZATCA e-invoicing onboarding"
+msgstr "ربط الفوترة الإلكترونية مع هيئة الزكاة (ZATCA)"
+
+msgid ""
+"Onboard this organization to ZATCA so invoices are signed and submitted with"
+" your own credentials. Keys and secrets are stored encrypted and are never "
+"shown."
+msgstr ""
+"اربط مؤسستك بهيئة الزكاة ليتم توقيع الفواتير وإرسالها ببيانات اعتمادك "
+"الخاصة. تُخزَّن المفاتيح والأسرار مشفّرة ولا تُعرض أبداً."
+
+msgid "Saved."
+msgstr "تم الحفظ."
+
+msgid ""
+"The production credential expired on %(d)s. Submissions are paused. Generate"
+" a new CSR to renew."
+msgstr ""
+"انتهت صلاحية شهادة الإنتاج في %(d)s. تم إيقاف الإرسال. أنشئ طلب توقيع شهادة "
+"(CSR) جديداً للتجديد."
+
+msgid "The production credential expires on %(d)s. Renew it before then."
+msgstr "تنتهي صلاحية شهادة الإنتاج في %(d)s. جدّدها قبل ذلك."
+
+msgid "Environment"
+msgstr "البيئة"
+
+msgid "Sandbox"
+msgstr "البيئة التجريبية"
+
+msgid "Production"
+msgstr "الإنتاج"
+
+msgid "Switch"
+msgstr "تبديل"
+
+msgid "Current status"
+msgstr "الحالة الحالية"
+
+msgid "Expires"
+msgstr "تنتهي"
+
+msgid "Renew (new CSR)"
+msgstr "تجديد (CSR جديد)"
+
+msgid "1. Generate CSR"
+msgstr "١. إنشاء CSR"
+
+msgid "OTP from the Fatoora portal"
+msgstr "رمز OTP من بوابة فاتورة"
+
+msgid "2. Get compliance CSID"
+msgstr "٢. الحصول على شهادة الامتثال"
+
+msgid "3. Run compliance check"
+msgstr "٣. تشغيل فحص الامتثال"
+
+msgid "4. Get production CSID"
+msgstr "٤. الحصول على شهادة الإنتاج"
+
+msgid "Not started"
+msgstr "لم تبدأ"
+
+msgid "CSR generated"
+msgstr "تم إنشاء CSR"
+
+msgid "Compliance CSID issued"
+msgstr "صدرت شهادة الامتثال"
+
+msgid "Production CSID active"
+msgstr "شهادة الإنتاج فعّالة"
+
+msgid "Set the organization's VAT number before onboarding."
+msgstr "أدخل الرقم الضريبي للمؤسسة قبل البدء."
+
+msgid "Could not reach ZATCA. Try again later."
+msgstr "تعذّر الوصول إلى هيئة الزكاة. حاول لاحقاً."
+
+msgid "Generate the CSR first."
+msgstr "أنشئ CSR أولاً."
+
+msgid "Enter the 6-digit OTP from the Fatoora portal."
+msgstr "أدخل رمز OTP المكوّن من 6 أرقام من بوابة فاتورة."
+
+msgid "ZATCA rejected the request: %(msg)s"
+msgstr "رفضت هيئة الزكاة الطلب: %(msg)s"
+
+msgid "Request the compliance CSID first."
+msgstr "اطلب شهادة الامتثال أولاً."
+
+msgid "Issue at least one invoice to run the compliance check."
+msgstr "أصدر فاتورة واحدة على الأقل لتشغيل فحص الامتثال."
+
+msgid "Pass the compliance check first."
+msgstr "اجتز فحص الامتثال أولاً."
+
+msgid "Unknown environment."
+msgstr "بيئة غير معروفة."
+
+msgid "ZATCA onboarding is not completed for this organization."
+msgstr "لم يكتمل ربط هذه المؤسسة بهيئة الزكاة."

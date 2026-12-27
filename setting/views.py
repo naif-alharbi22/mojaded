@@ -3,7 +3,7 @@ import secrets
 import string
 
 from django.db.models import Count
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
@@ -90,6 +90,7 @@ def view_settings(request):
     dunning_row = DunningSettings.objects.filter(organization=org).first() or DunningSettings(organization=org)
     return render(request, "setting/index.html", {
         "dunning_form": DunningSettingsForm(instance=dunning_row),
+        **_zatca_ctx(org),
         "form": form,
         "organization": org,
         "users": users,
@@ -126,6 +127,44 @@ def dunning_settings(request):
                   "after": {k: getattr(row, k) for k in keys}},
     )
     return toast_response(_("Dunning settings saved"), type="success", close_modal=False)
+
+
+# ---------- ZATCA onboarding ----------
+
+def _zatca_ctx(org):
+    from billing import zatca_onboarding as zo
+    cred = zo.get_credential(org)
+    return {"zatca": cred, "zatca_expiry": zo.expiry_state(cred)}
+
+
+@require_permission("settings.edit")
+@require_http_methods(["POST"])
+def zatca_step(request, step):
+    """One onboarding step: environment | csr | compliance | check | production."""
+    from billing import zatca_onboarding as zo
+    org = request.organization
+    try:
+        if step == "environment":
+            zo.set_environment(org, request.POST.get("environment", ""), user=request.user)
+        elif step == "csr":
+            zo.generate_csr(org, user=request.user)
+        elif step == "compliance":
+            zo.request_compliance_csid(org, request.POST.get("otp", ""), user=request.user)
+        elif step == "check":
+            zo.run_compliance_check(org, user=request.user)
+        elif step == "production":
+            zo.request_production_csid(org, user=request.user)
+        else:
+            raise Http404
+    except zo.OnboardingError as exc:
+        response = render(request, "setting/_zatca_card.html", {**_zatca_ctx(org), "zatca_error": str(exc)})
+        response["HX-Retarget"] = "#zatca-card"
+        response["HX-Reswap"] = "outerHTML"
+        return response
+    response = render(request, "setting/_zatca_card.html", {**_zatca_ctx(org), "zatca_ok": True})
+    response["HX-Retarget"] = "#zatca-card"
+    response["HX-Reswap"] = "outerHTML"
+    return response
 
 
 # ---------- users ----------

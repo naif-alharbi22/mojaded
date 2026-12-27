@@ -653,8 +653,8 @@ def zatca_retry_view(request, submission_id):
         return permission_denied_response(request, "billing.edit")
     if sub.status in ("reported", "cleared"):
         return toast_response(_("This document was already accepted by ZATCA."), "info")
-    if get_client() is None:
-        return toast_response(_("ZATCA credentials are not configured."), "error")
+    if get_client(request.organization) is None:
+        return toast_response(_("ZATCA onboarding is not completed for this organization."), "error")
     sub = retry_submission(sub, user=request.user)
     if sub.status in ("reported", "cleared"):
         return toast_response(_("Submitted to ZATCA."), "success")
