@@ -210,6 +210,55 @@ def export_ar_aging_csv(request):
     return resp
 
 
+def _statement_log(request, org, st, action):
+    from activity.services import ActivityLogService
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.CLIENT, entity_id=st["customer"].id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "customer_statement", "action": action,
+                  "customer": st["customer"].name,
+                  "date_from": st["date_from"].isoformat(),
+                  "date_to": st["date_to"].isoformat(),
+                  "rows": len(st["rows"])},
+    )
+
+
+def _statement(request, customer_id):
+    from django.shortcuts import get_object_or_404
+    from .statement import build_statement, parse_date
+    org = request.organization
+    if org is None:
+        return None, None
+    customer = get_object_or_404(Customer, pk=customer_id, organization=org)
+    st = build_statement(org, customer, parse_date(request.GET.get("date_from")),
+                         parse_date(request.GET.get("date_to")))
+    return org, st
+
+
+@require_permission("billing.view")
+def customer_statement_view(request, customer_id):
+    org, st = _statement(request, customer_id)
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    _statement_log(request, org, st, "view")
+    return render(request, "dashboard/statement.html", {"st": st})
+
+
+@require_permission("billing.view")
+def export_customer_statement_csv(request, customer_id):
+    from django.http import HttpResponse
+    from .statement import write_statement_csv
+    org, st = _statement(request, customer_id)
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = f'attachment; filename="statement-{st["customer"].id}.csv"'
+    write_statement_csv(resp, st)
+    _statement_log(request, org, st, "export")
+    return resp
+
+
 def _vat_log(request, org, report, kind, action):
     from activity.services import ActivityLogService
     ActivityLogService.log(

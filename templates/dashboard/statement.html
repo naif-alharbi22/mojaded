@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Statement of account" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "Statement of account" %} — {{ st.customer.name }}</h1>
+  <a href="{% url 'reports:export_statement' st.customer.id %}?date_from={{ st.date_from|date:'Y-m-d' }}&amp;date_to={{ st.date_to|date:'Y-m-d' }}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-4">{% blocktrans with c=st.currency %}Invoices increase the balance; credit notes and payments reduce it. Amounts in {{ c }}.{% endblocktrans %}</p>
+<form method="get" class="flex flex-wrap items-center gap-2 mb-6">
+  <label for="date_from" class="text-sm text-muted">{% trans "From" %}</label>
+  <input type="date" id="date_from" name="date_from" value="{{ st.date_from|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  <label for="date_to" class="text-sm text-muted">{% trans "To" %}</label>
+  <input type="date" id="date_to" name="date_to" value="{{ st.date_to|date:'Y-m-d' }}" class="bg-dark3 border border-white/10 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-g">
+  <button type="submit" class="px-3 py-1 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Apply" %}</button>
+</form>
+
+<div class="bg-dark3 shadow rounded-lg p-4 mb-6 overflow-x-auto" data-testid="statement-table">
+  <table class="w-full text-sm text-start">
+    <caption class="sr-only">{% trans "Statement of account" %}</caption>
+    <thead><tr class="text-muted">
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Date" %}</th>
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Type" %}</th>
+      <th scope="col" class="py-2 pe-4 text-start">{% trans "Reference" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Charges" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Credits" %}</th>
+      <th scope="col" class="py-2 pe-4 text-end">{% trans "Balance" %}</th>
+    </tr></thead>
+    <tbody>
+      <tr class="border-b border-white/5 font-semibold" data-testid="opening-balance">
+        <td class="py-2 pe-4" colspan="5">{% trans "Opening balance" %}</td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ st.opening_balance|floatformat:"2g" }}</bdi></td></tr>
+    {% for r in st.rows %}
+      <tr class="border-b border-white/5">
+        <td class="py-2 pe-4"><bdi>{{ r.date|date:"Y-m-d" }}</bdi></td>
+        <td class="py-2 pe-4">{% if r.type == "invoice" %}{% trans "Invoice" %}{% elif r.type == "credit_note" %}{% trans "Credit note" %}{% else %}{% trans "Payment" %}{% endif %}</td>
+        <td class="py-2 pe-4"><bdi>{{ r.reference }}</bdi>{% if r.description %} <span class="text-muted">(<bdi>{{ r.description }}</bdi>)</span>{% endif %}</td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.debit|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.credit|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ r.balance|floatformat:"2g" }}</bdi></td></tr>
+    {% empty %}
+      <tr><td colspan="6" class="py-3 text-muted">{% trans "No activity in this period." %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr class="font-bold border-t border-white/20" data-testid="closing-balance">
+      <th scope="row" class="py-2 pe-4 text-start" colspan="3">{% trans "Closing balance" %}</th>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ st.total_debit|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ st.total_credit|floatformat:"2g" }}</bdi></td>
+      <td class="py-2 pe-4 text-end tabular-nums"><bdi>{{ st.closing_balance|floatformat:"2g" }}</bdi></td>
+    </tr></tfoot>
+  </table>
+</div>
+{% endblock %}
