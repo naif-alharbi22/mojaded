@@ -35,5 +35,15 @@ class Customer(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # PDPL erasure (MOJ-113): set once the customer's personal data was anonymised.
+    anonymised_at = models.DateTimeField(null=True, blank=True)
+    # Buyer name kept only while issued invoices need it (ZATCA retention); used by fiscal documents.
+    legal_name = models.CharField(max_length=255, blank=True, default="")
+
+    @property
+    def fiscal_name(self):
+        """Name printed on invoices/credit notes/XML: unchanged by anonymisation."""
+        return self.legal_name or self.name
+
     def __str__(self):
         return self.name

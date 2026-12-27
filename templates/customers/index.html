@@ -94,6 +94,27 @@
                             <i data-lucide="link-2-off" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
+                        {% if can_privacy %}
+                        <a class="btn btn-ghost btn-sm text-g hover:bg-g/10 hover:text-g2 transition-colors"
+                            href="{% url 'customers:export_customer' customer.id %}"
+                            title="{% trans "Export customer data (JSON)" %}" aria-label="{% trans "Export customer data (JSON)" %}">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </a>
+                        <a class="btn btn-ghost btn-sm text-g hover:bg-g/10 hover:text-g2 transition-colors"
+                            href="{% url 'customers:export_customer' customer.id %}?format=csv"
+                            title="{% trans "Export customer data (CSV)" %}" aria-label="{% trans "Export customer data (CSV)" %}">
+                            <i data-lucide="table" class="w-4 h-4"></i>
+                        </a>
+                        {% if not customer.anonymised_at %}
+                        <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"
+                            hx-post="{% url 'customers:anonymise_customer' customer.id %}"
+                            hx-confirm="{% trans "Anonymise this customer? Name, email and phone are replaced, subscriptions are cancelled and saved cards removed. Issued invoices and credit notes are kept. This cannot be undone." %}"
+                            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"
+                            title="{% trans "Anonymise customer data" %}" aria-label="{% trans "Anonymise customer data" %}">
+                            <i data-lucide="eraser" class="w-4 h-4"></i>
+                        </button>
+                        {% endif %}
+                        {% endif %}
                         {% has_perm "customers.delete" as can_delete_customer %}
                         {% if can_delete_customer %}
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"
