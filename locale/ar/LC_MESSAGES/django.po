@@ -2739,3 +2739,51 @@ msgstr "إخفاء هوية بيانات العميل"
 
 msgid "Anonymise this customer? Name, email and phone are replaced, subscriptions are cancelled and saved cards removed. Issued invoices and credit notes are kept. This cannot be undone."
 msgstr "هل تريد إخفاء هوية هذا العميل؟ سيتم استبدال الاسم والبريد والجوال، وإلغاء الاشتراكات، وحذف البطاقات المحفوظة. تبقى الفواتير والإشعارات الدائنة الصادرة كما هي. لا يمكن التراجع."
+
+msgid "Paused"
+msgstr "متوقف مؤقتاً"
+
+msgid "Pause now"
+msgstr "إيقاف مؤقت الآن"
+
+msgid "Pause at period end"
+msgstr "إيقاف مؤقت في نهاية الفترة"
+
+msgid "Pause subscription"
+msgstr "إيقاف الاشتراك مؤقتاً"
+
+msgid "Pause or resume"
+msgstr "إيقاف مؤقت أو استئناف"
+
+msgid "Resume subscription"
+msgstr "استئناف الاشتراك"
+
+msgid "When"
+msgstr "متى"
+
+msgid "Subscription paused"
+msgstr "تم إيقاف الاشتراك مؤقتاً"
+
+msgid "Subscription resumed"
+msgstr "تم استئناف الاشتراك"
+
+msgid "Resume automatically on (optional)"
+msgstr "استئناف تلقائي في (اختياري)"
+
+msgid "Your subscription was paused."
+msgstr "تم إيقاف اشتراكك مؤقتاً."
+
+msgid "Your subscription will pause at the end of the current billing period."
+msgstr "سيتوقف اشتراكك مؤقتاً في نهاية فترة الفوترة الحالية."
+
+msgid "Your subscription was resumed."
+msgstr "تم استئناف اشتراكك."
+
+msgid "The subscription could not be updated."
+msgstr "تعذّر تحديث الاشتراك."
+
+msgid "Unused time credit for paused subscription"
+msgstr "رصيد الوقت غير المستخدم للاشتراك الموقوف مؤقتاً"
+
+msgid "Usage cannot be recorded while the subscription is paused"
+msgstr "لا يمكن تسجيل الاستخدام أثناء إيقاف الاشتراك مؤقتاً"

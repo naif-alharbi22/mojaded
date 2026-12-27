@@ -96,11 +96,13 @@ def test_resume_prorates_unused_days_and_numbers_gaplessly():
     credit = (price * 15 / 30).quantize(D("0.01"))
     assert sub.status.name == "active" and sub.paused_at is None
     assert inv.due_date == date(2026, 7, 10)
-    assert inv.subtotal == price - credit
+    # the credit was issued as a credit note at pause time, so the resume invoice is full
+    assert inv.subtotal == price
+    assert first.credit_notes.get().subtotal == credit
     assert inv.number == first.number + 1
     log = ActivityLog.objects.filter(action="status_changed", entity_id=sub.id).order_by("-created_at")[0]
     assert log.metadata["changed_fields"]["status"] == {"old": "paused", "new": "active"}
-    assert log.metadata["proration_credit"] == str(credit)
+    assert log.metadata["proration_credit"] == "0.00"  # already credited by note at pause
     # no double billing: renewal run on the same day creates nothing more
     assert run_renewals(date(2026, 7, 10))["invoices_created"] == 0
     assert Invoice.objects.filter(subscription=sub, invoice_type="subscription").count() == 2

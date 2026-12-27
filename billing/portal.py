@@ -120,3 +120,16 @@ def plan_change_options(customer, token):
         out.append({"sub": sub, "options": options,
                     "url": reverse("billing:portal_change_plan", args=[token, sub.pk])})
     return out
+
+
+def pause_options(customer, token):
+    """Pause/resume controls for the customer's own active or paused subscriptions."""
+    from django.urls import reverse
+    from subscriptions.models import Subscription
+    subs = (Subscription.objects.filter(organization_id=customer.organization_id, customer=customer,
+                                        cancelled_at__isnull=True, cancel_at_period_end=False)
+            .filter(status__name__iregex=r"^(active|paused)$")
+            .select_related("plan", "status").order_by("id"))
+    return [{"sub": s, "paused": s.status.name.lower() == "paused",
+             "pause_url": reverse("billing:portal_pause", args=[token, s.pk]),
+             "resume_url": reverse("billing:portal_resume", args=[token, s.pk])} for s in subs]

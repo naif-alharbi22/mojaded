@@ -109,6 +109,8 @@ def record_usage(subscription, item, quantity, *, idempotency_key, occurred_at=N
         raise UsageError(gettext_noop("This metered item does not belong to the subscription's plan"))
     if not item.is_active:
         raise UsageError(gettext_noop("This metered item is inactive"))
+    if subscription.status_id and subscription.status.name.lower() == "paused":
+        raise UsageError(gettext_noop("Usage cannot be recorded while the subscription is paused"))
     if occurred_at is not None and timezone.is_naive(occurred_at):
         occurred_at = timezone.make_aware(occurred_at)
 

@@ -51,6 +51,23 @@
   </section>
   {% endfor %}{% endif %}
 
+  {% if pause_result == "paused" %}<p role="status"><strong>{% trans "Your subscription was paused." %}</strong></p>
+  {% elif pause_result == "scheduled" %}<p role="status"><strong>{% trans "Your subscription will pause at the end of the current billing period." %}</strong></p>
+  {% elif pause_result == "resumed" %}<p role="status"><strong>{% trans "Your subscription was resumed." %}</strong></p>
+  {% elif pause_result == "error" %}<p role="alert"><strong>{% trans "The subscription could not be updated." %}</strong></p>{% endif %}
+  {% if pausable %}<h2>{% trans "Pause or resume" %}</h2>
+  {% for item in pausable %}
+  <section>
+    <p>{{ item.sub.plan.name }} — {% if item.paused %}{% trans "Paused" %}{% else %}{% trans "Active" %}{% endif %}</p>
+    {% if item.paused %}<form method="post" action="{{ item.resume_url }}">{% csrf_token %}<button type="submit">{% trans "Resume subscription" %}</button></form>
+    {% else %}<form method="post" action="{{ item.pause_url }}">{% csrf_token %}
+      <label for="when-{{ item.sub.pk }}">{% trans "When" %}</label>
+      <select id="when-{{ item.sub.pk }}" name="when"><option value="now">{% trans "Pause now" %}</option><option value="period_end">{% trans "Pause at period end" %}</option></select>
+      <button type="submit">{% trans "Pause subscription" %}</button>
+    </form>{% endif %}
+  </section>
+  {% endfor %}{% endif %}
+
   <h2>{% trans "Payment method" %}</h2>
   {% if card_result == "saved" %}<p role="status"><strong>{% trans "Your card was saved. Renewals will be charged to it automatically." %}</strong></p>
   {% elif card_result == "removed" %}<p role="status"><strong>{% trans "Your card was removed." %}</strong></p>
