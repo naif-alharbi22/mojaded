@@ -481,3 +481,41 @@ def export_saas_metrics_csv(request):
     write_saas_metrics_csv(resp, build_saas_metrics(org))
     _saas_log(request, org, "export")
     return resp
+
+
+def _revrec_report(request, org):
+    from .revenue_recognition import build_report, parse_month
+    return build_report(org, parse_month(request.GET.get("from")), parse_month(request.GET.get("to")))
+
+
+@require_permission("billing.view")
+def revenue_recognition_view(request):
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    return render(request, "dashboard/revenue_recognition.html",
+                  {"report": _revrec_report(request, org)})
+
+
+@require_permission("billing.view")
+def export_revenue_recognition_csv(request):
+    from django.http import HttpResponse
+    from activity.services import ActivityLogService
+    from .revenue_recognition import write_csv_report
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    report = _revrec_report(request, org)
+    resp = HttpResponse(content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="revenue-recognition.csv"'
+    write_csv_report(resp, report)
+    ActivityLogService.log(
+        org_id=org.id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.REPORT, entity_id=org.id,
+        user=request.user, ip_address=request.META.get("REMOTE_ADDR"),
+        metadata={"report": "revenue_recognition", "action": "export",
+                  "filters": {"from": report["start"].strftime("%Y-%m"),
+                              "to": report["end"].strftime("%Y-%m")},
+                  "rows": len(report["rows"])},
+    )
+    return resp

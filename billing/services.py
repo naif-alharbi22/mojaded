@@ -2,6 +2,7 @@ from billing.audit import A, log_credit_note, log_invoice, snapshot
 from billing.models import CreditNote, CreditNoteSequence, Invoice, InvoiceSequence, Payment
 from django.utils import timezone
 from dateutil.relativedelta import relativedelta
+from datetime import timedelta
 from django.db import transaction
 import base64
 from django.utils.translation import gettext_noop
@@ -104,6 +105,16 @@ def ensure_seller_ready(org):
             "Add your company legal name and a valid VAT number in Settings before issuing invoices"))
 
 @transaction.atomic
+def _service_period(subscription):
+    """(start, end inclusive) of the billing period an invoice created now covers."""
+    start = subscription.next_billing_date
+    cycle = subscription.plan.billing_cycle
+    if not start or cycle not in ("monthly", "yearly"):
+        return None, None
+    step = relativedelta(months=1) if cycle == "monthly" else relativedelta(years=1)
+    return start, start + step - timedelta(days=1)
+
+
 def create_invoice(subscription, user=None):
     ensure_seller_ready(subscription.organization)
     customer = subscription.customer
@@ -133,6 +144,7 @@ def create_invoice(subscription, user=None):
     if usage_total > 0:
         subtotal += usage_total
         invoice.usage_amount = usage_total
+    invoice.service_start, invoice.service_end = _service_period(subscription)
     apply_vat(invoice, subtotal)
     if invoice.amount == 0:  # fully discounted/credited: nothing to collect
         invoice.status, invoice.paid_at = "paid", timezone.now()

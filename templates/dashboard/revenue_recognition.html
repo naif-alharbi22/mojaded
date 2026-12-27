@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Revenue recognition" %}{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+  <h1 class="text-2xl font-bold">{% trans "Revenue recognition" %}</h1>
+  <a href="{% url 'reports:export_revenue_recognition' %}?from={{ report.start|date:'Y-m' }}&amp;to={{ report.end|date:'Y-m' }}" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Export CSV" %}</a>
+</div>
+<p class="text-sm text-muted mb-4">{% blocktrans with cur=report.currency %}Recognised and deferred revenue by month in {{ cur }}, net of VAT. Invoices are spread evenly (by day) over their service period. Credit notes first reverse the part not yet recognised; any excess is deducted in the month of the credit note.{% endblocktrans %}</p>
+
+<form method="get" class="flex flex-wrap items-end gap-3 mb-6">
+  <label class="text-sm">{% trans "From" %}
+    <input type="month" name="from" value="{{ report.start|date:'Y-m' }}" class="block mt-1 rounded-lg bg-dark3 border border-white/10 px-2 py-1">
+  </label>
+  <label class="text-sm">{% trans "To" %}
+    <input type="month" name="to" value="{{ report.end|date:'Y-m' }}" class="block mt-1 rounded-lg bg-dark3 border border-white/10 px-2 py-1">
+  </label>
+  <button type="submit" class="px-3 py-2 rounded-lg bg-g/[12%] text-g border border-g/20 text-sm">{% trans "Apply" %}</button>
+</form>
+
+<div class="grid gap-4 sm:grid-cols-3 mb-6">
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Recognised revenue" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="total-recognised"><bdi>{{ report.totals.recognised|floatformat:"2g" }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Billed (net)" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="total-billed"><bdi>{{ report.totals.billed|floatformat:"2g" }}</bdi></p></div>
+  <div class="bg-dark3 shadow rounded-lg p-4"><p class="text-sm text-muted">{% trans "Deferred at end of period" %}</p><p class="text-2xl font-bold tabular-nums" data-testid="closing-deferred">{% with last=report.rows|last %}<bdi>{{ last.closing|floatformat:"2g" }}</bdi>{% endwith %}</p></div>
+</div>
+
+<div class="bg-dark3 shadow rounded-lg p-4 overflow-x-auto">
+  <table class="w-full text-sm text-start">
+    <caption class="sr-only">{% trans "Revenue recognition" %}</caption>
+    <thead><tr class="text-muted">
+      <th scope="col" class="text-start pe-3">{% trans "Month" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "Opening deferred" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "Billed" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "Credit notes" %}</th>
+      <th scope="col" class="text-end pe-3">{% trans "Recognised" %}</th>
+      <th scope="col" class="text-end">{% trans "Closing deferred" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in report.rows %}
+      <tr class="border-b border-white/5">
+        <th scope="row" class="py-2 pe-3 text-start font-normal"><bdi>{{ r.month }}</bdi></th>
+        <td class="py-2 pe-3 text-end tabular-nums"><bdi>{{ r.opening|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-3 text-end tabular-nums"><bdi>{{ r.billed|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-3 text-end tabular-nums"><bdi>{{ r.credited|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 pe-3 text-end tabular-nums"><bdi>{{ r.recognised|floatformat:"2g" }}</bdi></td>
+        <td class="py-2 text-end tabular-nums"><bdi>{{ r.closing|floatformat:"2g" }}</bdi></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

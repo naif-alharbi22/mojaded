@@ -175,6 +175,9 @@ def change_plan(sub, new_plan, *, user=None, today=None, credit_as_note=False, i
             vat_treatment=sub.customer.vat_treatment,
             vat_exemption_reason=sub.customer.vat_exemption_reason,
             issue_date=today, due_date=today,
+            service_start=today if sub.next_billing_date > today else None,
+            service_end=(sub.next_billing_date - timedelta(days=1))
+            if sub.next_billing_date > today else None,
         )
         apply_vat(invoice, net)
         invoice.save()
