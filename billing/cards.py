@@ -140,6 +140,55 @@ def _callback():
     return settings.SITE_URL + reverse("billing:payment_webhook", args=["moyasar"])
 
 
+def _settle_paid(attempt, payment_id, provider_name, note):
+    """Record a confirmed provider payment once. Returns ``paid`` | ``failed``."""
+    try:
+        with transaction.atomic():
+            attempt = PaymentAttempt.objects.select_for_update().get(pk=attempt.pk)
+            if attempt.status == "succeeded":
+                return "paid"
+            payment = record_payment(
+                attempt.invoice, attempt.amount, method="card",
+                reference=(payment_id or attempt.provider_ref)[:100], note=note)
+            attempt.status, attempt.payment, attempt.error = "succeeded", payment, ""
+            attempt.save(update_fields=["status", "payment", "error", "updated_at"])
+            log_invoice(payment.invoice, A.PAYMENT_SUCCEEDED, None, attempt_id=attempt.pk,
+                        provider=provider_name, payment_id=payment.pk, amount=str(attempt.amount),
+                        currency=attempt.currency, auto=True, after=snapshot(payment.invoice))
+    except PaymentError as exc:
+        payments._fail(PaymentAttempt.objects.get(pk=attempt.pk), str(exc), via="auto_charge")
+        return "failed"
+    return "paid"
+
+
+def reconcile_pending_charges(invoice, provider):
+    """Resolve earlier card charges still ``initiated`` at the provider (MOJ-115).
+
+    Returns ``(outcome, attempt)`` — ``paid``/``pending`` mean the caller must NOT
+    start another charge; ``None`` means nothing blocks a new one. Provider errors
+    are treated as still pending (never risk a double charge).
+    """
+    pending = PaymentAttempt.objects.filter(
+        organization_id=invoice.organization_id, invoice=invoice, status="initiated",
+        provider=provider.name, checkout_url="").exclude(provider_ref="")
+    for attempt in pending.select_related("invoice", "organization"):
+        try:
+            result = provider.fetch_payment(attempt)
+        except (payments.PaymentsError, AttributeError):
+            return "pending", attempt
+        if result.status == "paid":
+            if _settle_paid(attempt, result.payment_id, provider.name,
+                            f"{provider.name} automatic card charge (reconciled)") == "paid":
+                log_invoice(invoice, A.RETRY_ATTEMPTED, None, kind="reconcile", result="paid",
+                            attempt_id=attempt.pk)
+                return "paid", attempt
+        elif result.status == "failed":
+            payments._fail(attempt, result.message or "card declined", via="reconcile")
+        else:
+            return "pending", attempt
+    return None
+
+
 def charge_default_method(invoice, *, provider=None):
     """Try to collect the invoice balance from the customer's default card.
 
@@ -152,15 +201,21 @@ def charge_default_method(invoice, *, provider=None):
     if invoice.subscription_id is None or invoice.status not in CHARGEABLE or invoice.balance <= 0:
         return "no_method", None
     customer = invoice.subscription.customer
+    try:
+        provider = provider or payments.get_provider()
+    except payments.PaymentsError:
+        return "no_method", None
+    blocked = reconcile_pending_charges(invoice, provider)
+    if blocked is not None:
+        return blocked
     method = default_method(customer)
     if method is None:
         return "no_method", None
     if method.is_expired():
         _expire(method, invoice)
         return "no_method", None
-    try:
-        provider = provider or payments.get_provider()
-    except payments.PaymentsError:
+    invoice = Invoice.objects.select_related("organization", "subscription__customer").get(pk=invoice.pk)
+    if invoice.status not in CHARGEABLE or invoice.balance <= 0:
         return "no_method", None
     with transaction.atomic():
         invoice = Invoice.objects.select_for_update(of=("self",)).get(pk=invoice.pk)
@@ -184,24 +239,9 @@ def charge_default_method(invoice, *, provider=None):
         return "failed", attempt
     if result.status == "pending":
         return "pending", attempt  # resolved by the provider webhook (metadata.attempt_id)
-    try:
-        with transaction.atomic():
-            attempt = PaymentAttempt.objects.select_for_update().get(pk=attempt.pk)
-            if attempt.status == "succeeded":
-                return "paid", attempt
-            payment = record_payment(
-                attempt.invoice, attempt.amount, method="card",
-                reference=(result.payment_id or attempt.provider_ref)[:100],
-                note=f"{provider.name} automatic card charge")
-            attempt.status, attempt.payment, attempt.error = "succeeded", payment, ""
-            attempt.save(update_fields=["status", "payment", "error", "updated_at"])
-            log_invoice(payment.invoice, A.PAYMENT_SUCCEEDED, None, attempt_id=attempt.pk,
-                        provider=provider.name, payment_id=payment.pk, amount=str(attempt.amount),
-                        currency=attempt.currency, auto=True, after=snapshot(payment.invoice))
-    except PaymentError as exc:
-        payments._fail(PaymentAttempt.objects.get(pk=attempt.pk), str(exc), via="auto_charge")
-        return "failed", attempt
-    return "paid", attempt
+    outcome = _settle_paid(attempt, result.payment_id, provider.name,
+                           f"{provider.name} automatic card charge")
+    return outcome, PaymentAttempt.objects.get(pk=attempt.pk)
 
 
 def auto_charge_invoice(invoice, *, provider=None):
