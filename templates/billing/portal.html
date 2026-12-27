@@ -15,6 +15,12 @@
   .table-scroll { overflow-x: auto; }
   a { color: #15803d; }
   a:focus-visible, button:focus-visible { outline: 2px solid #15803d; outline-offset: 2px; }
+  .card-field { margin-block: .5rem; }
+  .card-field label { display: block; margin-block-end: .25rem; }
+  .card-field input { width: 100%; max-width: 24rem; box-sizing: border-box; text-align: start; }
+  .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1rem; max-width: 24rem; }
+  @media (max-width: 480px) { .card-grid { grid-template-columns: 1fr; } }
+  #card-error { color: #b91c1c; font-weight: 600; }
   @media print { .no-print { display: none; } body { margin: 0; } }
 </style>
 </head>
@@ -51,18 +57,20 @@
   {% elif card_result == "expired" %}<p role="alert"><strong>{% trans "This card has expired." %}</strong></p>
   {% elif card_result == "error" %}<p role="alert"><strong>{% trans "The card could not be saved." %}</strong></p>{% endif %}
   {% if card %}<p>{% blocktrans with brand=card.brand|upper last4=card.last4 month=card.exp_month year=card.exp_year %}{{ brand }} card ending {{ last4 }}, expires {{ month }}/{{ year }}{% endblocktrans %}</p>
-  <form method="post" action="{{ card_remove_url }}">{% csrf_token %}<button type="submit">{% trans "Remove card" %}</button></form>
+  <form method="post" action="{{ card_remove_url }}" data-confirm="{% trans 'Remove this card? Automatic renewals will stop and invoices will be paid by link.' %}" onsubmit="return confirm(this.dataset.confirm);">{% csrf_token %}<button type="submit">{% trans "Remove card" %}</button> <small>{% trans "Removing the card stops automatic renewals." %}</small></form>
   {% else %}<p>{% trans "No card on file. Invoices are paid by link." %}</p>{% endif %}
   {% if moyasar_key %}<form method="post" action="{{ card_add_url }}" id="card-form" data-key="{{ moyasar_key }}" data-api="{{ moyasar_api }}">{% csrf_token %}
     <h3>{% if card %}{% trans "Replace card" %}{% else %}{% trans "Add a card" %}{% endif %}</h3>
-    <p><label for="card-name">{% trans "Name on card" %}</label> <input id="card-name" autocomplete="cc-name" required></p>
-    <p><label for="card-number">{% trans "Card number" %}</label> <input id="card-number" inputmode="numeric" autocomplete="cc-number" required dir="ltr"></p>
-    <p><label for="card-month">{% trans "Expiry month (MM)" %}</label> <input id="card-month" inputmode="numeric" autocomplete="cc-exp-month" maxlength="2" required dir="ltr">
-       <label for="card-year">{% trans "Expiry year (YYYY)" %}</label> <input id="card-year" inputmode="numeric" autocomplete="cc-exp-year" maxlength="4" required dir="ltr">
-       <label for="card-cvc">{% trans "CVC" %}</label> <input id="card-cvc" inputmode="numeric" autocomplete="cc-csc" maxlength="4" required dir="ltr"></p>
+    <div class="card-field"><label for="card-name">{% trans "Name on card" %}</label><input id="card-name" autocomplete="cc-name" required aria-describedby="card-error"></div>
+    <div class="card-field"><label for="card-number">{% trans "Card number" %}</label><input id="card-number" class="ltr-input" inputmode="numeric" autocomplete="cc-number" maxlength="19" required dir="ltr" aria-describedby="card-error"></div>
+    <div class="card-grid">
+      <div class="card-field"><label for="card-month">{% trans "Expiry month (MM)" %}</label><input id="card-month" class="ltr-input" inputmode="numeric" autocomplete="cc-exp-month" maxlength="2" placeholder="MM" required dir="ltr" aria-describedby="card-error"></div>
+      <div class="card-field"><label for="card-year">{% trans "Expiry year (YYYY)" %}</label><input id="card-year" class="ltr-input" inputmode="numeric" autocomplete="cc-exp-year" maxlength="4" placeholder="YYYY" required dir="ltr" aria-describedby="card-error"></div>
+      <div class="card-field"><label for="card-cvc">{% trans "CVC" %}</label><input id="card-cvc" class="ltr-input" inputmode="numeric" autocomplete="cc-csc" maxlength="4" required dir="ltr" aria-describedby="card-error"></div>
+    </div>
     <input type="hidden" name="token" id="card-token">
-    <p id="card-error" role="alert" hidden>{% trans "The card could not be saved." %}</p>
-    <button type="submit">{% trans "Save card" %}</button>
+    <p id="card-error" role="alert" tabindex="-1" hidden>{% trans "The card could not be saved." %}</p>
+    <button type="submit" id="card-save" data-saving="{% trans 'Saving…' %}">{% trans "Save card" %}</button>
     <small>{% trans "Card details are sent securely to our payment provider and are never stored by us." %}</small>
   </form>
   <script>
@@ -71,6 +79,9 @@
     f.addEventListener("submit", function (e) {
       if (document.getElementById("card-token").value) return;
       e.preventDefault();
+      var err = document.getElementById("card-error"), btn = document.getElementById("card-save"), label = btn.textContent;
+      err.hidden = true;
+      btn.disabled = true; btn.textContent = btn.dataset.saving; f.setAttribute("aria-busy", "true");
       var v = function (id) { return document.getElementById(id).value.trim(); };
       fetch(f.dataset.api.replace(/\/$/, "") + "/tokens", {
         method: "POST", headers: {"Content-Type": "application/json"},
@@ -80,7 +91,10 @@
         if (!d.id) throw new Error("token");
         ["card-name", "card-number", "card-month", "card-year", "card-cvc"].forEach(function (id) { document.getElementById(id).value = ""; });
         document.getElementById("card-token").value = d.id; f.submit();
-      }).catch(function () { document.getElementById("card-error").hidden = false; });
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = label; f.removeAttribute("aria-busy");
+        err.hidden = false; err.focus();
+      });
     });
   })();
   </script>{% endif %}

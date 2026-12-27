@@ -2465,3 +2465,12 @@ msgstr "طريقة الدفع غير موجودة"
 
 msgid "%(brand)s card ending %(last4)s, expires %(month)s/%(year)s"
 msgstr "بطاقة %(brand)s تنتهي بـ %(last4)s، تنتهي صلاحيتها %(month)s/%(year)s"
+
+msgid "Remove this card? Automatic renewals will stop and invoices will be paid by link."
+msgstr "هل تريد إزالة هذه البطاقة؟ سيتوقف التجديد التلقائي وسيتم دفع الفواتير عبر الرابط."
+
+msgid "Removing the card stops automatic renewals."
+msgstr "إزالة البطاقة توقف التجديد التلقائي."
+
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
