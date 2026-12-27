@@ -19,7 +19,7 @@ from django.utils.translation import gettext_noop
 
 from activity.models import ActivityLog
 from activity.services import ActivityLogService
-from billing import payments
+from billing import cards, payments
 from billing.audit import log_invoice
 from billing.models import DunningRetry, DunningSettings, Invoice, PaymentAttempt
 from subscriptions.models import SubscriptionStatus
@@ -118,6 +118,17 @@ def _attempt(invoice, kind, attempt_no, user=None, provider=None):
         retry = DunningRetry.objects.create(
             organization=invoice.organization, invoice=invoice, kind=kind, attempt_no=attempt_no)
     attempt, error = None, ""
+    # Card on file first (MOJ-109): a successful charge needs no pay-link email.
+    outcome, charged = cards.charge_default_method(invoice, provider=provider)
+    if outcome in ("paid", "pending"):
+        retry.payment_attempt = charged
+        retry.outcome = "paid" if outcome == "paid" else "started"
+        retry.notified = True  # nothing to tell the customer yet
+        retry.save(update_fields=["outcome", "payment_attempt", "notified"])
+        log_invoice(invoice, A.RETRY_ATTEMPTED, user, kind=kind, attempt_no=attempt_no,
+                    result=retry.outcome, error="", notified=False, card=True,
+                    attempt_id=charged.pk)
+        return retry
     try:
         return_url, callback = _urls()
         attempt = payments.initiate_payment(

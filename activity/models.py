@@ -42,6 +42,9 @@ class ActivityLog(models.Model):
         DEACTIVATED = "deactivated", _("Deactivated")
         REMOVED = "removed", _("Removed")
         RETRY_ATTEMPTED = "retry_attempted", _("Payment retry attempted")
+        METHOD_ADDED = "method_added", _("Payment method added")
+        METHOD_REMOVED = "method_removed", _("Payment method removed")
+        METHOD_EXPIRED = "method_expired", _("Payment method expired")
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", _("Subscription")

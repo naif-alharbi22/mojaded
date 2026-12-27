@@ -1,0 +1,15 @@
+{% if lang != "en" %}مرحبًا {{ customer.name }}،
+
+انتهت صلاحية بطاقتك المحفوظة لدى {{ organization.name }}، لذلك لم نتمكن من سداد الفاتورة {{ invoice.display_number }} تلقائيًا.
+المبلغ المتبقي: {{ balance }}
+يرجى إضافة بطاقة جديدة من بوابة العملاء.
+{% endif %}{% if not lang %}
+----------------------------------------
+{% endif %}{% if lang != "ar" %}Hello {{ customer.name }},
+
+Your saved card with {{ organization.name }} has expired, so invoice {{ invoice.display_number }} could not be paid automatically.
+Outstanding balance: {{ balance }}
+Please add a new card in the customer portal.
+
+— {{ organization.name }}
+{% endif %}

@@ -8,7 +8,9 @@ import hashlib
 import hmac
 import json
 import logging
+import uuid
 import urllib.error
+import urllib.parse
 import urllib.request
 from base64 import b64encode
 from dataclasses import dataclass, field
@@ -64,27 +66,71 @@ def to_minor(amount):
     return int((Decimal(amount) * 100).to_integral_value())
 
 
+@dataclass
+class ChargeResult:
+    status: str                 # "paid" | "failed" | "pending"
+    payment_id: str = ""
+    message: str = ""
+
+
 class MoyasarProvider(PaymentProvider):
     name = "moyasar"
 
     def _post(self, path, payload):
+        return self._request("POST", path, payload)
+
+    def _request(self, method, path, payload=None):
         key = settings.MOYASAR_SECRET_KEY
         if not key:
             raise PaymentsError("provider not configured")
         req = urllib.request.Request(
             settings.MOYASAR_API_URL.rstrip("/") + path,
-            data=json.dumps(payload).encode(),
+            data=json.dumps(payload).encode() if payload is not None else None,
             headers={
                 "Authorization": "Basic " + b64encode(f"{key}:".encode()).decode(),
                 "Content-Type": "application/json",
             },
-            method="POST",
+            method=method,
         )
         try:
             with urllib.request.urlopen(req, timeout=15) as resp:  # noqa: S310 (fixed https API)
-                return json.loads(resp.read().decode())
+                raw = resp.read().decode()
+                return json.loads(raw) if raw.strip() else {}
         except (urllib.error.URLError, ValueError, OSError) as exc:
             raise PaymentsError("provider request failed") from exc
+
+    def fetch_token(self, token):
+        """Verify a browser-created token server-side; returns display data only."""
+        data = self._request("GET", "/tokens/" + urllib.parse.quote(str(token), safe=""))
+        try:
+            return {"brand": str(data.get("brand") or "")[:20], "last4": str(data["last_four"])[-4:],
+                    "exp_month": int(data["month"]), "exp_year": int(data["year"])}
+        except (KeyError, TypeError, ValueError) as exc:
+            raise PaymentsError("provider returned an invalid token") from exc
+
+    def delete_token(self, token):
+        self._request("DELETE", "/tokens/" + urllib.parse.quote(str(token), safe=""))
+
+    def charge_token(self, attempt, token, *, description, callback_url):
+        """Charge a stored token. ``given_id`` makes provider-side retries idempotent."""
+        data = self._post("/payments", {
+            "given_id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"mujaddid-attempt-{attempt.pk}")),
+            "amount": to_minor(attempt.amount), "currency": attempt.currency,
+            "description": description, "callback_url": callback_url,
+            "source": {"type": "token", "token": token, "3ds": False},
+            "metadata": {"attempt_id": str(attempt.pk), "org_id": str(attempt.organization_id),
+                         "invoice_id": str(attempt.invoice_id)},
+        })
+        source = data.get("source") if isinstance(data.get("source"), dict) else {}
+        status = {"paid": "paid", "failed": "failed"}.get(str(data.get("status")), "pending")
+        try:
+            amount_ok = int(data.get("amount") or 0) == to_minor(attempt.amount)
+        except (TypeError, ValueError):
+            amount_ok = False
+        if status == "paid" and (not amount_ok or str(data.get("currency", "")).upper() != attempt.currency):
+            status = "failed"
+        return ChargeResult(status, str(data.get("id") or ""),
+                            str(source.get("message") or data.get("message") or "")[:200])
 
     def create_checkout(self, attempt, *, description, return_url, callback_url):
         data = self._post("/invoices", {

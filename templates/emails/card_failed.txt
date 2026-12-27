@@ -1,0 +1,15 @@
+{% if lang != "en" %}مرحبًا {{ customer.name }}،
+
+لم نتمكن من خصم المبلغ من بطاقتك المحفوظة للفاتورة {{ invoice.display_number }} من {{ organization.name }}.
+المبلغ المتبقي: {{ balance }}
+سنعيد المحاولة تلقائيًا. يمكنك تحديث بطاقتك من بوابة العملاء.
+{% endif %}{% if not lang %}
+----------------------------------------
+{% endif %}{% if lang != "ar" %}Hello {{ customer.name }},
+
+We could not charge your saved card for invoice {{ invoice.display_number }} from {{ organization.name }}.
+Outstanding balance: {{ balance }}
+We will retry automatically. You can update your card in the customer portal.
+
+— {{ organization.name }}
+{% endif %}

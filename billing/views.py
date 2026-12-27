@@ -32,7 +32,7 @@ from billing.services import (
     ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
-from billing import payments, portal
+from billing import cards, payments, portal
 from accounts.throttle import client_ip as throttle_client_ip
 from customers.models import Customer
 from billing.zatca import generate_document
@@ -444,9 +444,14 @@ def portal_home(request, token):
         inv.portal_url = reverse("billing:portal_invoice", args=[token, inv.pk])
     for note in data["credit_notes"]:
         note.portal_url = reverse("billing:portal_credit_note", args=[token, note.pk])
+    card = cards.default_method(customer)
     return _portal_response(render(request, "billing/portal.html", {
         "customer": customer, "org": customer.organization,
-        "plan_result": request.GET.get("plan"),
+        "plan_result": request.GET.get("plan"), "card_result": request.GET.get("card"),
+        "card": card,
+        "card_remove_url": reverse("billing:portal_method_remove", args=[token, card.pk]) if card else "",
+        "card_add_url": reverse("billing:portal_method_add", args=[token]),
+        "moyasar_key": settings.MOYASAR_PUBLISHABLE_KEY, "moyasar_api": settings.MOYASAR_API_URL,
         "subscriptions": portal.plan_change_options(customer, token), **data}))
 
 
@@ -525,6 +530,32 @@ def portal_pay(request, token, invoice_id):
     except payments.PaymentsError:
         return HttpResponseRedirect(page + "?pay=error")
     return HttpResponseRedirect(attempt.checkout_url)
+
+
+@require_http_methods(["POST"])
+def portal_method_add(request, token):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    try:
+        cards.add_method(customer, request.POST.get("token"), ip=ip)
+        result = "saved"
+    except cards.CardError as exc:
+        result = "expired" if "expired" in str(exc) else "error"
+    return _portal_response(HttpResponseRedirect(reverse("billing:portal_home", args=[token]) + f"?card={result}"))
+
+
+@require_http_methods(["POST"])
+def portal_method_remove(request, token, method_id):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    try:
+        cards.remove_method(customer, method_id, ip=ip)
+        result = "removed"
+    except cards.CardError:
+        result = "error"
+    return _portal_response(HttpResponseRedirect(reverse("billing:portal_home", args=[token]) + f"?card={result}"))
 
 
 @require_http_methods(["POST"])

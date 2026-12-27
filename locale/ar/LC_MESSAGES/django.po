@@ -2394,3 +2394,83 @@ msgid ""
 msgstr ""
 "الفواتير تزيد الرصيد؛ والإشعارات الدائنة والدفعات تخفضه. المبالغ بعملة "
 "%(c)s."
+
+msgid "Payment method"
+msgstr "طريقة الدفع"
+
+msgid "Your card was saved. Renewals will be charged to it automatically."
+msgstr "تم حفظ بطاقتك. سيتم تحصيل التجديدات منها تلقائيًا."
+
+msgid "Your card was removed."
+msgstr "تمت إزالة بطاقتك."
+
+msgid "This card has expired."
+msgstr "انتهت صلاحية هذه البطاقة."
+
+msgid "The card could not be saved."
+msgstr "تعذّر حفظ البطاقة."
+
+msgid "Remove card"
+msgstr "إزالة البطاقة"
+
+msgid "No card on file. Invoices are paid by link."
+msgstr "لا توجد بطاقة محفوظة. تُدفع الفواتير عبر الرابط."
+
+msgid "Replace card"
+msgstr "استبدال البطاقة"
+
+msgid "Add a card"
+msgstr "إضافة بطاقة"
+
+msgid "Name on card"
+msgstr "الاسم على البطاقة"
+
+msgid "Card number"
+msgstr "رقم البطاقة"
+
+msgid "Expiry month (MM)"
+msgstr "شهر الانتهاء (MM)"
+
+msgid "Expiry year (YYYY)"
+msgstr "سنة الانتهاء (YYYY)"
+
+msgid "CVC"
+msgstr "رمز التحقق"
+
+msgid "Save card"
+msgstr "حفظ البطاقة"
+
+msgid ""
+"Card details are sent securely to our payment provider and are never stored "
+"by us."
+msgstr "تُرسل بيانات البطاقة بأمان إلى مزوّد الدفع ولا نحتفظ بها."
+
+msgid "Payment method added"
+msgstr "تمت إضافة طريقة الدفع"
+
+msgid "Payment method removed"
+msgstr "تمت إزالة طريقة الدفع"
+
+msgid "Payment method expired"
+msgstr "انتهت صلاحية طريقة الدفع"
+
+msgid "The card could not be saved"
+msgstr "تعذّر حفظ البطاقة"
+
+msgid "This card has expired"
+msgstr "انتهت صلاحية هذه البطاقة"
+
+msgid "Payment method not found"
+msgstr "طريقة الدفع غير موجودة"
+
+msgid "%(brand)s card ending %(last4)s, expires %(month)s/%(year)s"
+msgstr "بطاقة %(brand)s تنتهي بـ %(last4)s، تنتهي صلاحيتها %(month)s/%(year)s"
+
+msgid "Remove this card? Automatic renewals will stop and invoices will be paid by link."
+msgstr "هل تريد إزالة هذه البطاقة؟ سيتوقف التجديد التلقائي وسيتم دفع الفواتير عبر الرابط."
+
+msgid "Removing the card stops automatic renewals."
+msgstr "إزالة البطاقة توقف التجديد التلقائي."
+
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
