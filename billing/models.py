@@ -552,3 +552,40 @@ class PaymentMethod(models.Model):
     @property
     def active(self):
         return self.removed_at is None
+
+
+class ZatcaCredential(models.Model):
+    """Per-organization ZATCA onboarding state and encrypted credentials (MOJ-110).
+
+    Private key and CSID secrets are stored encrypted (see billing.zatca_onboarding)
+    and are never rendered, logged or returned after being saved.
+    """
+    SANDBOX, PRODUCTION = "sandbox", "production"
+    ENV_CHOICES = [(SANDBOX, _("Sandbox")), (PRODUCTION, _("Production"))]
+    NEW, CSR_READY, COMPLIANCE, ACTIVE = "new", "csr_ready", "compliance", "active"
+    STATUS_CHOICES = [
+        (NEW, _("Not started")), (CSR_READY, _("CSR generated")),
+        (COMPLIANCE, _("Compliance CSID issued")), (ACTIVE, _("Production CSID active")),
+    ]
+    organization = models.OneToOneField(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="zatca_credential"
+    )
+    environment = models.CharField(max_length=12, choices=ENV_CHOICES, default=SANDBOX)
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=NEW)
+    private_key_enc = models.TextField(blank=True, default="")
+    csr_pem = models.TextField(blank=True, default="")
+    compliance_csid = models.TextField(blank=True, default="")
+    compliance_secret_enc = models.TextField(blank=True, default="")
+    compliance_request_id = models.CharField(max_length=64, blank=True, default="")
+    compliance_checked_at = models.DateTimeField(null=True, blank=True)
+    production_csid = models.TextField(blank=True, default="")
+    production_secret_enc = models.TextField(blank=True, default="")
+    expires_at = models.DateTimeField(null=True, blank=True)
+    onboarded_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = TenantManager()
+
+    def __str__(self):
+        return f"ZATCA credential ({self.organization_id}, {self.environment}, {self.status})"

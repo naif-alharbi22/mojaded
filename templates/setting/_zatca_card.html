@@ -1,0 +1,44 @@
+{% load i18n %}
+<section id="zatca-card" class="p-4 bg-dark3 rounded-xl border border-g/5 space-y-4" data-zatca-status="{{ zatca.status }}" aria-labelledby="zatca-title">
+    <div>
+        <h4 id="zatca-title" class="text-sm font-bold">{% trans "ZATCA e-invoicing onboarding" %}</h4>
+        <p class="text-xs text-muted">{% trans "Onboard this organization to ZATCA so invoices are signed and submitted with your own credentials. Keys and secrets are stored encrypted and are never shown." %}</p>
+    </div>
+    {% if zatca_error %}<div role="alert" class="text-red-400 text-xs px-1">{{ zatca_error }}</div>{% endif %}
+    {% if zatca_ok %}<div role="status" class="text-g text-xs px-1">{% trans "Saved." %}</div>{% endif %}
+    {% if zatca_expiry == "expired" %}
+        <div role="alert" data-zatca-expiry="expired" class="text-red-400 text-xs px-1">{% blocktrans with d=zatca.expires_at|date:"Y-m-d" %}The production credential expired on {{ d }}. Submissions are paused. Generate a new CSR to renew.{% endblocktrans %}</div>
+    {% elif zatca_expiry == "expiring" %}
+        <div role="alert" data-zatca-expiry="expiring" class="text-yellow-400 text-xs px-1">{% blocktrans with d=zatca.expires_at|date:"Y-m-d" %}The production credential expires on {{ d }}. Renew it before then.{% endblocktrans %}</div>
+    {% endif %}
+    <form hx-post="{% url 'setting:zatca_step' 'environment' %}" hx-swap="none" class="flex items-end gap-3">
+        {% csrf_token %}
+        <div class="space-y-2">
+            <label class="text-sm font-medium text-muted px-1" for="id_zatca_env">{% trans "Environment" %}</label>
+            <select name="environment" id="id_zatca_env" class="bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain outline-none">
+                <option value="sandbox" {% if zatca.environment == "sandbox" %}selected{% endif %}>{% trans "Sandbox" %}</option>
+                <option value="production" {% if zatca.environment == "production" %}selected{% endif %}>{% trans "Production" %}</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-sm border-g/20 rounded-xl">{% trans "Switch" %}</button>
+    </form>
+    <p class="text-xs text-muted px-1">{% trans "Current status" %}: <strong data-zatca-state>{{ zatca.get_status_display }}</strong>{% if zatca.status == "active" %} · {% trans "Expires" %}: {{ zatca.expires_at|date:"Y-m-d"|default:"—" }}{% endif %}</p>
+    <div class="flex flex-wrap items-end gap-3">
+        <form hx-post="{% url 'setting:zatca_step' 'csr' %}" hx-swap="none">{% csrf_token %}
+            <button type="submit" class="btn btn-sm border-g/20 rounded-xl">{% if zatca.status == "active" %}{% trans "Renew (new CSR)" %}{% else %}{% trans "1. Generate CSR" %}{% endif %}</button>
+        </form>
+        <form hx-post="{% url 'setting:zatca_step' 'compliance' %}" hx-swap="none" class="flex items-end gap-2">{% csrf_token %}
+            <div class="space-y-1">
+                <label class="text-xs font-medium text-muted px-1" for="id_zatca_otp">{% trans "OTP from the Fatoora portal" %}</label>
+                <input type="text" name="otp" id="id_zatca_otp" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr" class="w-32 bg-dark3 border border-g/10 rounded-xl px-3 py-2 text-textMain outline-none">
+            </div>
+            <button type="submit" class="btn btn-sm border-g/20 rounded-xl" {% if zatca.status == "new" %}disabled{% endif %}>{% trans "2. Get compliance CSID" %}</button>
+        </form>
+        <form hx-post="{% url 'setting:zatca_step' 'check' %}" hx-swap="none">{% csrf_token %}
+            <button type="submit" class="btn btn-sm border-g/20 rounded-xl" {% if zatca.status != "compliance" and zatca.status != "active" %}disabled{% endif %}>{% trans "3. Run compliance check" %}</button>
+        </form>
+        <form hx-post="{% url 'setting:zatca_step' 'production' %}" hx-swap="none">{% csrf_token %}
+            <button type="submit" class="btn btn-sm bg-g text-dark border-none rounded-xl" {% if zatca.status != "compliance" %}disabled{% endif %}>{% trans "4. Get production CSID" %}</button>
+        </form>
+    </div>
+</section>
