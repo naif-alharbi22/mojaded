@@ -16,7 +16,7 @@ from django.db.models import Q
 from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from billing.forms import CreditNoteForm, InvoiceForm, PaymentForm
-from billing.models import CreditNote, Invoice, Payment
+from billing.models import CreditNote, Invoice, Payment, Refund
 from billing.renewals import run_renewals
 from billing.sharing import ShareError, resolve_token, send_document, KIND_INVOICE
 from billing.services import (
@@ -32,7 +32,7 @@ from billing.services import (
     ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
-from billing import cards, payments, portal
+from billing import cards, payments, portal, refunds
 from accounts.throttle import client_ip as throttle_client_ip
 from customers.models import Customer
 from billing.zatca import generate_document
@@ -271,6 +271,54 @@ def credit_note_view(request, invoice_id):
         else:
             return toast_response(_("Credit note issued"), type="success")
     return render(request, "billing/credit_note_modal.html", {"form": form, "invoice": invoice})
+
+
+def _refund_result(refund):
+    if refund.status == "succeeded":
+        return toast_response(_("Refund sent to the gateway"), type="success")
+    return toast_response(_("Refund failed; you can retry it"), type="error")
+
+
+@require_permission("billing.credit")
+def refund_view(request, note_id):
+    """Refund (part of) a credit note to the customer's card via the gateway."""
+    note = CreditNote.objects.filter(organization=request.organization, id=note_id).select_related(
+        "invoice").first()
+    if note is None:
+        return permission_denied_response(request, "billing.credit")
+    pays = [(p, refunds.max_refundable(note, p)) for p in refunds.refundable_payments(note)]
+    error = None
+    if request.method == "POST":
+        pay = next((p for p, _m in pays if str(p.pk) == request.POST.get("payment")), None)
+        if pay is None:
+            error = _("This payment cannot be refunded online")
+        else:
+            try:
+                refund = refunds.request_refund(
+                    note, pay, request.POST.get("amount") or None,
+                    idempotency_key=request.POST.get("idempotency_key", "")[:64], user=request.user)
+            except PaymentError as exc:
+                error = _(str(exc))
+            else:
+                return _refund_result(refund)
+    import uuid
+    return render(request, "billing/refund_modal.html", {
+        "note": note, "pays": pays, "error": error,
+        "idempotency_key": request.POST.get("idempotency_key") or uuid.uuid4().hex,
+    })
+
+
+@require_http_methods(["POST"])
+@require_permission("billing.credit")
+def retry_refund_view(request, refund_id):
+    refund = Refund.objects.filter(organization=request.organization, id=refund_id).first()
+    if refund is None:
+        raise Http404
+    try:
+        refund = refunds.retry_refund(refund, user=request.user)
+    except PaymentError as exc:
+        return toast_response(_(str(exc)), type="error", close_modal=False)
+    return _refund_result(refund)
 
 
 @csrf_exempt
@@ -618,7 +666,7 @@ def invoice_detail(request, invoice_id):
         "invoice": invoice,
         "org": request.organization,
         "customer": invoice.subscription.customer if invoice.subscription_id else None,
-        "credit_notes": invoice.credit_notes.all(),
+        "credit_notes": invoice.credit_notes.prefetch_related("refunds").all(),
         "payments": invoice.payments.all(),
         "reminders": invoice.reminders.filter(organization=request.organization).order_by("-sent_at"),
         "logs": logs,

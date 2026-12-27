@@ -146,6 +146,20 @@ class MoyasarProvider(PaymentProvider):
         return ChargeResult(status, str(data.get("id") or ""),
                             str(source.get("message") or data.get("message") or "")[:200])
 
+    def refund(self, payment_id, amount, *, expected_total_minor):
+        """Refund ``amount`` of a gateway payment. ``expected_total_minor`` is the cumulative
+        refunded amount we expect the provider to report afterwards (earlier refunds + this one).
+        Returns the provider payment id; raises PaymentsError when not confirmed."""
+        data = self._post("/payments/" + urllib.parse.quote(str(payment_id), safe="") + "/refund",
+                          {"amount": to_minor(amount)})
+        try:
+            refunded = int(data.get("refunded") or 0)
+        except (TypeError, ValueError):
+            refunded = 0
+        if str(data.get("status")) not in ("refunded", "paid") or refunded < expected_total_minor:
+            raise PaymentsError(str(data.get("message") or "refund not confirmed")[:200])
+        return str(data.get("id") or payment_id)
+
     def create_checkout(self, attempt, *, description, return_url, callback_url):
         data = self._post("/invoices", {
             "amount": to_minor(attempt.amount),

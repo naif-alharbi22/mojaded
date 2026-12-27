@@ -2580,3 +2580,57 @@ msgstr "بيئة غير معروفة."
 
 msgid "ZATCA onboarding is not completed for this organization."
 msgstr "لم يكتمل ربط هذه المؤسسة بهيئة الزكاة."
+
+msgid "Refund sent to the gateway"
+msgstr "تم إرسال الاسترداد إلى البوابة"
+
+msgid "Refund failed; you can retry it"
+msgstr "فشل الاسترداد؛ يمكنك إعادة المحاولة"
+
+msgid "Refund credit note"
+msgstr "استرداد إشعار دائن"
+
+msgid "Card payment"
+msgstr "دفعة البطاقة"
+
+msgid "Refundable"
+msgstr "قابل للاسترداد"
+
+msgid "Leave empty to refund the maximum"
+msgstr "اتركه فارغاً لاسترداد الحد الأقصى"
+
+msgid "No gateway card payment to refund for this invoice."
+msgstr "لا توجد دفعة بطاقة عبر البوابة لاسترداد هذه الفاتورة."
+
+msgid "Refund to card"
+msgstr "استرداد إلى البطاقة"
+
+msgid "Refund"
+msgstr "استرداد"
+
+msgid "Refund requested"
+msgstr "طلب استرداد"
+
+msgid "Refund succeeded"
+msgstr "نجح الاسترداد"
+
+msgid "Refund failed"
+msgstr "فشل الاسترداد"
+
+msgid "This payment cannot be refunded online"
+msgstr "لا يمكن استرداد هذه الدفعة عبر الإنترنت"
+
+msgid "Refund exceeds the credited or paid amount"
+msgstr "الاسترداد يتجاوز المبلغ المُشعَر دائناً أو المدفوع"
+
+msgid "Refund amount must be positive"
+msgstr "يجب أن يكون مبلغ الاسترداد موجباً"
+
+msgid "Only failed refunds can be retried"
+msgstr "يمكن إعادة محاولة الاستردادات الفاشلة فقط"
+
+msgid "Missing idempotency key"
+msgstr "مفتاح منع التكرار مفقود"
+
+msgid "Idempotency key already used"
+msgstr "مفتاح منع التكرار مستخدم مسبقاً"
