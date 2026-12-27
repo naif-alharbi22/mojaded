@@ -80,6 +80,10 @@ class Invoice(models.Model):
 
     issue_date = models.DateField(default=timezone.now)
     due_date = models.DateField()
+    # Service period covered by the invoice (inclusive), used by the revenue
+    # recognition report. Null on legacy rows: the report then derives it.
+    service_start = models.DateField(null=True, blank=True)
+    service_end = models.DateField(null=True, blank=True)
 
     status = models.CharField(
         max_length=20,

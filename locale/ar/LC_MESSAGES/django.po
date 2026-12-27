@@ -2787,3 +2787,30 @@ msgstr "رصيد الوقت غير المستخدم للاشتراك الموق�
 
 msgid "Usage cannot be recorded while the subscription is paused"
 msgstr "لا يمكن تسجيل الاستخدام أثناء إيقاف الاشتراك مؤقتاً"
+
+msgid "Revenue recognition"
+msgstr "الاعتراف بالإيراد"
+
+msgid "Recognised and deferred revenue by month in %(cur)s, net of VAT. Invoices are spread evenly (by day) over their service period. Credit notes first reverse the part not yet recognised; any excess is deducted in the month of the credit note."
+msgstr "الإيراد المعترف به والمؤجل شهريًا بعملة %(cur)s دون ضريبة القيمة المضافة. تُوزَّع الفواتير بالتساوي (باليوم) على فترة الخدمة. تعكس إشعارات الدائن أولًا الجزء غير المعترف به بعد، وأي زيادة تُخصم في شهر إشعار الدائن."
+
+msgid "Recognised revenue"
+msgstr "الإيراد المعترف به"
+
+msgid "Billed (net)"
+msgstr "المفوتَر (صافي)"
+
+msgid "Deferred at end of period"
+msgstr "المؤجل في نهاية الفترة"
+
+msgid "Opening deferred"
+msgstr "المؤجل الافتتاحي"
+
+msgid "Billed"
+msgstr "المفوتَر"
+
+msgid "Recognised"
+msgstr "المعترف به"
+
+msgid "Closing deferred"
+msgstr "المؤجل الختامي"
