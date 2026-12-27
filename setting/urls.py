@@ -9,6 +9,8 @@ urlpatterns = [
 
     path("dunning/", views.dunning_settings, name="dunning_settings"),
 
+    path("zatca/<str:step>/", views.zatca_step, name="zatca_step"),
+
     # Users
     path("users/", views.users_list, name="users_list"),
     path("users/new/", views.new_user, name="new_user"),

@@ -1,8 +1,9 @@
 """ZATCA Phase 2 submission: provider interface, sandbox client, status tracking and retries.
 
 Reporting (simplified invoices) and clearance (standard invoices) go through a
-`ZatcaClient`. Credentials come from the environment (ZATCA_API_BASE, ZATCA_CSID,
-ZATCA_SECRET), never from the repository. Submission state lives on ZatcaSubmission;
+`ZatcaClient`. Credentials are the organization's own production CSID (see
+billing.zatca_onboarding); an org without usable credentials is skipped and its
+submissions stay pending with a clear status message. Submission state lives on ZatcaSubmission;
 the invoice, credit note and ZatcaDocument are never modified.
 """
 import base64
@@ -86,13 +87,17 @@ class SandboxZatcaClient(ZatcaClient):
         return ZatcaResult(accepted=200 <= status < 300, http_status=status, messages=msgs)
 
 
-def get_client():
-    """Configured client, or None when sandbox credentials are not set (submissions stay pending)."""
-    base = getattr(settings, "ZATCA_API_BASE", "")
-    csid, secret = getattr(settings, "ZATCA_CSID", ""), getattr(settings, "ZATCA_SECRET", "")
-    if not (base and csid and secret):
+NOT_ONBOARDED_MSG = "ZATCA onboarding not completed for this organization"
+
+
+def get_client(org):
+    """Client using the org's own production CSID, or None (not onboarded / expired)."""
+    from billing.zatca_onboarding import base_url, decrypt, usable_credential
+    cred = usable_credential(org)
+    if cred is None:
         return None
-    return SandboxZatcaClient(base, csid, secret)
+    return SandboxZatcaClient(base_url(cred.environment), cred.production_csid,
+                              decrypt(cred.production_secret_enc))
 
 
 def queue_submission(document):
@@ -128,8 +133,11 @@ def _log_attempt(sub, before, outcome, user, error=""):
 
 def attempt_submission(sub, client=None, user=None):
     """Make one submission attempt. Never raises for ZATCA/network failures."""
-    client = client or get_client()
+    client = client or get_client(sub.organization)
     if client is None:
+        if sub.status == ZatcaSubmission.PENDING and sub.last_error != NOT_ONBOARDED_MSG:
+            sub.last_error = NOT_ONBOARDED_MSG
+            sub.save(update_fields=["last_error"])
         return sub
     with transaction.atomic():
         sub = ZatcaSubmission.objects.select_for_update().select_related("document").get(pk=sub.pk)
@@ -179,10 +187,15 @@ def process_due(client=None, now=None):
     now = now or timezone.now()
     for doc in ZatcaDocument.objects.filter(submission__isnull=True):
         queue_submission(doc)
-    done = 0
+    done = skipped = 0
     due = ZatcaSubmission.objects.filter(
-        status=ZatcaSubmission.PENDING, next_attempt_at__isnull=False, next_attempt_at__lte=now)
+        status=ZatcaSubmission.PENDING, next_attempt_at__isnull=False, next_attempt_at__lte=now
+    ).select_related("organization")
     for sub in due:
-        attempt_submission(sub, client=client)
-        done += 1
-    return {"attempted": done}
+        before = sub.attempts
+        sub = attempt_submission(sub, client=client)
+        if sub.attempts > before:
+            done += 1
+        else:
+            skipped += 1
+    return {"attempted": done, "skipped_not_onboarded": skipped}

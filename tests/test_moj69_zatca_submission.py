@@ -134,8 +134,7 @@ def test_credit_note_gets_own_submission(org_a):
     assert log.entity_id.int == note.pk and log.metadata["document_type"] == "credit_note"
 
 
-def test_no_client_configured_keeps_pending(org_a, settings):
-    settings.ZATCA_API_BASE = settings.ZATCA_CSID = settings.ZATCA_SECRET = ""
+def test_no_client_configured_keeps_pending(org_a):
     inv = _issued(org_a)
     sub = attempt_submission(inv.zatca_document.submission)
     assert sub.attempts == 0 and sub.status == "pending"
@@ -157,11 +156,10 @@ def test_tenant_isolation(org_a, org_b, client):
     assert 'data-zatca-status="pending"' in page
 
 
-def test_retry_view_runs_attempt(org_a, client, settings, monkeypatch):
-    settings.ZATCA_API_BASE, settings.ZATCA_CSID, settings.ZATCA_SECRET = "https://x", "a", "b"
+def test_retry_view_runs_attempt(org_a, client, monkeypatch):
     inv = _issued(org_a)
     fake = FakeClient(OK)
-    monkeypatch.setattr("billing.zatca_submit.get_client", lambda: fake)
+    monkeypatch.setattr("billing.zatca_submit.get_client", lambda org: fake)
     client.force_login(org_a.owner_user)
     r = client.post(reverse("billing:zatca_retry", args=[inv.zatca_document.submission.pk]))
     assert r.status_code == 200
