@@ -2363,3 +2363,34 @@ msgstr ""
 "جميع المبالغ صافية من ضريبة القيمة المضافة والإشعارات الدائنة، بعملة "
 "%(cur)s. تُحوَّل الخطط السنوية ومتعددة الأشهر إلى قيمة شهرية. لا تُحتسب "
 "الفترات التجريبية والاشتراكات الملغاة."
+
+msgid "Statement of account"
+msgstr "كشف حساب"
+
+msgid "Statement"
+msgstr "كشف الحساب"
+
+msgid "Payment"
+msgstr "دفعة"
+
+msgid "Charges"
+msgstr "المطالبات"
+
+msgid "Credits"
+msgstr "الدائن"
+
+msgid "Opening balance"
+msgstr "الرصيد الافتتاحي"
+
+msgid "Closing balance"
+msgstr "الرصيد الختامي"
+
+msgid "No activity in this period."
+msgstr "لا توجد حركات في هذه الفترة."
+
+msgid ""
+"Invoices increase the balance; credit notes and payments reduce it. Amounts "
+"in %(c)s."
+msgstr ""
+"الفواتير تزيد الرصيد؛ والإشعارات الدائنة والدفعات تخفضه. المبالغ بعملة "
+"%(c)s."

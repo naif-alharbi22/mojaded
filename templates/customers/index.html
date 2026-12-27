@@ -69,6 +69,14 @@
                             <i data-lucide="edit" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
+                        {% has_perm "billing.view" as can_statement %}
+                        {% if can_statement %}
+                        <a class="btn btn-ghost btn-sm text-g hover:bg-g/10 hover:text-g2 transition-colors"
+                            href="{% url 'reports:statement' customer.id %}"
+                            title="{% trans "Statement" %}" aria-label="{% trans "Statement" %}">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                        </a>
+                        {% endif %}
                         {% has_perm "billing.edit" as can_portal %}
                         {% if can_portal %}
                         <button class="btn btn-ghost btn-sm text-g hover:bg-g/10 hover:text-g2 transition-colors"
