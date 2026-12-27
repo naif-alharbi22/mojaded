@@ -342,3 +342,67 @@ class Coupon(models.Model):
             amount = self.value
         amount = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return max(min(amount, subtotal), Decimal("0"))
+
+
+class MeteredItem(models.Model):
+    """A usage-priced line on a plan: ``(used - included_units) x unit_price`` per period."""
+    objects = TenantManager()
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="metered_items")
+    plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name="metered_items")
+    name = models.CharField(max_length=100)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=4)
+    included_units = models.DecimalField(max_digits=14, decimal_places=3, default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["plan", "name"], name="uniq_metered_item_per_plan"),
+            models.CheckConstraint(condition=models.Q(unit_price__gte=0), name="metered_price_nonneg"),
+            models.CheckConstraint(condition=models.Q(included_units__gte=0), name="metered_included_nonneg"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class UsageImmutableError(Exception):
+    """Usage that was invoiced (or any usage) is never altered or deleted."""
+
+
+class UsageRecord(models.Model):
+    """One reported quantity of usage. Append-only; ``invoice`` is set once billed."""
+    objects = TenantManager()
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="usage_records")
+    subscription = models.ForeignKey(
+        Subscription, on_delete=models.CASCADE, related_name="usage_records")
+    item = models.ForeignKey(MeteredItem, on_delete=models.PROTECT, related_name="usage_records")
+    quantity = models.DecimalField(max_digits=14, decimal_places=3)
+    occurred_at = models.DateTimeField(default=timezone.now)
+    idempotency_key = models.CharField(max_length=100)
+    source = models.CharField(max_length=10, default="ui")
+    created_by = models.ForeignKey(
+        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    invoice = models.ForeignKey(
+        Invoice, null=True, blank=True, on_delete=models.PROTECT, related_name="usage_records")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "idempotency_key"], name="uniq_usage_key_per_org"),
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name="usage_quantity_positive"),
+        ]
+        indexes = [models.Index(fields=["subscription", "invoice", "occurred_at"])]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise UsageImmutableError("Usage records cannot be modified")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise UsageImmutableError("Usage records cannot be deleted")

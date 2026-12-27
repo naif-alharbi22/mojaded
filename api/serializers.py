@@ -30,6 +30,19 @@ def subscription(s):
     }
 
 
+def metered_item(m):
+    return {"id": m.pk, "plan_id": m.plan_id, "name": m.name,
+            "unit_price": f"{m.unit_price:.4f}", "included_units": f"{m.included_units:.3f}",
+            "is_active": m.is_active}
+
+
+def usage_record(r):
+    return {"id": r.pk, "subscription_id": r.subscription_id, "item_id": r.item_id,
+            "quantity": f"{r.quantity:.3f}", "occurred_at": r.occurred_at.isoformat(),
+            "idempotency_key": r.idempotency_key, "invoice_id": r.invoice_id,
+            "created_at": r.created_at.isoformat()}
+
+
 def invoice(i):
     """Invoices carry a single derived line: the stored breakdown (the system keeps
     subtotal/discount/tax per invoice rather than separate line rows)."""
@@ -44,9 +57,13 @@ def invoice(i):
         "paid_at": i.paid_at.isoformat() if i.paid_at else None,
         "lines": [{
             "description": description, "quantity": 1,
-            "subtotal": money(i.subtotal), "discount": money(i.discount_amount),
+            "subtotal": money(i.subtotal - i.usage_amount), "discount": money(i.discount_amount),
             "vat_rate": money(i.vat_rate), "tax": money(i.tax_amount), "total": money(i.amount),
-        }],
+        }] + [{
+            "description": u.item_name, "type": "usage", "quantity": f"{u.billable_units:.3f}",
+            "units_used": f"{u.units_used:.3f}", "included_units": f"{u.included_units:.3f}",
+            "unit_price": f"{u.unit_price:.4f}", "subtotal": money(u.subtotal),
+        } for u in i.usage_lines.all()],
         "subtotal": money(i.subtotal), "discount_amount": money(i.discount_amount),
         "coupon_code": i.coupon_code, "vat_rate": money(i.vat_rate),
         "tax_amount": money(i.tax_amount), "total": money(i.amount),

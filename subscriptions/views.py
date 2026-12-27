@@ -9,7 +9,7 @@ from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from customers.models import Customer
 from subscriptions.forms import CouponForm, NewSubscriptionForm, PlanForm
-from subscriptions.models import Coupon, Plan, Subscription, SubscriptionStatus
+from subscriptions.models import Coupon, Plan, Subscription, SubscriptionStatus, UsageRecord
 from activity.services import ActivityLogService
 from django.db import transaction
 from django.db.models import Q
@@ -338,3 +338,65 @@ def deactivate_coupon_view(request, coupon_id):
     except services.CouponError as exc:
         return toast_response(_(str(exc)), type="error")
     return toast_response(_("Coupon deactivated"), type="success")
+
+
+# ── Metered (usage-based) billing ──
+@require_permission("plans.edit")
+def metered_items_view(request, plan_id):
+    plan = Plan.objects.for_org(request.organization).filter(id=plan_id).first()
+    if plan is None:
+        return permission_denied_response(request, "plans.edit")
+    if request.method == "POST":
+        from subscriptions import usage
+        from subscriptions.models import MeteredItem
+        item = None
+        if request.POST.get("item_id"):
+            item = MeteredItem.objects.for_org(request.organization).filter(
+                plan=plan, id=request.POST.get("item_id") or 0).first()
+            if item is None:
+                return toast_response(_("Metered item not found"), type="error")
+        try:
+            usage.save_metered_item(
+                plan, item=item, name=request.POST.get("name"),
+                unit_price=request.POST.get("unit_price"),
+                included_units=request.POST.get("included_units") or 0,
+                is_active=(request.POST.get("is_active", "on") == "on") if item is None
+                else bool(request.POST.get("is_active")),
+                user=request.user)
+        except usage.UsageError as exc:
+            return render(request, "plans/metered_modal.html", {
+                "plan": plan, "error": _(str(exc)), "posted": request.POST,
+                "items": plan.metered_items.order_by("id")})
+        return toast_response(_("Metered item saved"), type="success")
+    return render(request, "plans/metered_modal.html",
+                  {"plan": plan, "items": plan.metered_items.order_by("id")})
+
+
+@require_permission("subscriptions.edit")
+def usage_view(request, subscription_id):
+    import uuid
+    from subscriptions import usage
+    from subscriptions.models import MeteredItem
+    sub = _own_subscription(request, subscription_id, "subscriptions.edit")
+    if sub is None:
+        return permission_denied_response(request, "subscriptions.edit")
+    items = MeteredItem.objects.for_org(request.organization).filter(
+        plan_id=sub.plan_id, is_active=True).order_by("name")
+    error = None
+    if request.method == "POST":
+        item = items.filter(id=request.POST.get("item") or 0).first()
+        try:
+            if item is None:
+                raise usage.UsageError("Select a valid metered item")
+            usage.record_usage(
+                sub, item, request.POST.get("quantity"),
+                idempotency_key=request.POST.get("idempotency_key"), user=request.user)
+        except usage.UsageError as exc:
+            error = _(str(exc))
+        else:
+            return toast_response(_("Usage recorded"), type="success")
+    records = (UsageRecord.objects.for_org(request.organization).filter(subscription=sub)
+               .select_related("item").order_by("-id")[:20])
+    return render(request, "subscription/usage_modal.html", {
+        "subscription": sub, "items": items, "records": records, "error": error,
+        "idempotency_key": uuid.uuid4().hex})

@@ -67,6 +67,8 @@ class Invoice(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    # Part of ``subtotal`` that is metered usage (see InvoiceUsageLine).
+    usage_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     coupon_code = models.CharField(max_length=50, blank=True, default="")
     vat_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0)
@@ -106,6 +108,11 @@ class Invoice(models.Model):
         raise ImmutableRecordError("Invoices can never be deleted; issue a credit note instead")
 
     @property
+    def fixed_charges(self):
+        """Plan/add-on charges before discount (usage lines are listed separately)."""
+        return self.subtotal + self.discount_amount - self.usage_amount
+
+    @property
     def credited_amount(self):
         from django.db.models import Sum
         if not self.pk:
@@ -141,6 +148,27 @@ class Invoice(models.Model):
     def mark_as_paid(self):
         from billing.services import mark_invoice_paid
         return mark_invoice_paid(self)
+
+
+class InvoiceUsageLine(models.Model):
+    """Metered-usage line of an invoice: (used - included) x unit price, frozen at issue."""
+    objects = TenantManager()
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="+")
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="usage_lines")
+    item_name = models.CharField(max_length=100)
+    units_used = models.DecimalField(max_digits=14, decimal_places=3)
+    included_units = models.DecimalField(max_digits=14, decimal_places=3)
+    billable_units = models.DecimalField(max_digits=14, decimal_places=3)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=4)
+    subtotal = models.DecimalField(max_digits=10, decimal_places=2)
+
+    class Meta:
+        ordering = ["id"]
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Invoice lines can never be deleted")
 
 
 class Payment(models.Model):

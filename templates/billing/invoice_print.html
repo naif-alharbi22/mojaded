@@ -52,7 +52,8 @@
   <table>
     <thead><tr><th>الوصف / Description</th><th>المبلغ / Amount</th></tr></thead>
     <tbody>
-      <tr><td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"—" }}{% else %}يدوي / Manual{% endif %}</td><td class="num">{{ invoice.subtotal|add:invoice.discount_amount|floatformat:2 }}</td></tr>
+      <tr><td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"—" }}{% else %}يدوي / Manual{% endif %}</td><td class="num">{{ invoice.fixed_charges|floatformat:2 }}</td></tr>
+      {% for u in invoice.usage_lines.all %}<tr><td>{{ u.item_name }} (<bdi dir="ltr">{{ u.units_used|floatformat:"-3" }} − {{ u.included_units|floatformat:"-3" }}) × {{ u.unit_price|floatformat:"-4" }}</bdi></td><td class="num">{{ u.subtotal|floatformat:2 }}</td></tr>{% endfor %}
       {% if invoice.discount_amount %}<tr><td>الخصم / Discount{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</td><td class="num">-{{ invoice.discount_amount|floatformat:2 }}</td></tr>{% endif %}
     </tbody>
   </table>

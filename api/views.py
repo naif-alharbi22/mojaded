@@ -9,7 +9,8 @@ from django.views.decorators.csrf import csrf_exempt
 
 from billing.models import CreditNote, Invoice, Payment
 from customers.models import Customer
-from subscriptions.models import Subscription
+from subscriptions.models import MeteredItem, Subscription, UsageRecord
+from subscriptions import usage as usage_service
 
 from . import keys, serializers
 
@@ -39,7 +40,12 @@ def _rate_limited(key):
     return 0 if count <= limit else 60 - int(time.time() % 60)
 
 
-def api_view(view):
+def api_view(view=None, *, write=False):
+    """Authenticated, rate-limited endpoint. ``write=True`` additionally allows POST."""
+    if view is None:
+        return lambda v: api_view(v, write=write)
+    allowed = ("GET", "HEAD", "POST") if write else ("GET", "HEAD")
+
     @csrf_exempt
     @functools.wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -49,8 +55,10 @@ def api_view(view):
         if key is None:
             return _error(401, "unauthorized", "Missing, invalid or revoked API key",
                           WWW_Authenticate="Bearer")
-        if request.method not in ("GET", "HEAD"):
-            return _error(405, "method_not_allowed", "This API is read-only", Allow="GET, HEAD")
+        if request.method not in allowed:
+            return _error(405, "method_not_allowed",
+                          "This endpoint only accepts " + ", ".join(allowed) if write
+                          else "This API is read-only", Allow=", ".join(allowed))
         if key.organization.status != "active":
             return _error(403, "organization_inactive", "Organization is not active")
         wait = _rate_limited(key)
@@ -154,3 +162,59 @@ def payments(request):
     qs = Payment.objects.for_org(request.organization).order_by("-id")
     qs = _filter_int(qs, request, "invoice_id", "invoice_id")
     return _paginate(request, qs, serializers.payment)
+
+
+@api_view
+def metered_items(request):
+    qs = (MeteredItem.objects.for_org(request.organization)
+          .select_related("plan").order_by("id"))
+    qs = _filter_int(qs, request, "plan_id", "plan_id")
+    return _paginate(request, qs, serializers.metered_item)
+
+
+@api_view(write=True)
+def usage(request):
+    """GET lists usage records; POST ingests one, idempotent per ``idempotency_key``
+    (JSON field or ``Idempotency-Key`` header). 201 = created, 200 = replay."""
+    org = request.organization
+    if request.method != "POST":
+        qs = (UsageRecord.objects.for_org(org).select_related("item").order_by("-id"))
+        qs = _filter_int(qs, request, "subscription_id", "subscription_id")
+        qs = _filter_int(qs, request, "item_id", "item_id")
+        if request.GET.get("billed") in ("true", "false"):
+            qs = qs.filter(invoice__isnull=request.GET["billed"] == "false")
+        return _paginate(request, qs, serializers.usage_record)
+    import json
+    try:
+        data = json.loads(request.body or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError
+    except ValueError:
+        return _error(400, "invalid_json", "Body must be a JSON object")
+    key = request.headers.get("Idempotency-Key") or data.get("idempotency_key") or ""
+    occurred_at = None
+    if data.get("occurred_at"):
+        from django.utils.dateparse import parse_datetime
+        occurred_at = parse_datetime(str(data["occurred_at"]))
+        if occurred_at is None:
+            return _error(400, "invalid_occurred_at", "occurred_at must be an ISO 8601 datetime")
+    try:
+        sub_id, item_id = int(data.get("subscription_id")), int(data.get("item_id"))
+    except (TypeError, ValueError):
+        return _error(400, "invalid_request", "subscription_id and item_id are required integers")
+    sub = (Subscription.objects.for_org(org).select_related("organization", "customer", "plan")
+           .filter(pk=sub_id).first())
+    item = MeteredItem.objects.for_org(org).filter(pk=item_id).first()
+    if sub is None or item is None:
+        return _error(404, "not_found", "Subscription or metered item not found")
+    try:
+        rec, created = usage_service.record_usage(
+            sub, item, data.get("quantity"), idempotency_key=key, occurred_at=occurred_at,
+            source="api")
+    except usage_service.IdempotencyConflict as exc:
+        return _error(409, "idempotency_conflict", str(exc))
+    except usage_service.UsageError as exc:
+        return _error(400, "invalid_request", str(exc))
+    body = serializers.usage_record(rec)
+    body["replayed"] = not created
+    return JsonResponse(body, status=201 if created else 200)

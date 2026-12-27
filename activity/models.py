@@ -62,6 +62,8 @@ class ActivityLog(models.Model):
         WEBHOOK_DELIVERY = "webhook_delivery", _("Webhook delivery")
         REPORT = "report", _("Report")
         COUPON = "coupon", _("Coupon")
+        METERED_ITEM = "metered_item", _("Metered item")
+        USAGE_RECORD = "usage_record", _("Usage record")
 
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     org_id      = models.UUIDField(db_index=True)

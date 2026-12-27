@@ -63,8 +63,14 @@
         <tbody>
             <tr>
                 <td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"-" }}{% else %}{% trans "Manual" %}{% endif %}</td>
-                <td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.subtotal|add:invoice.discount_amount|floatformat:2 }} {{ currency }}</bdi></td>
+                <td class="!text-end tabular-nums"><bdi dir="ltr">{{ invoice.fixed_charges|floatformat:2 }} {{ currency }}</bdi></td>
             </tr>
+            {% for u in invoice.usage_lines.all %}
+            <tr>
+                <td>{{ u.item_name }} <span class="text-muted text-xs"><bdi dir="ltr">({{ u.units_used|floatformat:"-3" }} − {{ u.included_units|floatformat:"-3" }}) × {{ u.unit_price|floatformat:"-4" }}</bdi></span></td>
+                <td class="!text-end tabular-nums"><bdi dir="ltr">{{ u.subtotal|floatformat:2 }} {{ currency }}</bdi></td>
+            </tr>
+            {% endfor %}
             {% if invoice.discount_amount %}<tr><td>{% trans "Discount" %}{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</td><td class="!text-end tabular-nums"><bdi dir="ltr">-{{ invoice.discount_amount|floatformat:2 }} {{ currency }}</bdi></td></tr>{% endif %}
         </tbody>
         <tfoot class="text-sm">
