@@ -1,0 +1,1 @@
+{% load i18n %}{% if lang == "ar" %}انتهت صلاحية بطاقتك المحفوظة{% elif lang == "en" %}Your saved card has expired{% else %}انتهت صلاحية بطاقتك المحفوظة / Your saved card has expired{% endif %}

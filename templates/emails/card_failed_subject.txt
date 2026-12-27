@@ -1,0 +1,1 @@
+{% load i18n %}{% if lang == "ar" %}تعذّر خصم البطاقة للفاتورة {{ invoice.display_number }}{% elif lang == "en" %}Card payment failed for invoice {{ invoice.display_number }}{% else %}تعذّر خصم البطاقة للفاتورة {{ invoice.display_number }} / Card payment failed for invoice {{ invoice.display_number }}{% endif %}

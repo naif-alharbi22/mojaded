@@ -333,7 +333,7 @@ class DunningRetry(models.Model):
     """One failed-payment retry slot for an invoice (unique per scheduled slot => idempotent)."""
     objects = TenantManager()
 
-    SCHEDULED, MANUAL = "scheduled", "manual"
+    SCHEDULED, MANUAL, AUTO = "scheduled", "manual", "auto"
     organization = models.ForeignKey(
         "organizations.Organization", on_delete=models.PROTECT, related_name="dunning_retries")
     invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="dunning_retries")
@@ -350,7 +350,10 @@ class DunningRetry(models.Model):
         ordering = ["-id"]
         constraints = [models.UniqueConstraint(
             fields=["invoice", "attempt_no"], condition=models.Q(kind="scheduled"),
-            name="uniq_scheduled_retry_per_invoice_slot")]
+            name="uniq_scheduled_retry_per_invoice_slot"),
+            models.UniqueConstraint(
+                fields=["invoice"], condition=models.Q(kind="auto"),
+                name="uniq_auto_charge_per_invoice")]
 
     def delete(self, *args, **kwargs):
         raise ImmutableRecordError("Dunning retries are part of the audit trail")
@@ -506,3 +509,46 @@ class PortalAccess(models.Model):
     revoked_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class PaymentMethod(models.Model):
+    """A customer's stored card, as a provider token plus display data only (MOJ-109).
+
+    Never holds a PAN/CVV: the browser sends card data straight to the provider, which
+    returns the token. Rows are never deleted; removal sets ``removed_at`` (audit trail).
+    """
+    objects = TenantManager()
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.PROTECT, related_name="payment_methods")
+    customer = models.ForeignKey(
+        "customers.Customer", on_delete=models.PROTECT, related_name="payment_methods")
+    provider = models.CharField(max_length=20)
+    token = models.CharField(max_length=100)
+    brand = models.CharField(max_length=20, blank=True, default="")
+    last4 = models.CharField(max_length=4)
+    exp_month = models.PositiveSmallIntegerField()
+    exp_year = models.PositiveSmallIntegerField()
+    is_default = models.BooleanField(default=False)
+    removed_at = models.DateTimeField(null=True, blank=True)
+    removed_reason = models.CharField(max_length=20, blank=True, default="")  # removed | replaced | expired
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["customer"], condition=models.Q(is_default=True, removed_at__isnull=True),
+                name="uniq_default_method_per_customer"),
+        ]
+
+    def delete(self, *args, **kwargs):
+        raise ImmutableRecordError("Payment methods are part of the audit trail")
+
+    def is_expired(self, today=None):
+        today = today or timezone.localdate()
+        return (self.exp_year, self.exp_month) < (today.year, today.month)
+
+    @property
+    def active(self):
+        return self.removed_at is None
