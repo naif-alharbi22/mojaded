@@ -69,7 +69,7 @@ def request_refund(credit_note, payment, amount, *, idempotency_key, user=None, 
             if existing.credit_note_id != note.pk:
                 raise PaymentError(gettext_noop("Idempotency key already used"))
             return existing
-        payment = Payment.objects.select_for_update().filter(
+        payment = Payment.objects.select_for_update(of=("self",)).filter(
             pk=payment.pk, organization_id=note.organization_id, invoice_id=note.invoice_id,
             method="card", amount__gt=0, reversal__isnull=True).exclude(reference="").first()
         if payment is None:
@@ -91,7 +91,7 @@ def request_refund(credit_note, payment, amount, *, idempotency_key, user=None, 
 def retry_refund(refund, *, user=None, provider=None):
     """Retry a failed refund in place (same row, so it can never exceed the caps twice)."""
     with transaction.atomic():
-        refund = Refund.objects.select_for_update().select_related("credit_note__invoice").get(pk=refund.pk)
+        refund = Refund.objects.select_for_update(of=("self",)).select_related("credit_note__invoice").get(pk=refund.pk)
         if refund.status != "failed":
             raise PaymentError(gettext_noop("Only failed refunds can be retried"))
         refund.status, refund.error = "pending", ""
@@ -101,7 +101,7 @@ def retry_refund(refund, *, user=None, provider=None):
 
 def submit_refund(refund, *, user=None, provider=None):
     with transaction.atomic():
-        refund = Refund.objects.select_for_update().select_related(
+        refund = Refund.objects.select_for_update(of=("self",)).select_related(
             "credit_note__invoice__subscription__customer", "payment").get(pk=refund.pk)
         if refund.status != "pending":
             return refund
