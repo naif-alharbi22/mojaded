@@ -34,16 +34,16 @@
     </div>
 </div>
 <div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
-  <table class="table table-cards" id="table-customers">
+  <table class="table table-cards" id="table-customers"><caption class="sr-only">{% trans "Customers" %}</caption>
     <!-- head -->
     <thead>
       <tr>
-        <th>{% trans "Customer no." %}</th>
-        <th>{% trans "Name" %}</th>
-        <th>{% trans "Email" %}</th>
-        <th>{% trans "Phone number" %}</th>
-        <th>{% trans "Join date" %}</th>
-        <th></th>
+        <th scope="col">{% trans "Customer no." %}</th>
+        <th scope="col">{% trans "Name" %}</th>
+        <th scope="col">{% trans "Email" %}</th>
+        <th scope="col">{% trans "Phone number" %}</th>
+        <th scope="col">{% trans "Join date" %}</th>
+        <th scope="col"></th>
       </tr>
     </thead>
     <tbody class="table-body" id="tbody" hx-trigger="refresh from:body"
@@ -52,7 +52,7 @@
       {% partialdef content %}
         {% for customer in customers %}
       <tr>
-        <th data-label="{% trans "Customer no." %}">{{ customer.id }}</th>
+        <th scope="row" data-label="{% trans "Customer no." %}">{{ customer.id }}</th>
         <td data-label="{% trans "Name" %}" data-primary>{{ customer.name }}</td>
         <td data-label="{% trans "Email" %}">{{ customer.email }}</td>
         <td data-label="{% trans "Phone number" %}">{{ customer.phone }}</td>

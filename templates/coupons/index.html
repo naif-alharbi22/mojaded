@@ -28,16 +28,16 @@
 </div>
 
 <div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
-    <table class="table table-cards" id="table-coupons">
+    <table class="table table-cards" id="table-coupons"><caption class="sr-only">{% trans "Coupons" %}</caption>
         <thead>
             <tr>
-                <th>{% trans "Code" %}</th>
-                <th>{% trans "Discount" %}</th>
-                <th>{% trans "Duration" %}</th>
-                <th>{% trans "Validity" %}</th>
-                <th>{% trans "Redemptions" %}</th>
-                <th>{% trans "Status" %}</th>
-                <th></th>
+                <th scope="col">{% trans "Code" %}</th>
+                <th scope="col">{% trans "Discount" %}</th>
+                <th scope="col">{% trans "Duration" %}</th>
+                <th scope="col">{% trans "Validity" %}</th>
+                <th scope="col">{% trans "Redemptions" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+                <th scope="col"></th>
             </tr>
         </thead>
         <tbody class="table-body" id="tbody" hx-trigger="refresh from:body"

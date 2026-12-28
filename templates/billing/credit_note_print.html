@@ -44,17 +44,17 @@
     السبب / Reason: {{ note.reason }}
   </p>
 
-  <table>
-    <thead><tr><th>الوصف / Description</th><th>المبلغ / Amount</th></tr></thead>
+  <table><caption class="sr-only">{% trans "Credit note lines" %}</caption>
+    <thead><tr><th scope="col">الوصف / Description</th><th scope="col">المبلغ / Amount</th></tr></thead>
     <tbody><tr><td>{{ note.reason }}</td><td class="num">{{ note.subtotal }}</td></tr></tbody>
   </table>
 
-  <table class="totals">
-    <tr><th>المجموع قبل الضريبة / Subtotal</th><td class="num">{{ note.subtotal }}</td></tr>
-    <tr><th>ضريبة القيمة المضافة / VAT ({{ note.vat_rate|floatformat:"-2" }}%{% if invoice.vat_treatment == "zero_rated" %} · صفري / Zero-rated{% elif invoice.vat_treatment == "exempt" %} · معفى / Exempt{% endif %})</th><td class="num">{{ note.tax_amount }}</td></tr>
-    {% if invoice.vat_exemption_reason %}<tr><th>سبب الإعفاء / Exemption reason</th><td>{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
+  <table class="totals"><caption class="sr-only">{% trans "Credit note totals" %}</caption>
+    <tr><th scope="row">المجموع قبل الضريبة / Subtotal</th><td class="num">{{ note.subtotal }}</td></tr>
+    <tr><th scope="row">ضريبة القيمة المضافة / VAT ({{ note.vat_rate|floatformat:"-2" }}%{% if invoice.vat_treatment == "zero_rated" %} · صفري / Zero-rated{% elif invoice.vat_treatment == "exempt" %} · معفى / Exempt{% endif %})</th><td class="num">{{ note.tax_amount }}</td></tr>
+    {% if invoice.vat_exemption_reason %}<tr><th scope="row">سبب الإعفاء / Exemption reason</th><td>{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
 
-    <tr><th>الإجمالي / Total</th><td class="num"><strong>{{ note.amount }}</strong></td></tr>
+    <tr><th scope="row">الإجمالي / Total</th><td class="num"><strong>{{ note.amount }}</strong></td></tr>
   </table>
 
   <div class="qr">{{ qr_svg|safe }}</div>

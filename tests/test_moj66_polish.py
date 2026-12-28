@@ -25,7 +25,7 @@ def test_vat_rate_label_translated_and_default_shown(owner_client, org_a):
 
 def test_detail_amount_cells_right_aligned(owner_client, seller, data_a):
     html = owner_client.get(reverse("billing:invoice_detail", args=[data_a[3].id])).content.decode()
-    assert '<th class="!text-end">' in html
+    assert '<th scope="col" class="!text-end">' in html
     assert 'class="!text-end tabular-nums"' in html
 
 

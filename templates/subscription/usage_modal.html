@@ -24,8 +24,8 @@
       <p class="text-sm text-muted">{% trans "This plan has no active metered items." %}</p>
       {% endif %}
       <div class="overflow-x-auto">
-        <table class="table table-sm">
-          <thead><tr><th>{% trans "Date" %}</th><th>{% trans "Metered item" %}</th><th class="!text-end">{% trans "Quantity" %}</th><th>{% trans "Status" %}</th></tr></thead>
+        <table class="table table-sm"><caption class="sr-only">{% trans "Recorded usage" %}</caption>
+          <thead><tr><th scope="col">{% trans "Date" %}</th><th scope="col">{% trans "Metered item" %}</th><th scope="col" class="!text-end">{% trans "Quantity" %}</th><th scope="col">{% trans "Status" %}</th></tr></thead>
           <tbody>
           {% for r in records %}
             <tr><td><bdi dir="ltr">{{ r.occurred_at|date:"Y-m-d H:i" }}</bdi></td><td>{{ r.item.name }}</td>

@@ -1,13 +1,13 @@
 {% load i18n %}
 {% load static %}
 <div class="overflow-x-auto" id="statuses-table-wrap" hx-trigger="statusesChanged from:body" hx-get="{% url 'setting:statuses_list' %}" hx-target="this" hx-swap="outerHTML">
-    <table class="w-full text-start table-cards">
+    <table class="w-full text-start table-cards"><caption class="sr-only">{% trans "Statuses" %}</caption>
         <thead class="bg-dark3/50 text-muted uppercase text-[11px] font-bold">
             <tr>
-                <th class="px-6 py-4">{% trans "Status" %}</th>
-                <th class="px-6 py-4">{% trans "Scope" %}</th>
-                <th class="px-6 py-4">{% trans "Default" %}</th>
-                <th class="px-6 py-4 text-end">{% trans "Actions" %}</th>
+                <th scope="col" class="px-6 py-4">{% trans "Status" %}</th>
+                <th scope="col" class="px-6 py-4">{% trans "Scope" %}</th>
+                <th scope="col" class="px-6 py-4">{% trans "Default" %}</th>
+                <th scope="col" class="px-6 py-4 text-end">{% trans "Actions" %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-g/5">

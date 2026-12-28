@@ -42,10 +42,10 @@
       <button type="submit" class="px-4 py-2 rounded-xl bg-g text-dark font-medium">{% trans "Create key" %}</button>
     </form>
     <div class="overflow-x-auto">
-    <table class="w-full text-sm">
+    <table class="w-full text-sm"><caption class="sr-only">{% trans "API keys" %}</caption>
       <thead><tr class="text-start text-muted">
-        <th class="text-start p-2">{% trans "Name" %}</th><th class="text-start p-2">{% trans "Key" %}</th>
-        <th class="text-start p-2">{% trans "Last used" %}</th><th class="text-start p-2">{% trans "Status" %}</th><th class="p-2"><span class="sr-only">{% trans "Actions" %}</span></th>
+        <th scope="col" class="text-start p-2">{% trans "Name" %}</th><th scope="col" class="text-start p-2">{% trans "Key" %}</th>
+        <th scope="col" class="text-start p-2">{% trans "Last used" %}</th><th scope="col" class="text-start p-2">{% trans "Status" %}</th><th scope="col" class="p-2"><span class="sr-only">{% trans "Actions" %}</span></th>
       </tr></thead>
       <tbody>
       {% for key in api_keys %}
@@ -106,11 +106,11 @@
   <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3">
     <h2 class="text-lg font-bold">{% trans "Delivery log" %}</h2>
     <div class="overflow-x-auto">
-    <table class="w-full text-sm">
+    <table class="w-full text-sm"><caption class="sr-only">{% trans "Webhook deliveries" %}</caption>
       <thead><tr>
-        <th class="text-start p-2">{% trans "Event" %}</th><th class="text-start p-2">{% trans "Endpoint" %}</th>
-        <th class="text-start p-2">{% trans "Status" %}</th><th class="text-start p-2">{% trans "Attempts" %}</th>
-        <th class="text-start p-2">{% trans "Response" %}</th><th class="text-start p-2">{% trans "Time" %}</th>
+        <th scope="col" class="text-start p-2">{% trans "Event" %}</th><th scope="col" class="text-start p-2">{% trans "Endpoint" %}</th>
+        <th scope="col" class="text-start p-2">{% trans "Status" %}</th><th scope="col" class="text-start p-2">{% trans "Attempts" %}</th>
+        <th scope="col" class="text-start p-2">{% trans "Response" %}</th><th scope="col" class="text-start p-2">{% trans "Time" %}</th>
       </tr></thead>
       <tbody>
       {% for d in deliveries %}

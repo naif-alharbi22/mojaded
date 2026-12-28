@@ -40,20 +40,20 @@
 </div>
 
 <div class="rounded-box border border-g/10 bg-dark3">
-    <table class="table table-sm table-cards" id="table-invoices">
+    <table class="table table-sm table-cards" id="table-invoices"><caption class="sr-only">{% trans "Invoices" %}</caption>
         <thead>
             <tr>
-                <th>#</th>
-                <th class="hidden md:table-cell">{% trans "Subscriber" %}</th>
-                <th class="hidden 2xl:table-cell">{% trans "Type" %}</th>
-                <th>{% trans "Amount" %}</th>
-                <th class="hidden 2xl:table-cell">{% trans "VAT" %}</th>
-                <th class="hidden lg:table-cell">{% trans "Paid" %}</th>
-                <th class="hidden md:table-cell">{% trans "Balance" %}</th>
-                <th class="hidden 2xl:table-cell">{% trans "Issue date" %}</th>
-                <th class="hidden md:table-cell">{% trans "Due date" %}</th>
-                <th>{% trans "Status" %}</th>
-                <th>{% trans "Actions" %}</th>
+                <th scope="col">#</th>
+                <th scope="col" class="hidden md:table-cell">{% trans "Subscriber" %}</th>
+                <th scope="col" class="hidden 2xl:table-cell">{% trans "Type" %}</th>
+                <th scope="col" class="text-end">{% trans "Amount" %}</th>
+                <th scope="col" class="hidden 2xl:table-cell text-end">{% trans "VAT" %}</th>
+                <th scope="col" class="hidden lg:table-cell text-end">{% trans "Paid" %}</th>
+                <th scope="col" class="hidden md:table-cell text-end">{% trans "Balance" %}</th>
+                <th scope="col" class="hidden 2xl:table-cell">{% trans "Issue date" %}</th>
+                <th scope="col" class="hidden md:table-cell">{% trans "Due date" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+                <th scope="col">{% trans "Actions" %}</th>
             </tr>
         </thead>
 
@@ -62,16 +62,16 @@
             {% partialdef content %}{% localize off %}
             {% for invoice in invoices %}
             <tr>
-                <th data-label="#" data-primary><a class="link" href="{% url 'billing:invoice_detail' invoice.id %}">{{ invoice.display_number }}</a></th>
+                <th scope="row" data-label="#" data-primary><a class="link" href="{% url 'billing:invoice_detail' invoice.id %}"><bdi dir="ltr">{{ invoice.display_number }}</bdi></a></th>
                 <td data-label="{% trans "Subscriber" %}" class="hidden md:table-cell">{% if invoice.subscription %}{{ invoice.subscription.customer.name }}{% else %}-{% endif %}</td>
                 <td data-label="{% trans "Type" %}" class="hidden 2xl:table-cell">
                     {% if invoice.invoice_type == "subscription" %}{% trans "Subscription" %}
                     {% elif invoice.invoice_type == "manual" %}{% trans "Manual" %}
                     {% else %}{% trans "Adjustment" %}{% endif %}
                 </td>
-                <td data-label="{% trans "Amount" %}" class="whitespace-nowrap">{{ invoice.amount }}
+                <td data-label="{% trans "Amount" %}" class="whitespace-nowrap text-end tabular-nums"><bdi dir="ltr">{{ invoice.amount }}</bdi>
                     {% if invoice.credited_amount > 0 %}<div class="text-xs text-muted">{% trans "Credited" %} −{{ invoice.credited_amount|floatformat:2 }}</div>
-                    {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link">{{ cn.display_number }}</a>
+                    {% for cn in invoice.credit_notes.all %}<div class="text-xs"><a href="{% url 'billing:credit_note_print' cn.id %}" target="_blank" class="link"><bdi dir="ltr">{{ cn.display_number }}</bdi></a>
                         {% blocktrans with n=cn.display_number asvar xml_cn_label %}Download XML: {{ n }}{% endblocktrans %}<a href="{% url 'billing:credit_note_xml' cn.id %}" class="ms-1 align-middle inline-flex items-center justify-center p-1.5 -m-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-g" title="{{ xml_cn_label }}" aria-label="{{ xml_cn_label }}"><i data-lucide="file-code" class="w-3 h-3" aria-hidden="true"></i></a>
                         {% has_perm "billing.edit" as can_send_cn %}{% if can_send_cn %}{% blocktrans with n=cn.display_number asvar send_cn_label %}Send by email: {{ n }}{% endblocktrans %}<button type="button" class="ms-1 align-middle inline-flex items-center justify-center p-1.5 -m-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-g"
                             title="{{ send_cn_label }}" aria-label="{{ send_cn_label }}"

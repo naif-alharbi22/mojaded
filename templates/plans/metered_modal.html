@@ -10,8 +10,8 @@
     <div class="p-6 space-y-4 bg-dark">
       {% if error %}<div class="alert alert-error text-sm" role="alert">{{ error }}</div>{% endif %}
       <div class="overflow-x-auto">
-        <table class="table table-sm">
-          <thead><tr><th>{% trans "Name" %}</th><th class="!text-end">{% trans "Unit price" %}</th><th class="!text-end">{% trans "Included units" %}</th><th>{% trans "Status" %}</th></tr></thead>
+        <table class="table table-sm"><caption class="sr-only">{% trans "Metered items" %}</caption>
+          <thead><tr><th scope="col">{% trans "Name" %}</th><th scope="col" class="!text-end">{% trans "Unit price" %}</th><th scope="col" class="!text-end">{% trans "Included units" %}</th><th scope="col">{% trans "Status" %}</th></tr></thead>
           <tbody>
           {% for item in items %}
             <tr><td>{{ item.name }}</td>

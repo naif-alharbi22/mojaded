@@ -48,15 +48,15 @@
 
 <div class="overflow-x-auto rounded-box border border-g/10 bg-dark3">
 
-    <table class="table table-cards" id="table-plans">
+    <table class="table table-cards" id="table-plans"><caption class="sr-only">{% trans "Plans" %}</caption>
         <thead>
             <tr>
-                <th>#</th>
-                <th>{% trans "Plan" %}</th>
-                <th>{% trans "Price" %}</th>
-                <th>{% trans "Plan type" %}</th>
-                <th>{% trans "Description" %}</th>
-                <th></th>
+                <th scope="col">#</th>
+                <th scope="col">{% trans "Plan" %}</th>
+                <th scope="col" class="text-end">{% trans "Price" %}</th>
+                <th scope="col">{% trans "Plan type" %}</th>
+                <th scope="col">{% trans "Description" %}</th>
+                <th scope="col"></th>
             </tr>
         </thead>
 
@@ -66,9 +66,9 @@
                     {% partialdef content %}
             {% for plan in plans %}
             <tr>
-                <th data-label="#">{{ forloop.counter }}</th>
+                <th scope="row" data-label="#">{{ forloop.counter }}</th>
                 <td data-label="{% trans "Plan" %}" data-primary>{{ plan.name }}</td>
-                <td data-label="{% trans "Price" %}">{{ plan.amount }}</td>
+                <td data-label="{% trans "Price" %}" class="text-end tabular-nums"><bdi dir="ltr">{{ plan.amount }}</bdi></td>
                 <td data-label="{% trans "Plan type" %}">
                     {% if plan.billing_cycle == "monthly" %}{% trans "Monthly" %}{% else %}{% trans "Yearly" %}{% endif %}
                 </td>
