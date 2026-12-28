@@ -122,3 +122,17 @@ def test_views_isolation_and_ui():
     c2.post(reverse("subscriptions:migrate_price", args=[sub2.id]))
     assert type(sub2).objects.get(pk=sub2.pk).amount == Decimal("10.00")
     assert PlanPrice.objects.for_org(org2).count() == 0
+
+
+def test_versions_modal_arabic_and_success_note():
+    from django.utils import translation
+    org, owner = make_org("c")
+    sub = _sub(org)
+    _reprice(sub.plan, "30.00")
+    c = _login(owner)
+    with translation.override("ar"):
+        r = c.get(reverse("subscriptions:plan_versions", args=[sub.plan.id]))
+        assert "إصدارات الأسعار" in r.content.decode()
+        r = c.post(reverse("subscriptions:migrate_price", args=[sub.id]))
+        body = r.content.decode()
+        assert "alert-success" in body and "سيتم نقل" in body

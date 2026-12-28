@@ -8,6 +8,7 @@
     </div>
     <div class="p-6 space-y-4 bg-dark">
       {% if error %}<div class="alert alert-error text-sm" role="alert">{{ error }}</div>{% endif %}
+      {% if success %}<div class="alert alert-success text-sm" role="status">{{ success }}</div>{% endif %}
       <p class="text-sm opacity-80">{% trans "Changing a plan price creates a new version. Existing subscribers keep their version until you migrate them; a migration applies from their next renewal." %}</p>
       <div class="overflow-x-auto">
         <table class="table table-sm"><caption class="sr-only">{% trans "Price versions" %}</caption>
@@ -31,10 +32,10 @@
       {% has_perm "subscriptions.edit" as can_migrate %}
       <ul class="space-y-2">
         {% for s in grandfathered %}
-        <li class="flex items-center justify-between gap-3 text-sm">
-          <span>{{ s.customer.name }} — <bdi dir="ltr">{{ s.price_version.amount }}</bdi></span>
+        <li class="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span class="min-w-0 break-words">{{ s.customer.name }} — <bdi dir="ltr">{{ s.price_version.amount }}</bdi></span>
           {% if can_migrate %}
-          <button class="btn btn-ghost btn-sm text-g" hx-post="{% url 'subscriptions:migrate_price' s.id %}"
+          <button class="btn btn-ghost btn-sm text-g shrink-0 whitespace-nowrap" hx-post="{% url 'subscriptions:migrate_price' s.id %}"
             hx-target="#modal" hx-swap="outerHTML"
             hx-confirm="{% trans "Move this subscriber to the current price from their next renewal?" %}">
             {% trans "Migrate to current price" %}</button>
