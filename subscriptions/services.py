@@ -257,7 +257,7 @@ def request_plan_change(sub, new_plan, *, ip=None, today=None):
     today = today or timezone.localdate()
     try:
         with transaction.atomic():
-            sub = Subscription.objects.select_for_update().select_related(
+            sub = Subscription.objects.select_for_update(of=("self",)).select_related(
                 "plan", "customer", "organization").get(pk=sub.pk, organization_id=sub.organization_id)
             if new_plan.organization_id != sub.organization_id:
                 raise SubscriptionError("Plan belongs to another organization")
@@ -654,7 +654,7 @@ def migrate_subscription_price(sub, *, user=None, ip=None):
     Issued invoices are untouched; the new price applies from the next renewal
     invoice (VAT and rounding are computed there as for any invoice).
     """
-    sub = Subscription.objects.select_for_update().select_related(
+    sub = Subscription.objects.select_for_update(of=("self",)).select_related(
         "plan", "customer", "price_version").get(pk=sub.pk, organization_id=sub.organization_id)
     if _is_cancelled(sub):
         raise SubscriptionError("Cannot migrate a cancelled subscription")
