@@ -1,0 +1,15 @@
+{% if lang != "en" %}مرحبًا {{ customer.name }}،
+
+ستنتهي صلاحية بطاقتك المحفوظة لدى {{ organization.name }} ({{ method.brand }} ••••{{ method.last4 }}) في {{ expires|date:"Y-m-d" }}.
+لتفادي فشل التجديد، يرجى تحديث البطاقة عبر الرابط الآمن:
+{{ url }}
+{% endif %}{% if not lang %}
+----------------------------------------
+{% endif %}{% if lang != "ar" %}Hello {{ customer.name }},
+
+Your saved card with {{ organization.name }} ({{ method.brand }} ending {{ method.last4 }}) expires on {{ expires|date:"Y-m-d" }}.
+To avoid a failed renewal, please update it using this secure link:
+{{ url }}
+
+— {{ organization.name }}
+{% endif %}
