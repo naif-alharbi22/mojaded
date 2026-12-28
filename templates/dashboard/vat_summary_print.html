@@ -1,0 +1,55 @@
+{% load i18n l10n %}{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+<meta charset="utf-8">
+<title>{% trans "VAT summary" %}</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; margin: 2rem; color: #111; }
+  .wrap { max-width: 960px; margin-inline: auto; }
+  table { width: 100%; border-collapse: collapse; margin-block: 1.5rem; }
+  th, td { padding: .4rem .6rem; border: 1px solid #ccc; text-align: start; }
+  td.num, th.num { text-align: end; font-variant-numeric: tabular-nums; }
+  tfoot th, tfoot td { font-weight: bold; background: #f3f4f6; }
+  @media print { .no-print { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>{% localize off %}
+<div class="wrap">
+  <p class="no-print"><button onclick="window.print()">{% trans "Print / Save as PDF" %}</button></p>
+  <h1>{% trans "VAT summary" %}</h1>
+  <p><strong>{{ org.seller_name|default:org.name }}</strong>{% if org.vat_number %} — {% trans "VAT No." %}: <bdi dir="ltr">{{ org.vat_number }}</bdi>{% endif %}</p>
+  <p>{% blocktrans with s=report.start|date:"Y-m-d" e=report.end|date:"Y-m-d" c=report.currency %}Period {{ s }} to {{ e }} — amounts in {{ c }}{% endblocktrans %}</p>
+  <table>
+    <thead><tr>
+      <th>{% trans "VAT rate" %}</th>
+      <th class="num">{% trans "Taxable sales" %}</th>
+      <th class="num">{% trans "Output VAT" %}</th>
+      <th class="num">{% trans "Credit notes taxable" %}</th>
+      <th class="num">{% trans "Credit notes VAT" %}</th>
+      <th class="num">{% trans "Net taxable" %}</th>
+      <th class="num">{% trans "Net VAT payable" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in report.rows %}
+      <tr><th scope="row"><bdi>{{ r.rate|floatformat:"2" }}%</bdi></th>
+        <td class="num"><bdi>{{ r.inv_taxable|floatformat:"2" }}</bdi></td>
+        <td class="num"><bdi>{{ r.inv_vat|floatformat:"2" }}</bdi></td>
+        <td class="num"><bdi>{{ r.cn_taxable|floatformat:"2" }}</bdi></td>
+        <td class="num"><bdi>{{ r.cn_vat|floatformat:"2" }}</bdi></td>
+        <td class="num"><bdi>{{ r.net_taxable|floatformat:"2" }}</bdi></td>
+        <td class="num"><bdi>{{ r.net_vat|floatformat:"2" }}</bdi></td></tr>
+    {% empty %}
+      <tr><td colspan="7">{% trans "No invoices or credit notes in this period." %}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">{% trans "Total" %}</th>
+      <td class="num"><bdi>{{ report.totals.inv_taxable|floatformat:"2" }}</bdi></td>
+      <td class="num"><bdi>{{ report.totals.inv_vat|floatformat:"2" }}</bdi></td>
+      <td class="num"><bdi>{{ report.totals.cn_taxable|floatformat:"2" }}</bdi></td>
+      <td class="num"><bdi>{{ report.totals.cn_vat|floatformat:"2" }}</bdi></td>
+      <td class="num"><bdi>{{ report.totals.net_taxable|floatformat:"2" }}</bdi></td>
+      <td class="num" data-testid="net-vat"><bdi>{{ report.totals.net_vat|floatformat:"2" }}</bdi></td></tr></tfoot>
+  </table>
+</div>{% endlocalize %}
+</body>
+</html>

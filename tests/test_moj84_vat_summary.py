@@ -152,3 +152,22 @@ def test_quarter_selects_and_period_fields(client):
     html = client.get("/reports/vat/?period=quarter&year=2026&quarter=2").content.decode()
     assert 'type="month"' in html and 'name="quarter"' in html and 'data-period-fields="custom"' in html
     assert resolve_period({"period": "quarter", "year": "2026", "quarter": "2"})[1:] == (date(2026, 4, 1), date(2026, 6, 30))
+
+
+def test_print_view_matches_totals_logged_isolated_and_empty(client):
+    org, owner = make_org("vp")
+    other, _ = make_org("vq")
+    seed(org)
+    inv(other, "7777.00", "1015.00", "15", date(2026, 6, 1))
+    client.force_login(owner)
+    q = "?period=month&value=2026-06"
+    r = client.get("/reports/vat/print/" + q)
+    body = r.content.decode()
+    assert r.status_code == 200 and "39.00" in body and "7777" not in body
+    assert "window.print()" in body
+    lg = ActivityLog.objects.get(org_id=org.id, metadata__action="print")
+    assert lg.user_id == owner.id and lg.metadata["filters"]["start"] == "2026-06-01"
+    empty = client.get("/reports/vat/print/?period=month&value=2030-01")
+    assert empty.status_code == 200 and "0.00" in empty.content.decode()
+    client.logout()
+    assert client.get("/reports/vat/print/" + q).status_code in (302, 403)

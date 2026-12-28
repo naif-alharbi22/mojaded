@@ -2814,3 +2814,13 @@ msgstr "المعترف به"
 
 msgid "Closing deferred"
 msgstr "المؤجل الختامي"
+
+msgid "Print / Save as PDF"
+msgstr "طباعة / حفظ بصيغة PDF"
+
+msgid "VAT No."
+msgstr "الرقم الضريبي"
+
+#, python-format
+msgid "Period %(s)s to %(e)s — amounts in %(c)s"
+msgstr "الفترة من %(s)s إلى %(e)s — المبالغ بعملة %(c)s"

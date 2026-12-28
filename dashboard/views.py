@@ -294,6 +294,18 @@ def vat_summary_view(request):
 
 
 @require_permission("billing.view")
+def vat_summary_print_view(request):
+    from .vat_summary import build_vat_summary, resolve_period
+    org = request.organization
+    if org is None:
+        return permission_denied_response(request, "billing.view")
+    kind, start, end = resolve_period(request.GET)
+    report = build_vat_summary(org, start, end)
+    _vat_log(request, org, report, kind, "print")
+    return render(request, "dashboard/vat_summary_print.html", {"report": report, "org": org})
+
+
+@require_permission("billing.view")
 def export_vat_summary_csv(request):
     from django.http import HttpResponse
     from .vat_summary import build_vat_summary, resolve_period, write_vat_csv
