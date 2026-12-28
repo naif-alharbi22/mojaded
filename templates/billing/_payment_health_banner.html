@@ -1,0 +1,20 @@
+{% load i18n %}<div class="ph-banner ph-{{ health.level }} no-print" id="payment-health" data-key="c{{ customer.pk }}-{{ health.key }}" {% if health.level == "danger" %}role="alert"{% else %}role="status"{% endif %}>
+  {% if health.level == "danger" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
+  {% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg>{% endif %}
+  <p>{% if health.reason == "failed" %}{% trans "Your last payment failed. Please update your payment method." %}
+  {% elif health.reason == "expired" %}{% trans "Your card has expired. Please update your payment method." %}
+  {% elif health.days_left <= 0 %}{% trans "Your card expires today. Please update your payment method." %}
+  {% else %}{% blocktrans count days=health.days_left %}Your card expires in {{ days }} day. Please update your payment method.{% plural %}Your card expires in {{ days }} days. Please update your payment method.{% endblocktrans %}{% endif %}</p>
+  <a class="ph-btn" href="#payment-method">{% trans "Update payment method" %}</a>
+  <button type="button" class="ph-dismiss" id="payment-health-dismiss" hidden>{% trans "Dismiss" %}</button>
+</div>
+<script>
+(function () {
+  var b = document.getElementById("payment-health"), d = document.getElementById("payment-health-dismiss"), k = "ph-dismissed";
+  try {
+    if (localStorage.getItem(k) === b.dataset.key) { b.hidden = true; return; }
+    d.hidden = false;
+    d.addEventListener("click", function () { localStorage.setItem(k, b.dataset.key); b.hidden = true; });
+  } catch (e) {}
+})();
+</script>

@@ -20,6 +20,17 @@
   .card-field input { width: 100%; max-width: 24rem; box-sizing: border-box; text-align: start; }
   .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem 1rem; max-width: 24rem; }
   @media (max-width: 480px) { .card-grid { grid-template-columns: 1fr; } }
+  .ph-banner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .75rem 1rem; margin-block: 1rem; border-radius: .5rem; border-inline-start: 6px solid; }
+  .ph-banner[hidden], .ph-dismiss[hidden] { display: none; }
+  .ph-banner svg { flex: none; width: 1.5rem; height: 1.5rem; }
+  .ph-banner p { margin: 0; flex: 1 1 14rem; font-weight: 600; }
+  .ph-warning { background: #fef3c7; color: #78350f; border-color: #b45309; }
+  .ph-danger { background: #fee2e2; color: #7f1d1d; border-color: #b91c1c; }
+  .ph-btn, .ph-dismiss { min-height: 44px; min-width: 44px; padding: .5rem 1rem; border-radius: .375rem; font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+  .ph-btn { background: #78350f; color: #fff; border: 2px solid #78350f; font-weight: 600; }
+  .ph-danger .ph-btn { background: #7f1d1d; border-color: #7f1d1d; }
+  .ph-dismiss { background: transparent; color: inherit; border: 2px solid currentColor; }
+  .ph-btn:focus-visible, .ph-dismiss:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
   #card-error { color: #b91c1c; font-weight: 600; }
   @media print { .no-print { display: none; } body { margin: 0; } }
 </style>
@@ -27,6 +38,7 @@
 <body>{% localize off %}
 <main class="wrap">
   <p class="no-print"><button onclick="window.print()">{% trans "Print" %}</button></p>
+  {% if health %}{% include "billing/_payment_health_banner.html" %}{% endif %}
   <h1>{{ org.seller_name|default:org.name }}</h1>
   <p>{% trans "Customer" %}: <strong>{{ customer.name }}</strong></p>
   <p class="balance">{% trans "Outstanding balance" %}: <strong>{{ balance }}</strong></p>
@@ -68,7 +80,7 @@
   </section>
   {% endfor %}{% endif %}
 
-  <h2>{% trans "Payment method" %}</h2>
+  <h2 id="payment-method">{% trans "Payment method" %}</h2>
   {% if card_result == "saved" %}<p role="status"><strong>{% trans "Your card was saved. Renewals will be charged to it automatically." %}</strong></p>
   {% elif card_result == "removed" %}<p role="status"><strong>{% trans "Your card was removed." %}</strong></p>
   {% elif card_result == "expired" %}<p role="alert"><strong>{% trans "This card has expired." %}</strong></p>

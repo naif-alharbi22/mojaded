@@ -32,6 +32,7 @@ from billing.services import (
     ZATCA_CREDIT_NOTE_TYPE_CODE,
     zatca_qr_svg,
 )
+from billing.payment_health import payment_health
 from billing import cards, payments, portal, refunds
 from accounts.throttle import client_ip as throttle_client_ip
 from customers.models import Customer
@@ -495,6 +496,7 @@ def portal_home(request, token):
         note.portal_url = reverse("billing:portal_credit_note", args=[token, note.pk])
     card = cards.default_method(customer)
     return _portal_response(render(request, "billing/portal.html", {
+        "health": payment_health(customer),
         "customer": customer, "org": customer.organization,
         "plan_result": request.GET.get("plan"), "card_result": request.GET.get("card"),
         "card": card,
