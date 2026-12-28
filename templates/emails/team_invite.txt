@@ -1,0 +1,11 @@
+{% if lang != "en" %}مرحبًا،
+
+دعاك {{ inviter.get_full_name|default:inviter.username }} للانضمام إلى {{ organization.name }} على مجدد بدور «{{ role.display_name }}».
+لقبول الدعوة افتح الرابط التالي (صالح لمدة {{ days }} أيام ويُستخدم مرة واحدة):
+{{ url }}
+{% else %}Hello,
+
+{{ inviter.get_full_name|default:inviter.username }} invited you to join {{ organization.name }} on Mujaddid as "{{ role.display_name }}".
+Open the link below to accept (valid for {{ days }} days, single use):
+{{ url }}
+{% endif %}

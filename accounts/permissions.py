@@ -103,6 +103,12 @@ PERMISSION_LABELS = {
 
 SYSTEM_ROLES = [
     {
+        "slug": "owner",
+        "name": "مالك",
+        "description": "صلاحيات كاملة بما فيها إدارة الفريق والملاك الآخرين",
+        "permissions": list(ALL_PERMISSIONS),
+    },
+    {
         "slug": "admin",
         "name": "مسؤول",
         "description": "صلاحيات كاملة عدا حذف المنشأة",
@@ -119,6 +125,19 @@ SYSTEM_ROLES = [
             "coupons.view", "coupons.create", "coupons.edit",
             "billing.view", "billing.create", "billing.edit",
             "settings.view",
+        ],
+    },
+    {
+        "slug": "accountant",
+        "name": "محاسب",
+        "description": "اطلاع على الفواتير والتقارير وإصدار إشعارات دائنة دون تعديل الإعدادات",
+        "permissions": [
+            "customers.view",
+            "subscriptions.view",
+            "plans.view",
+            "coupons.view",
+            "billing.view",
+            "billing.credit",
         ],
     },
     {
@@ -200,7 +219,7 @@ def permission_denied_response(request, codename=None, message=None):
         response["HX-Reswap"] = "none"
         return response
 
-    return render(request, "access_denied.html", context, status=200)
+    return render(request, "access_denied.html", context, status=403)
 
 
 def require_permission(codename):
@@ -234,7 +253,17 @@ def require_any_permission(*codenames):
 
 # Display names for the built-in roles (stored in Arabic in the database).
 SYSTEM_ROLE_DISPLAY = {
+    "owner": (_l("Owner"), _l("Full access including managing the team and other owners")),
+    "accountant": (_l("Accountant"), _l("View invoices and reports and issue credit notes; no settings access")),
     "admin": (_l("Administrator"), _l("Full permissions except deleting the organization")),
     "manager": (_l("Data editor"), _l("Enter and edit data without managing users or settings")),
     "viewer": (_l("Viewer"), _l("View-only access to data, no editing")),
 }
+
+
+def is_owner_level(user):
+    """Primary organization owner or a member holding the system `owner` role."""
+    if is_organization_owner(user):
+        return True
+    role = getattr(user, "role", None)
+    return bool(role and role.is_system and role.slug == "owner")

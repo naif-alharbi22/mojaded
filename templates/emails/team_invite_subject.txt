@@ -1,0 +1,1 @@
+{% if lang == "en" %}You have been invited to join {{ organization.name }} on Mujaddid{% else %}دعوة للانضمام إلى {{ organization.name }} على مجدد{% endif %}

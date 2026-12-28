@@ -172,3 +172,38 @@ class UserSession(models.Model):
 
     class Meta:
         ordering = ["-last_seen"]
+
+
+class Invitation(models.Model):
+    """Single-use, expiring invitation to join an organization with a given role.
+    Only a hash of the token is stored."""
+
+    TTL_DAYS = 7
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="invitations")
+    email = models.EmailField()
+    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="invitations")
+    language = models.CharField(max_length=2, default="ar")
+    token_hash = models.CharField(max_length=64, unique=True)
+    invited_by = models.ForeignKey(
+        User, null=True, on_delete=models.SET_NULL, related_name="sent_invitations")
+    accepted_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="accepted_invitations")
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @staticmethod
+    def hash_token(token):
+        return hmac.new(settings.SECRET_KEY.encode(), f"invite:{token}".encode(),
+                        hashlib.sha256).hexdigest()
+
+    @property
+    def is_pending(self):
+        return (self.accepted_at is None and self.revoked_at is None
+                and timezone.now() < self.expires_at)

@@ -48,6 +48,9 @@ class ActivityLog(models.Model):
         METHOD_ADDED = "method_added", _("Payment method added")
         METHOD_REMOVED = "method_removed", _("Payment method removed")
         METHOD_EXPIRED = "method_expired", _("Payment method expired")
+        INVITED = "invited", _("Team invitation sent")
+        INVITE_ACCEPTED = "invite_accepted", _("Team invitation accepted")
+        ROLE_CHANGED = "role_changed", _("Role changed")
 
     class EntityType(models.TextChoices):
         SUBSCRIPTION = "subscription", _("Subscription")
@@ -64,6 +67,7 @@ class ActivityLog(models.Model):
         COUPON = "coupon", _("Coupon")
         METERED_ITEM = "metered_item", _("Metered item")
         USAGE_RECORD = "usage_record", _("Usage record")
+        INVITATION = "invitation", _("Team invitation")
 
     id          = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     org_id      = models.UUIDField(db_index=True)

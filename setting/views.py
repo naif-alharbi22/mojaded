@@ -7,10 +7,12 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
-from accounts import twofactor
+from accounts import team, twofactor
+from accounts.models import Invitation
 from accounts.models import Role, User
 from organizations.models import Organization
 from accounts.permissions import (
+    is_owner_level,
     PERMISSION_GROUPS,
     PERMISSION_LABELS,
     has_permission,
@@ -35,6 +37,19 @@ def _users_qs(organization):
     return User.objects.filter(organization=organization).select_related("role").order_by(
         "-id"
     )
+
+
+def _pending_invites(organization):
+    return [i for i in Invitation.objects.filter(organization=organization,
+                                                 accepted_at__isnull=True, revoked_at__isnull=True)
+            .select_related("role") if i.is_pending]
+
+
+def _assignable_roles(organization, actor):
+    roles = Role.objects.filter(organization=organization)
+    if not is_owner_level(actor):
+        roles = roles.exclude(slug="owner", is_system=True)
+    return roles
 
 
 def _roles_qs(organization):
@@ -94,6 +109,8 @@ def view_settings(request):
         "form": form,
         "organization": org,
         "users": users,
+        "invitations": _pending_invites(org),
+        "can_manage_team": has_permission(request.user, "users.create"),
         "roles": roles,
         "permission_groups": PERMISSION_GROUPS,
         "subscription_statuses": subscription_statuses,
@@ -176,6 +193,8 @@ def users_list(request):
     return render(request, "setting/_users_table.html", {
         "users": users,
         "organization": org,
+        "invitations": _pending_invites(org),
+        "can_manage_team": has_permission(request.user, "users.create"),
     })
 
 
@@ -224,10 +243,16 @@ def edit_user(request, user_id):
         if form.is_valid():
             target.first_name = form.cleaned_data.get("first_name", "")
             target.last_name = form.cleaned_data.get("last_name", "")
+            new_role = form.cleaned_data.get("role")
             if not is_owner:
-                target.role = form.cleaned_data.get("role")
+                if new_role is not None and new_role.id != target.role_id:
+                    try:
+                        team.change_role(org, request.user, target.id, new_role)
+                    except team.TeamError as exc:
+                        return toast_response(str(exc), type="error")
+                    target.refresh_from_db()
                 target.is_active = form.cleaned_data.get("is_active", True)
-            target.save()
+            target.save(update_fields=["first_name", "last_name", "is_active"])
             return toast_response(_("User updated successfully"), type="success", name_trigger="usersChanged")
     else:
         form = EditUserForm(
@@ -262,8 +287,11 @@ def delete_user(request, user_id):
     if target.id == request.user.id:
         return toast_response(_("You cannot delete your own account"), type="error")
 
-    target.delete()
-    return toast_response(_("User deleted successfully"), type="success", name_trigger="usersChanged")
+    try:
+        team.remove_member(org, request.user, target.id)
+    except team.TeamError as exc:
+        return toast_response(str(exc), type="error")
+    return toast_response(_("User removed from the team"), type="success", name_trigger="usersChanged")
 
 
 # ---------- roles ----------
@@ -398,3 +426,42 @@ def delete_status(request, status_id):
 
     status.delete()
     return toast_response(_("Status deleted successfully"), type="success", name_trigger="statusesChanged")
+
+
+
+# ---------- team invitations (MOJ-129) ----------
+
+@require_http_methods(["GET", "POST"])
+@require_permission("users.create")
+def invite_member(request):
+    org = request.organization
+    Role.ensure_system_roles(org)
+    roles = _assignable_roles(org, request.user)
+    error = None
+    if request.method == "POST":
+        role = roles.filter(pk=request.POST.get("role") or 0).first()
+        if role is None:
+            error = _("Choose a role")
+        else:
+            try:
+                team.invite(org, request.user, request.POST.get("email", ""), role,
+                            request.POST.get("language", "ar"))
+            except team.TeamError as exc:
+                error = _("This person is already a member") if exc.code == "member" else (
+                    _("Enter a valid email") if exc.code == "email" else _("You cannot grant this role"))
+            else:
+                return toast_response(_("Invitation sent"), type="success", name_trigger="usersChanged")
+    return render(request, "setting/_invite_modal.html", {
+        "roles": roles, "error": error, "organization": org,
+        "email": request.POST.get("email", ""),
+    })
+
+
+@require_http_methods(["POST"])
+@require_permission("users.delete")
+def revoke_invitation(request, invitation_id):
+    try:
+        team.revoke_invite(request.organization, request.user, invitation_id)
+    except team.TeamError:
+        return permission_denied_response(request, "users.delete")
+    return toast_response(_("Invitation revoked"), type="success", name_trigger="usersChanged")

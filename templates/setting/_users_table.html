@@ -60,7 +60,7 @@
                         {% if u.id != organization.owner_id and u.id != request.user.id %}
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10"
                             hx-delete="{% url 'setting:delete_user' u.id %}"
-                            hx-confirm="{% trans "Delete this user? This cannot be undone." %}"
+                            hx-confirm="{% trans "Remove this member from the team?" %}"
                             hx-swap="none"
                             title="{% trans "Delete" %}">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -71,6 +71,24 @@
             </tr>
             {% empty %}
             <tr><td colspan="5" class="text-center text-muted py-6">{% trans "No users." %}</td></tr>
+            {% endfor %}
+            {% for inv in invitations %}
+            <tr class="hover:bg-g/[2%] transition-colors">
+                <td data-label="{% trans "User" %}" data-primary class="px-6 py-4 text-sm text-muted">{% trans "Pending invitation" %}</td>
+                <td data-label="{% trans "Mail" %}" class="px-6 py-4 text-sm text-muted">{{ inv.email }}</td>
+                <td data-label="{% trans "Role" %}" class="px-6 py-4 text-sm text-muted">{{ inv.role.display_name }}</td>
+                <td data-label="{% trans "Status" %}" class="px-6 py-4 text-xs text-muted">{% blocktrans with d=inv.expires_at|date:"Y-m-d" %}Expires {{ d }}{% endblocktrans %}</td>
+                <td data-label="{% trans "Actions" %}" data-actions class="px-6 py-4 text-end">
+                    {% if can_manage_team %}
+                    <button class="btn btn-ghost btn-sm min-h-[44px] min-w-[44px] text-red-400 hover:bg-red-400/10"
+                        hx-post="{% url 'setting:revoke_invitation' inv.id %}" hx-swap="none"
+                        hx-confirm="{% trans "Revoke this invitation?" %}"
+                        aria-label="{% trans "Revoke invitation" %}" title="{% trans "Revoke invitation" %}">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    {% endif %}
+                </td>
+            </tr>
             {% endfor %}
         </tbody>
     </table>

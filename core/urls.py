@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import include, path
 from billing.views import run_renewals_endpoint
 from api import manage_views as api_manage
+from accounts.invite_views import accept_invite
 
 from core.views import (
     landing_page, login_view, logout_view, register_view,
@@ -32,6 +33,7 @@ urlpatterns = [
     path("login/", login_view, name="login"),
     path("login/2fa/", two_factor_challenge_view, name="two_factor_challenge"),
     path("security/", include("accounts.urls")),
+    path("invite/<str:token>/", accept_invite, name="accept_invite"),
     path("register/", register_view, name="register"),
     path("logout/", logout_view, name="logout"),
     path("forgot-password/", forgot_password_view, name="forgot_password"),
