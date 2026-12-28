@@ -80,7 +80,7 @@
                 <td data-label="{% trans "Status" %}" class="px-6 py-4 text-xs text-muted">{% blocktrans with d=inv.expires_at|date:"Y-m-d" %}Expires {{ d }}{% endblocktrans %}</td>
                 <td data-label="{% trans "Actions" %}" data-actions class="px-6 py-4 text-end">
                     {% if can_manage_team %}
-                    <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10"
+                    <button class="btn btn-ghost btn-sm min-h-[44px] min-w-[44px] text-red-400 hover:bg-red-400/10"
                         hx-post="{% url 'setting:revoke_invitation' inv.id %}" hx-swap="none"
                         hx-confirm="{% trans "Revoke this invitation?" %}"
                         aria-label="{% trans "Revoke invitation" %}" title="{% trans "Revoke invitation" %}">

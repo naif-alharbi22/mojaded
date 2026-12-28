@@ -15,7 +15,7 @@
       <p role="alert">{% trans "This invitation is invalid, already used or has expired. Ask your administrator for a new one." %}</p>
     {% else %}
       <p class="mb-4">{% blocktrans with org=organization.name role=role.display_name %}You have been invited to join {{ org }} as {{ role }}.{% endblocktrans %}</p>
-      {% for e in errors %}<div role="alert" class="mb-2 text-sm text-red-400">{{ e }}</div>{% endfor %}
+      {% for e in errors %}<div role="alert" aria-live="assertive" class="mb-2 text-sm text-red-400">{{ e }}</div>{% endfor %}
       <form method="post" class="flex flex-col gap-3">
         {% csrf_token %}
         {% if user.is_authenticated %}
@@ -25,11 +25,11 @@
           <a class="underline" href="{% url 'login' %}?next={{ request.path }}">{% trans "Log in" %}</a>
         {% else %}
           <label class="text-sm font-semibold" for="username">{% trans "Username" %}</label>
-          <input id="username" name="username" value="{{ username|default:'' }}" required class="p-3 rounded-lg bg-[#0c1117] border border-[#00c98d]/20">
+          <input id="username" name="username" value="{{ username|default:'' }}" required autofocus autocomplete="username" dir="ltr" class="w-full min-h-[44px] p-3 rounded-lg bg-[#0c1117] text-[#dff5ec] border border-[#00c98d]/20 focus:outline-none focus:ring-2 focus:ring-[#00c98d]">
           <label class="text-sm font-semibold" for="password">{% trans "Password" %}</label>
-          <input id="password" type="password" name="password" required autocomplete="new-password" class="p-3 rounded-lg bg-[#0c1117] border border-[#00c98d]/20">
+          <input id="password" type="password" name="password" required autocomplete="new-password" class="w-full min-h-[44px] p-3 rounded-lg bg-[#0c1117] text-[#dff5ec] border border-[#00c98d]/20 focus:outline-none focus:ring-2 focus:ring-[#00c98d]">
           <label class="text-sm font-semibold" for="password2">{% trans "Confirm password" %}</label>
-          <input id="password2" type="password" name="password2" required autocomplete="new-password" class="p-3 rounded-lg bg-[#0c1117] border border-[#00c98d]/20">
+          <input id="password2" type="password" name="password2" required autocomplete="new-password" class="w-full min-h-[44px] p-3 rounded-lg bg-[#0c1117] text-[#dff5ec] border border-[#00c98d]/20 focus:outline-none focus:ring-2 focus:ring-[#00c98d]">
         {% endif %}
         {% if user.is_authenticated or not existing %}
         <button type="submit" class="mt-2 min-h-[44px] rounded-lg bg-[#00c98d] text-[#07090d] font-semibold">{% trans "Accept invitation" %}</button>
