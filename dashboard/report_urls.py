@@ -24,6 +24,7 @@ urlpatterns = [
     path("documents/", views.doc_export_view, name="doc_export"),
     path("documents.csv", views.export_documents_csv, name="export_documents"),
     path("vat/", views.vat_summary_view, name="vat_summary"),
+    path("vat/print/", views.vat_summary_print_view, name="vat_summary_print"),
     path("vat.csv", views.export_vat_summary_csv, name="export_vat_summary"),
     path("revenue.csv", views.export_revenue_csv, name="export_revenue"),
     path("subscriptions.csv", views.export_subscriptions_csv, name="export_subscriptions"),
