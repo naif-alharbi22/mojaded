@@ -2824,3 +2824,28 @@ msgstr "الرقم الضريبي"
 #, python-format
 msgid "Period %(s)s to %(e)s — amounts in %(c)s"
 msgstr "الفترة من %(s)s إلى %(e)s — المبالغ بعملة %(c)s"
+
+msgid "Your last payment failed. Please update your payment method."
+msgstr "فشلت آخر عملية دفع. يرجى تحديث طريقة الدفع."
+
+msgid "Your card has expired. Please update your payment method."
+msgstr "انتهت صلاحية بطاقتك. يرجى تحديث طريقة الدفع."
+
+msgid "Your card expires today. Please update your payment method."
+msgstr "تنتهي صلاحية بطاقتك اليوم. يرجى تحديث طريقة الدفع."
+
+#, python-format
+msgid "Your card expires in %(days)s day. Please update your payment method."
+msgid_plural "Your card expires in %(days)s days. Please update your payment method."
+msgstr[0] "تنتهي صلاحية بطاقتك خلال %(days)s يوم. يرجى تحديث طريقة الدفع."
+msgstr[1] "تنتهي صلاحية بطاقتك خلال %(days)s يوم. يرجى تحديث طريقة الدفع."
+msgstr[2] "تنتهي صلاحية بطاقتك خلال %(days)s يوم. يرجى تحديث طريقة الدفع."
+msgstr[3] "تنتهي صلاحية بطاقتك خلال %(days)s أيام. يرجى تحديث طريقة الدفع."
+msgstr[4] "تنتهي صلاحية بطاقتك خلال %(days)s يومًا. يرجى تحديث طريقة الدفع."
+msgstr[5] "تنتهي صلاحية بطاقتك خلال %(days)s يوم. يرجى تحديث طريقة الدفع."
+
+msgid "Dismiss"
+msgstr "إغلاق"
+
+msgid "Update payment method"
+msgstr "تحديث طريقة الدفع"
