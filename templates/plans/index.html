@@ -93,6 +93,12 @@
                             <i data-lucide="gauge" class="w-4 h-4"></i>
                         </button>
                         {% endif %}
+                        <button class="btn btn-ghost btn-sm text-g hover:bg-g/10 hover:text-g2 transition-colors"
+                            hx-get="{% url 'subscriptions:plan_versions' plan.id %}"
+                            hx-target="#main-content" hx-swap="beforeend"
+                            title="{% trans "Price versions" %}" aria-label="{% trans "Price versions" %}">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                        </button>
                         {% has_perm "plans.delete" as can_delete_plan %}
                         {% if can_delete_plan %}
                         <button class="btn btn-ghost btn-sm text-red-400 hover:bg-red-400/10 hover:text-red-500 transition-colors"

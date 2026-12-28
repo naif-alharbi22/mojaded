@@ -12,7 +12,7 @@ from subscriptions.forms import CouponForm, NewSubscriptionForm, PlanForm
 from subscriptions.models import Coupon, Plan, Subscription, SubscriptionStatus, UsageRecord
 from activity.services import ActivityLogService
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils.translation import gettext as _
 from subscriptions import services
 from billing.services import SellerDetailsError
@@ -155,6 +155,45 @@ def edit_plan(request, plan_id):
         form = PlanForm(instance=plan)
 
     return render(request, "plans/modal.html", {"form": form, "plan": plan})
+
+
+def _versions_modal(request, plan, error=None, success=None):
+    versions = list(plan.price_versions.annotate(n=Count("subscriptions")).order_by("-version"))
+    latest_id = versions[0].id if versions else None
+    grandfathered = Subscription.objects.for_org(request.organization).filter(
+        plan=plan).exclude(price_version_id=latest_id).select_related("customer", "price_version")
+    return render(request, "plans/versions_modal.html", {
+        "plan": plan, "versions": versions, "latest_id": latest_id,
+        "grandfathered": grandfathered, "error": error, "success": success,
+    })
+
+
+@require_permission("plans.view")
+def plan_versions(request, plan_id):
+    plan = Plan.objects.for_org(request.organization).filter(id=plan_id).first()
+    if plan is None:
+        return permission_denied_response(request, "plans.view")
+    return _versions_modal(request, plan)
+
+
+@require_http_methods(["POST"])
+@require_permission("subscriptions.edit")
+def migrate_price(request, subscription_id):
+    sub = Subscription.objects.for_org(request.organization).filter(id=subscription_id).first()
+    if sub is None:
+        return permission_denied_response(request, "subscriptions.edit")
+    error = success = None
+    try:
+        migrated = services.migrate_subscription_price(
+            sub, user=request.user, ip=request.META.get("REMOTE_ADDR"))
+        success = _("%(customer)s will move to v%(version)s from %(date)s") % {
+            "customer": migrated.customer.name,
+            "version": migrated.price_version.version,
+            "date": migrated.next_billing_date,
+        }
+    except services.SubscriptionError as exc:
+        error = _(str(exc))
+    return _versions_modal(request, sub.plan, error=error, success=success)
 
 
 @require_permission("subscriptions.edit")

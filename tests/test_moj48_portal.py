@@ -37,7 +37,7 @@ def test_portal_shows_only_that_customers_documents(client, org_a):
     body = r.content.decode()
     assert inv1.display_number in body and note.display_number in body
     assert "cust-two" not in body
-    assert reverse("billing:portal_invoice", args=["x", inv2.pk]).split("/invoice/")[1] not in body or inv2.pk == inv1.pk
+    assert f"/invoice/{inv2.pk}/" not in body or inv2.pk == inv1.pk
     assert r["Cache-Control"] == "private, no-store"
 
 

@@ -2849,3 +2849,36 @@ msgstr "إغلاق"
 
 msgid "Update payment method"
 msgstr "تحديث طريقة الدفع"
+
+msgid "Price versions"
+msgstr "إصدارات الأسعار"
+
+msgid "Version"
+msgstr "الإصدار"
+
+msgid "Subscribers"
+msgstr "المشتركون"
+
+msgid "Grandfathered"
+msgstr "سعر قديم محفوظ"
+
+msgid "Subscribers on an older price"
+msgstr "المشتركون على سعر أقدم"
+
+msgid "Migrate to current price"
+msgstr "الانتقال إلى السعر الحالي"
+
+msgid "Changing a plan price creates a new version. Existing subscribers keep their version until you migrate them; a migration applies from their next renewal."
+msgstr "تغيير سعر الباقة ينشئ إصدارًا جديدًا. يحتفظ المشتركون الحاليون بإصدارهم حتى تنقلهم، ويسري الانتقال من التجديد التالي."
+
+msgid "Move this subscriber to the current price from their next renewal?"
+msgstr "هل تريد نقل هذا المشترك إلى السعر الحالي اعتبارًا من تجديده التالي؟"
+
+msgid "Cannot migrate a cancelled subscription"
+msgstr "لا يمكن ترحيل اشتراك ملغى"
+
+msgid "Subscription is already on the current price"
+msgstr "الاشتراك على السعر الحالي بالفعل"
+
+msgid "%(customer)s will move to v%(version)s from %(date)s"
+msgstr "سيتم نقل %(customer)s إلى الإصدار v%(version)s اعتبارًا من %(date)s"

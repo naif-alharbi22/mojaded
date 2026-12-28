@@ -37,6 +37,44 @@ class Plan(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def current_price(self):
+        """Latest price version (what new subscribers are charged)."""
+        return self.price_versions.order_by("-version").first()
+
+    def save(self, *args, **kwargs):
+        # Every price change appends an immutable version; existing subscriptions
+        # stay pinned to theirs until explicitly migrated.
+        super().save(*args, **kwargs)
+        latest = self.current_price
+        if latest is None or latest.amount != self.amount:
+            PlanPrice.objects.create(
+                organization_id=self.organization_id, plan=self, amount=self.amount,
+                version=(latest.version + 1) if latest else 1,
+            )
+
+
+class PlanPrice(models.Model):
+    """One immutable price version of a plan."""
+    objects = TenantManager()
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="plan_prices")
+    plan = models.ForeignKey(Plan, on_delete=models.CASCADE, related_name="price_versions")
+    version = models.PositiveIntegerField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["plan", "version"], name="uniq_plan_price_version"),
+        ]
+        ordering = ["-version"]
+
+    def __str__(self):
+        return f"{self.plan_id} v{self.version} {self.amount}"
+
+
 class SubscriptionStatus(models.Model):
     name = models.CharField(max_length=20)
     organization = models.ForeignKey(
@@ -82,6 +120,11 @@ class Subscription(models.Model):
     plan = models.ForeignKey(
         Plan,
         on_delete=models.PROTECT,
+        related_name="subscriptions",
+    )
+    # Price version the subscriber is billed at (grandfathering).
+    price_version = models.ForeignKey(
+        "subscriptions.PlanPrice", null=True, blank=True, on_delete=models.PROTECT,
         related_name="subscriptions",
     )
     # Downgrade requested (e.g. from the customer portal), applied at the next renewal.
@@ -140,7 +183,12 @@ class Subscription(models.Model):
 
     @property
     def amount(self):
-        return self.plan.amount if self.plan_id else 0
+        if not self.plan_id:
+            return 0
+        pv = self.price_version
+        if pv is not None and pv.plan_id == self.plan_id:
+            return pv.amount
+        return self.plan.amount
 
     @property
     def end_date(self):
@@ -188,6 +236,14 @@ class Subscription(models.Model):
                 self.next_billing_date = self.start_date + relativedelta(
                     years=duration
                 )
+
+        if self.plan_id and (
+            self.price_version_id is None
+            or self.price_version.plan_id != self.plan_id
+        ):
+            self.price_version = self.plan.current_price
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "price_version"}
 
         super().save(*args, **kwargs)
         self._schedule_snapshot = self._schedule_values()

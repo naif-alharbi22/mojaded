@@ -1,0 +1,49 @@
+{% load i18n %}
+{% load perms %}
+<dialog id="modal" class="modal modal-open z-[60] max-lg:pb-20" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box max-w-xl p-0 overflow-hidden rounded-2xl bg-dark2 border border-g/20 shadow-2xl">
+    <div class="px-6 py-4 border-b border-g/10 flex items-center justify-between bg-dark3">
+      <h3 id="modal-title" class="text-base font-bold">{% trans "Price versions" %} — {{ plan.name }}</h3>
+      <button type="button" onclick="closeModal(this)" aria-label="{% trans 'Close' %}"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="p-6 space-y-4 bg-dark">
+      {% if error %}<div class="alert alert-error text-sm" role="alert">{{ error }}</div>{% endif %}
+      {% if success %}<div class="alert alert-success text-sm" role="status">{{ success }}</div>{% endif %}
+      <p class="text-sm opacity-80">{% trans "Changing a plan price creates a new version. Existing subscribers keep their version until you migrate them; a migration applies from their next renewal." %}</p>
+      <div class="overflow-x-auto">
+        <table class="table table-sm"><caption class="sr-only">{% trans "Price versions" %}</caption>
+          <thead><tr>
+            <th scope="col">{% trans "Version" %}</th>
+            <th scope="col" class="!text-end">{% trans "Price" %}</th>
+            <th scope="col" class="!text-end">{% trans "Subscribers" %}</th>
+            <th scope="col">{% trans "Status" %}</th></tr></thead>
+          <tbody>
+          {% for v in versions %}
+            <tr><td><bdi dir="ltr">v{{ v.version }}</bdi></td>
+              <td class="!text-end tabular-nums"><bdi dir="ltr">{{ v.amount }} {% trans "SAR" %}</bdi></td>
+              <td class="!text-end tabular-nums"><bdi dir="ltr">{{ v.n }}</bdi></td>
+              <td>{% if v.id == latest_id %}{% trans "Current" %}{% else %}{% trans "Grandfathered" %}{% endif %}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if grandfathered %}
+      <h4 class="text-sm font-bold">{% trans "Subscribers on an older price" %}</h4>
+      {% has_perm "subscriptions.edit" as can_migrate %}
+      <ul class="space-y-2">
+        {% for s in grandfathered %}
+        <li class="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <span class="min-w-0 break-words">{{ s.customer.name }} — <bdi dir="ltr">{{ s.price_version.amount }}</bdi></span>
+          {% if can_migrate %}
+          <button class="btn btn-ghost btn-sm text-g shrink-0 whitespace-nowrap" hx-post="{% url 'subscriptions:migrate_price' s.id %}"
+            hx-target="#modal" hx-swap="outerHTML"
+            hx-confirm="{% trans "Move this subscriber to the current price from their next renewal?" %}">
+            {% trans "Migrate to current price" %}</button>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</dialog>
