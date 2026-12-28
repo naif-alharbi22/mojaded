@@ -586,6 +586,24 @@ class PaymentMethod(models.Model):
         return self.removed_at is None
 
 
+class CardExpiryReminder(models.Model):
+    """One row per pre-expiry reminder sent for a stored card; the unique key dedupes (MOJ-123)."""
+    objects = TenantManager()
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="card_expiry_reminders")
+    payment_method = models.ForeignKey(
+        PaymentMethod, on_delete=models.CASCADE, related_name="expiry_reminders")
+    threshold_days = models.PositiveSmallIntegerField()
+    recipient = models.EmailField()
+    sent_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["payment_method", "threshold_days"], name="uniq_card_expiry_reminder_per_threshold")
+        ]
+
+
 class ZatcaCredential(models.Model):
     """Per-organization ZATCA onboarding state and encrypted credentials (MOJ-110).
 
