@@ -37,7 +37,7 @@ def test_cannot_edit_other_org_customer(owner_client, data_a, data_b):
     )
     customer_b.refresh_from_db()
     assert customer_b.name == "cust-b"
-    assert resp.status_code == 200  # permission-denied page, no change
+    assert resp.status_code == 403  # permission-denied page, no change
 
 
 def test_cannot_delete_other_org_customer(owner_client, data_a, data_b):

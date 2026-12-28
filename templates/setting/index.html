@@ -96,6 +96,14 @@
                                 hx-swap="beforeend">
                             {% trans "+ Add user" %}
                         </button>
+                        {% if can_manage_team %}
+                        <button class="btn btn-sm bg-g/10 text-g border border-g/20 hover:bg-g hover:text-dark"
+                                hx-get="{% url 'setting:invite_member' %}"
+                                hx-target="#main-content"
+                                hx-swap="beforeend">
+                            {% trans "Invite by email" %}
+                        </button>
+                        {% endif %}
                     </div>
                     {% include "setting/_users_table.html" %}
                 </div>
