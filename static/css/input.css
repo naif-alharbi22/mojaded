@@ -412,6 +412,9 @@
           min-height: 44px; min-width: 44px;
           display: inline-flex; align-items: center; justify-content: center;
         }
+        .table.table-cards tbody td a.link { display: inline-flex; align-items: center; min-height: 44px; }
+        .table.table-cards tbody td[data-actions] .dropdown-content a,
+        .table.table-cards tbody td[data-actions] .dropdown-content button { min-height: 44px; }
         /* empty-state / colspan rows */
         .table.table-cards tbody td[colspan] { justify-content: center; }
       }

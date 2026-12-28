@@ -6,10 +6,10 @@
 {% block title %}{% trans "Dashboard" %}{% endblock %}
 
 {% block content %}
-<div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
     <h1 class="text-2xl font-bold">{% trans "Subscriptions" %}</h1>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-2">
 
         <!-- ✅ SEARCH FORM -->
         <form id="filters"
@@ -18,12 +18,12 @@
             hx-trigger="input delay:500ms from:input[name='search'], change from:select, keyup[key=='Enter']"
             hx-target="#tbody-subscriptions"
             hx-swap="innerHTML"
-            class="flex items-center gap-2">
+            class="flex items-center gap-2 w-full sm:w-auto">
 
             <label for="sub-search" class="sr-only">{% trans "Search" %}</label>
             <input type="search" id="sub-search"
                 placeholder="{% trans "Search..." %}"
-                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 w-full sm:w-64"
+                class="bg-dark4 border border-g/20 text-textMain rounded-lg outline-none transition-all focus:border-g focus:ring-2 focus:ring-g/15 px-4 py-2 min-w-0 flex-1 sm:flex-none w-full sm:w-64"
                 name="search"
                 value="{{ search }}" />
                 
@@ -38,7 +38,7 @@
 
         {% has_perm "subscriptions.create" as can_create_sub %}
         {% if can_create_sub %}
-        <button class="px-5 py-2.5 rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 hover:-translate-y-[1px] active:translate-y-0 transition-all flex items-center gap-2 shadow-[0_8px_20px_rgba(0,201,141,0.15)]"
+        <button class="px-5 py-2.5 min-h-11 justify-center rounded-lg text-sm font-bold bg-g text-dark hover:bg-g2 hover:-translate-y-[1px] active:translate-y-0 transition-all flex items-center gap-2 shadow-[0_8px_20px_rgba(0,201,141,0.15)]"
             hx-get="{% url 'subscriptions:new_subscriptions' %}"
             hx-target="#main-content"
             hx-swap="beforeend">
