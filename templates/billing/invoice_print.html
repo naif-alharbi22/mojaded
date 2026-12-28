@@ -49,8 +49,8 @@
     العنوان / Address: {{ c.street }} {{ c.building_number }} {{ c.city }} {{ c.postal_code }}{% endif %}{% endwith %}{% endif %}
   </p>
 
-  <table>
-    <thead><tr><th>الوصف / Description</th><th>المبلغ / Amount</th></tr></thead>
+  <table><caption class="sr-only">{% trans "Invoice lines" %}</caption>
+    <thead><tr><th scope="col">الوصف / Description</th><th scope="col">المبلغ / Amount</th></tr></thead>
     <tbody>
       <tr><td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"—" }}{% else %}يدوي / Manual{% endif %}</td><td class="num">{{ invoice.fixed_charges|floatformat:2 }}</td></tr>
       {% for u in invoice.usage_lines.all %}<tr><td>{{ u.item_name }} (<bdi dir="ltr">{{ u.units_used|floatformat:"-3" }} − {{ u.included_units|floatformat:"-3" }}) × {{ u.unit_price|floatformat:"-4" }}</bdi></td><td class="num">{{ u.subtotal|floatformat:2 }}</td></tr>{% endfor %}
@@ -58,14 +58,14 @@
     </tbody>
   </table>
 
-  <table class="totals">
+  <table class="totals"><caption class="sr-only">{% trans "Invoice totals" %}</caption>
     {% if invoice.discount_amount %}
-    <tr><th>الخصم / Discount{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</th><td class="num">-{{ invoice.discount_amount }}</td></tr>
+    <tr><th scope="row">الخصم / Discount{% if invoice.coupon_code %} ({{ invoice.coupon_code }}){% endif %}</th><td class="num">-{{ invoice.discount_amount }}</td></tr>
     {% endif %}
-    <tr><th>المجموع قبل الضريبة / Subtotal</th><td class="num">{{ invoice.subtotal }}</td></tr>
-    <tr><th>ضريبة القيمة المضافة / VAT ({{ invoice.vat_rate|floatformat:"-2" }}%{% if invoice.vat_treatment == "zero_rated" %} · صفري / Zero-rated{% elif invoice.vat_treatment == "exempt" %} · معفى / Exempt{% endif %})</th><td class="num">{{ invoice.tax_amount }}</td></tr>
-    {% if invoice.vat_exemption_reason %}<tr><th>سبب الإعفاء / Exemption reason</th><td>{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
-    <tr><th>الإجمالي / Total</th><td class="num"><strong>{{ invoice.total }}</strong></td></tr>
+    <tr><th scope="row">المجموع قبل الضريبة / Subtotal</th><td class="num">{{ invoice.subtotal }}</td></tr>
+    <tr><th scope="row">ضريبة القيمة المضافة / VAT ({{ invoice.vat_rate|floatformat:"-2" }}%{% if invoice.vat_treatment == "zero_rated" %} · صفري / Zero-rated{% elif invoice.vat_treatment == "exempt" %} · معفى / Exempt{% endif %})</th><td class="num">{{ invoice.tax_amount }}</td></tr>
+    {% if invoice.vat_exemption_reason %}<tr><th scope="row">سبب الإعفاء / Exemption reason</th><td>{{ invoice.vat_exemption_reason }}</td></tr>{% endif %}
+    <tr><th scope="row">الإجمالي / Total</th><td class="num"><strong>{{ invoice.total }}</strong></td></tr>
   </table>
 
   <div class="qr">{{ qr_svg|safe }}</div>

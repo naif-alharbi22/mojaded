@@ -58,8 +58,8 @@
 
 <section class="rounded-box border border-g/10 bg-dark3 p-4 mb-4 overflow-x-auto">
     <h2 class="font-bold mb-2">{% trans "Line items" %}</h2>
-    <table class="table table-sm">
-        <thead><tr><th>{% trans "Description" %}</th><th class="!text-end">{% trans "Amount" %}</th></tr></thead>
+    <table class="table table-sm"><caption class="sr-only">{% trans "Invoice lines and totals" %}</caption>
+        <thead><tr><th scope="col">{% trans "Description" %}</th><th scope="col" class="!text-end">{% trans "Amount" %}</th></tr></thead>
         <tbody>
             <tr>
                 <td>{% if invoice.subscription %}{{ invoice.subscription.plan.name|default:"-" }}{% else %}{% trans "Manual" %}{% endif %}</td>
@@ -139,10 +139,10 @@
     </section>
     <section class="rounded-box border border-g/10 bg-dark3 p-4">
         <h2 class="font-bold mb-2">{% trans "Activity" %}</h2>
-        <div class="max-h-64 overflow-y-auto"><table class="table table-sm table-cards" id="table-invoice-activity"><tbody>
+        <div class="max-h-64 overflow-y-auto"><table class="table table-sm table-cards" id="table-invoice-activity"><caption class="sr-only">{% trans "Invoice activity" %}</caption><tbody>
             {% for log in logs %}
             <tr>
-                <th data-label="{% trans "Time" %}" data-primary class="font-normal"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i" }}</bdi></th>
+                <th scope="row" data-label="{% trans "Time" %}" data-primary class="font-normal"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i" }}</bdi></th>
                 {% include "components/_audit_rows.html" %}
             </tr>
             {% empty %}<tr><td class="text-muted">{% trans "No activity yet." %}</td></tr>{% endfor %}

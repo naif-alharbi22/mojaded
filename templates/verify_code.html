@@ -190,12 +190,12 @@
         <input type="hidden" name="code" id="code-hidden">
 
         <div class="code-row" id="code-row">
-          <input class="code-box" type="text" inputmode="numeric" maxlength="1" autofocus>
-          <input class="code-box" type="text" inputmode="numeric" maxlength="1">
-          <input class="code-box" type="text" inputmode="numeric" maxlength="1">
-          <input class="code-box" type="text" inputmode="numeric" maxlength="1">
-          <input class="code-box" type="text" inputmode="numeric" maxlength="1">
-          <input class="code-box" type="text" inputmode="numeric" maxlength="1">
+          <input class="code-box" aria-label="{% blocktrans with n=1 %}Digit {{ n }} of 6{% endblocktrans %}" type="text" inputmode="numeric" maxlength="1" autofocus>
+          <input class="code-box" aria-label="{% blocktrans with n=2 %}Digit {{ n }} of 6{% endblocktrans %}" type="text" inputmode="numeric" maxlength="1">
+          <input class="code-box" aria-label="{% blocktrans with n=3 %}Digit {{ n }} of 6{% endblocktrans %}" type="text" inputmode="numeric" maxlength="1">
+          <input class="code-box" aria-label="{% blocktrans with n=4 %}Digit {{ n }} of 6{% endblocktrans %}" type="text" inputmode="numeric" maxlength="1">
+          <input class="code-box" aria-label="{% blocktrans with n=5 %}Digit {{ n }} of 6{% endblocktrans %}" type="text" inputmode="numeric" maxlength="1">
+          <input class="code-box" aria-label="{% blocktrans with n=6 %}Digit {{ n }} of 6{% endblocktrans %}" type="text" inputmode="numeric" maxlength="1">
         </div>
 
         <button type="submit" class="btn-submit">{% trans "Verify code" %}</button>

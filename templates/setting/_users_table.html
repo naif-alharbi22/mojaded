@@ -1,14 +1,14 @@
 {% load i18n %}
 {% load static %}
 <div class="overflow-x-auto" id="users-table-wrap" hx-trigger="usersChanged from:body" hx-get="{% url 'setting:users_list' %}" hx-target="this" hx-swap="outerHTML">
-    <table class="w-full text-start table-cards">
+    <table class="w-full text-start table-cards"><caption class="sr-only">{% trans "Users" %}</caption>
         <thead class="bg-dark3/50 text-muted uppercase text-[11px] font-bold">
             <tr>
-                <th class="px-6 py-4">{% trans "User" %}</th>
-                <th class="px-6 py-4">{% trans "Mail" %}</th>
-                <th class="px-6 py-4">{% trans "Role" %}</th>
-                <th class="px-6 py-4">{% trans "Status" %}</th>
-                <th class="px-6 py-4 text-end">{% trans "Actions" %}</th>
+                <th scope="col" class="px-6 py-4">{% trans "User" %}</th>
+                <th scope="col" class="px-6 py-4">{% trans "Mail" %}</th>
+                <th scope="col" class="px-6 py-4">{% trans "Role" %}</th>
+                <th scope="col" class="px-6 py-4">{% trans "Status" %}</th>
+                <th scope="col" class="px-6 py-4 text-end">{% trans "Actions" %}</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-g/5">

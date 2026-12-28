@@ -19,15 +19,15 @@
   <h1>{% trans "VAT summary" %}</h1>
   <p><strong>{{ org.seller_name|default:org.name }}</strong>{% if org.vat_number %} — {% trans "VAT No." %}: <bdi dir="ltr">{{ org.vat_number }}</bdi>{% endif %}</p>
   <p>{% blocktrans with s=report.start|date:"Y-m-d" e=report.end|date:"Y-m-d" c=report.currency %}Period {{ s }} to {{ e }} — amounts in {{ c }}{% endblocktrans %}</p>
-  <table>
+  <table><caption class="sr-only">{% trans "VAT summary" %}</caption>
     <thead><tr>
-      <th>{% trans "VAT rate" %}</th>
-      <th class="num">{% trans "Taxable sales" %}</th>
-      <th class="num">{% trans "Output VAT" %}</th>
-      <th class="num">{% trans "Credit notes taxable" %}</th>
-      <th class="num">{% trans "Credit notes VAT" %}</th>
-      <th class="num">{% trans "Net taxable" %}</th>
-      <th class="num">{% trans "Net VAT payable" %}</th>
+      <th scope="col">{% trans "VAT rate" %}</th>
+      <th scope="col" class="num">{% trans "Taxable sales" %}</th>
+      <th scope="col" class="num">{% trans "Output VAT" %}</th>
+      <th scope="col" class="num">{% trans "Credit notes taxable" %}</th>
+      <th scope="col" class="num">{% trans "Credit notes VAT" %}</th>
+      <th scope="col" class="num">{% trans "Net taxable" %}</th>
+      <th scope="col" class="num">{% trans "Net VAT payable" %}</th>
     </tr></thead>
     <tbody>
     {% for r in report.rows %}

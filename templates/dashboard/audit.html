@@ -31,15 +31,15 @@
 </form>
 
 <div class="rounded-box border border-g/10 bg-dark3">
-  <table class="table table-sm table-cards" id="table-audit">
+  <table class="table table-sm table-cards" id="table-audit"><caption class="sr-only">{% trans "Audit log" %}</caption>
     <thead><tr>
-      <th>{% trans "Time" %}</th><th>{% trans "Invoice" %}</th><th>{% trans "Action" %}</th>
-      <th>{% trans "Actor" %}</th><th>{% trans "Changes" %}</th>
+      <th scope="col">{% trans "Time" %}</th><th scope="col">{% trans "Invoice" %}</th><th scope="col">{% trans "Action" %}</th>
+      <th scope="col">{% trans "Actor" %}</th><th scope="col">{% trans "Changes" %}</th>
     </tr></thead>
     <tbody>
     {% for log in page.object_list %}
       <tr>
-        <th data-label="{% trans "Time" %}" data-primary class="font-normal"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i:s" }}</bdi></th>
+        <th scope="row" data-label="{% trans "Time" %}" data-primary class="font-normal"><bdi dir="ltr">{{ log.created_at|date:"Y-m-d H:i:s" }}</bdi></th>
         <td data-label="{% trans "Invoice" %}"><bdi>{{ log.invoice_number|default:"—" }}</bdi></td>
         {% include "components/_audit_rows.html" %}
       </tr>

@@ -21,10 +21,10 @@
 
         {% if payments %}
         <div class="overflow-x-auto">
-        <table class="table table-sm">
+        <table class="table table-sm"><caption class="sr-only">{% trans "Payments" %}</caption>
             <thead><tr>
-                <th>{% trans "Date" %}</th><th class="text-end">{% trans "Amount" %}</th>
-                <th>{% trans "Method" %}</th><th>{% trans "Reference" %}</th><th></th>
+                <th scope="col">{% trans "Date" %}</th><th scope="col" class="text-end">{% trans "Amount" %}</th>
+                <th scope="col">{% trans "Method" %}</th><th scope="col">{% trans "Reference" %}</th><th scope="col"></th>
             </tr></thead>
             <tbody>
             {% for p in payments %}

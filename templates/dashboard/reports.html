@@ -30,8 +30,8 @@
 
 <div class="bg-dark3 shadow rounded-lg p-4 mb-6 overflow-x-auto">
   <h2 class="text-lg font-semibold mb-3">{% trans "Churn by month" %}</h2>
-  <table class="w-full text-sm text-start">
-    <thead><tr class="text-muted"><th class="text-start">{% trans "Month" %}</th><th class="text-start">{% trans "Active at start" %}</th><th class="text-start">{% trans "New" %}</th><th class="text-start">{% trans "Churned" %}</th><th class="text-start">{% trans "Churn rate" %}</th></tr></thead>
+  <table class="w-full text-sm text-start"><caption class="sr-only">{% trans "Subscriptions by status" %}</caption>
+    <thead><tr class="text-muted"><th scope="col" class="text-start">{% trans "Month" %}</th><th scope="col" class="text-start">{% trans "Active at start" %}</th><th scope="col" class="text-start">{% trans "New" %}</th><th scope="col" class="text-start">{% trans "Churned" %}</th><th scope="col" class="text-start">{% trans "Churn rate" %}</th></tr></thead>
     <tbody>
     {% for m in report.monthly %}
       <tr><td>{{ m.month }}</td><td>{{ m.start_active }}</td><td>{{ m.new }}</td><td>{{ m.churned }}</td><td>{% if m.churn_rate is None %}—{% else %}{{ m.churn_rate }}%{% endif %}</td></tr>
@@ -42,8 +42,8 @@
 
 <div class="bg-dark3 shadow rounded-lg p-4 overflow-x-auto">
   <h2 class="text-lg font-semibold mb-3">{% trans "Revenue by plan" %}</h2>
-  <table class="w-full text-sm text-start">
-    <thead><tr class="text-muted"><th class="text-start">{% trans "Plan" %}</th><th class="text-start">{% trans "Active" %}</th><th class="text-start">MRR</th><th class="text-start">ARR</th></tr></thead>
+  <table class="w-full text-sm text-start"><caption class="sr-only">{% trans "Revenue by plan" %}</caption>
+    <thead><tr class="text-muted"><th scope="col" class="text-start">{% trans "Plan" %}</th><th scope="col" class="text-start">{% trans "Active" %}</th><th scope="col" class="text-start">MRR</th><th scope="col" class="text-start">ARR</th></tr></thead>
     <tbody>
     {% for r in report.revenue_by_plan %}
       <tr><td>{{ r.plan }}</td><td>{{ r.count }}</td><td>{{ r.mrr }}</td><td>{{ r.arr }}</td></tr>

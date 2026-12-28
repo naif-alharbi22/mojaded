@@ -19,11 +19,11 @@
 
 <div class="bg-dark3 shadow rounded-lg p-4 overflow-x-auto">
   <h2 class="text-lg font-semibold mb-3">{% trans "Monthly breakdown" %}</h2>
-  <table class="w-full text-sm text-start">
+  <table class="w-full text-sm text-start"><caption class="sr-only">{% trans "Revenue" %}</caption>
     <thead><tr class="text-muted">
-      <th class="text-start">{% trans "Month" %}</th><th class="text-start">MRR</th><th class="text-start">ARPA</th>
-      <th class="text-start">{% trans "Active at month end" %}</th><th class="text-start">{% trans "New" %}</th>
-      <th class="text-start">{% trans "Churned" %}</th><th class="text-start">{% trans "Logo churn" %}</th>
+      <th scope="col" class="text-start">{% trans "Month" %}</th><th scope="col" class="text-start">MRR</th><th scope="col" class="text-start">ARPA</th>
+      <th scope="col" class="text-start">{% trans "Active at month end" %}</th><th scope="col" class="text-start">{% trans "New" %}</th>
+      <th scope="col" class="text-start">{% trans "Churned" %}</th><th scope="col" class="text-start">{% trans "Logo churn" %}</th>
     </tr></thead>
     <tbody>
     {% for m in report.months %}
