@@ -28,7 +28,7 @@ def _is_billing(sub, today):
 
 def _mrr_of(subs):
     return sum(
-        (normalise_monthly(s.plan.amount, s.plan.billing_cycle, s.duration_months) for s in subs),
+        (normalise_monthly(s.amount, s.plan.billing_cycle, s.duration_months) for s in subs),
         Decimal("0"),
     )
 

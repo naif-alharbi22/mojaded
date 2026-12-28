@@ -71,14 +71,14 @@ def _net_by_month(org):
 def build_saas_metrics(org, months=MONTHS, today=None):
     today = today or timezone.localdate()
     subs = []
-    qs = Subscription.objects.for_org(org).select_related("status", "plan")
+    qs = Subscription.objects.for_org(org).select_related("status", "plan", "price_version")
     for s in qs:
         subs.append({
             "start": s.start_date,
             "cancelled": _local_date(s.cancelled_at),
             "trial_end": s.trial_end,
             "is_active": bool(s.status and s.status.name.strip().lower() == "active"),
-            "mrr": normalise_monthly(s.plan.amount, s.plan.billing_cycle, s.duration_months),
+            "mrr": normalise_monthly(s.amount, s.plan.billing_cycle, s.duration_months),
         })
     net = _net_by_month(org)
     this_month = today.replace(day=1)

@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from dateutil.relativedelta import relativedelta
 from django.db.models import Count, Sum
+from django.db.models.functions import Coalesce
 from accounts.permissions import permission_denied_response, require_permission
 from django.shortcuts import render
 from django.utils import timezone
@@ -52,7 +53,7 @@ def view_dashboard(request):
     monthly_revenue = subs.filter(
         status__name__iexact="active",
         updated_at__gte=this_month_start,
-    ).aggregate(total=Sum("plan__amount"))["total"] or 0
+    ).aggregate(total=Sum(Coalesce("price_version__amount", "plan__amount")))["total"] or 0
 
     last_month_revenue = invoices.filter(
         status="paid",

@@ -18,7 +18,7 @@ def subscription(s):
     return {
         "id": s.pk, "customer_id": s.customer_id, "plan_id": s.plan_id,
         "plan_name": s.plan.name, "billing_cycle": s.plan.billing_cycle,
-        "amount": money(s.plan.amount),
+        "amount": money(s.amount),
         "status": s.status.name if s.status else None,
         "start_date": s.start_date.isoformat(),
         "next_billing_date": s.next_billing_date.isoformat() if s.next_billing_date else None,

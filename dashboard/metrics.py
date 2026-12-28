@@ -37,7 +37,8 @@ def normalise_monthly(amount, cycle, duration=1):
 def compute_mrr(org):
     rows = Subscription.objects.for_org(org).filter(
         status__name__iexact="active"
-    ).values_list("plan__amount", "plan__billing_cycle", "duration_months")
+    ).annotate(price=Coalesce("price_version__amount", "plan__amount")
+    ).values_list("price", "plan__billing_cycle", "duration_months")
     return _q(sum((normalise_monthly(a, c, d) for a, c, d in rows), Decimal("0")))
 
 

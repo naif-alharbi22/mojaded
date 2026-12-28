@@ -636,3 +636,38 @@ def redeem_coupon_discount(sub, subtotal, *, user=None):
                     client_name=sub.customer.name, reason="duration_ended")
     sub.save(update_fields=["coupon", "coupon_cycles_used", "updated_at"])
     return discount, coupon.code
+
+
+# ── Plan price versions ───────────────────────────────────────────────────
+def subscriptions_on_old_price(plan):
+    """Subscriptions of ``plan`` still pinned to a non-current version."""
+    latest = plan.current_price
+    return Subscription.objects.filter(
+        organization_id=plan.organization_id, plan=plan,
+    ).exclude(price_version=latest)
+
+
+@transaction.atomic
+def migrate_subscription_price(sub, *, user=None, ip=None):
+    """Opt-in: move a grandfathered subscription to the plan's current price.
+
+    Issued invoices are untouched; the new price applies from the next renewal
+    invoice (VAT and rounding are computed there as for any invoice).
+    """
+    sub = Subscription.objects.select_for_update().select_related(
+        "plan", "customer", "price_version").get(pk=sub.pk, organization_id=sub.organization_id)
+    if _is_cancelled(sub):
+        raise SubscriptionError("Cannot migrate a cancelled subscription")
+    latest = sub.plan.current_price
+    if sub.price_version_id == latest.id:
+        raise SubscriptionError("Subscription is already on the current price")
+    old = sub.price_version
+    old_amount = old.amount if old else sub.plan.amount
+    sub.price_version = latest
+    sub.save(update_fields=["price_version", "updated_at"])
+    _log(sub, user, ActivityLog.Action.UPDATED, ip=ip, price_migration=True,
+         effective=str(sub.next_billing_date), changed_fields={
+             "price_version": {"old": old.version if old else None, "new": latest.version},
+             "amount": {"old": str(old_amount), "new": str(latest.amount)},
+         })
+    return sub

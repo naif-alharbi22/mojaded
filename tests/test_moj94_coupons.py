@@ -21,6 +21,7 @@ def _sub(org, price="100.00"):
     sub = make_subscription(org, status=active_status())
     sub.plan.amount = D(price)
     sub.plan.save()
+    sub.price_version = sub.plan.current_price  # price edit is grandfathered otherwise
     sub.next_billing_date = date(2026, 2, 1)
     sub.save()
     return sub
