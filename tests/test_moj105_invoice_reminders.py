@@ -49,7 +49,7 @@ def test_partially_credited_invoice_still_reminded(org_a):
 
 def test_failure_logged_and_retried(org_a):
     inv = _invoice(org_a)
-    with mock.patch("billing.dunning.send_mail", side_effect=OSError("smtp down")):
+    with mock.patch("billing.emailing.deliver", side_effect=OSError("smtp down")):
         assert run_dunning(inv.due_date)["reminders_sent"] == 0
     fail = ActivityLog.objects.get(action="reminder_failed")
     assert fail.org_id.int == org_a.id and fail.entity_id.int == inv.id

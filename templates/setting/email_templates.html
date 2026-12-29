@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Email templates" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <div>
+        <a href="{% url 'setting:view_settings' %}" class="text-sm text-muted hover:text-textMain">{% trans "Settings" %}</a>
+        <h1 class="text-3xl font-bold text-textMain tracking-tight mt-2">{% trans "Email templates" %}</h1>
+        <p class="text-muted mt-2">{% trans "Customize the emails your customers receive, in Arabic and English." %}</p>
+    </div>
+
+    {% if notice %}<div role="status" class="p-4 rounded-xl bg-g/10 border border-g/20 text-sm">{{ notice }}</div>{% endif %}
+    {% if error %}<div role="alert" class="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400">{{ error }}</div>{% endif %}
+
+    <form method="post" class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="branding">
+        <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="language" value="{{ language }}">
+        <h2 class="text-lg font-bold">{% trans "Sender branding" %}</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-muted px-1" for="id_brand_name">{% trans "Sender name" %}</label>
+                <input type="text" id="id_brand_name" name="email_brand_name" maxlength="100" value="{{ email_brand_name }}" placeholder="{{ organization.name }}" class="w-full min-h-[44px] bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 outline-none">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-muted px-1" for="id_reply_to">{% trans "Reply-to email" %}</label>
+                <input type="email" id="id_reply_to" name="email_reply_to" dir="ltr" value="{{ email_reply_to }}" class="w-full min-h-[44px] bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 outline-none">
+                {% if brand_error %}<span role="alert" class="block text-red-400 text-xs px-1">{{ brand_error }}</span>{% endif %}
+            </div>
+        </div>
+        <p class="text-xs text-muted">{% trans "The logo comes from your organization details (https only)." %}</p>
+        <button type="submit" class="min-h-[44px] px-6 btn bg-g hover:bg-g2 text-dark font-bold border-none rounded-xl">{% trans "Save branding" %}</button>
+    </form>
+
+    <div class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-4">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-muted px-1" for="id_key">{% trans "Email" %}</label>
+                <select id="id_key" name="key" onchange="this.form.submit()" class="w-full min-h-[44px] bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain outline-none">
+                    {% for t in templates %}<option value="{{ t.key }}" {% if t.key == key %}selected{% endif %}>{{ t.label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-muted px-1" for="id_language">{% trans "Customer language" %}</label>
+                <select id="id_language" name="language" onchange="this.form.submit()" class="w-full min-h-[44px] bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain outline-none">
+                    <option value="ar" {% if language == "ar" %}selected{% endif %}>العربية</option>
+                    <option value="en" {% if language == "en" %}selected{% endif %}>English</option>
+                </select>
+            </div>
+        </form>
+
+        <p class="text-xs text-muted">
+            {% if is_custom %}{% trans "Using your custom template." %}{% else %}{% trans "Using the default template. Saving creates your own version." %}{% endif %}
+        </p>
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="language" value="{{ language }}">
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-muted px-1" for="id_subject">{% trans "Subject" %}</label>
+                <input type="text" id="id_subject" name="subject" maxlength="200" dir="{% if language == 'ar' %}rtl{% else %}ltr{% endif %}" value="{{ subject }}" class="w-full min-h-[44px] bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 outline-none">
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-medium text-muted px-1" for="id_body">{% trans "Body" %}</label>
+                <textarea id="id_body" name="body" rows="10" maxlength="5000" dir="{% if language == 'ar' %}rtl{% else %}ltr{% endif %}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-3 text-textMain focus:border-g focus:ring-4 focus:ring-g/10 outline-none">{{ body }}</textarea>
+                <p class="text-xs text-muted px-1">{% trans "Available placeholders:" %}
+                    {% for v in variables %}<code dir="ltr" class="mx-1">{% templatetag openvariable %} {{ v }} {% templatetag closevariable %}</code>{% endfor %}
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <button type="submit" name="action" value="save" class="min-h-[44px] px-6 btn bg-g hover:bg-g2 text-dark font-bold border-none rounded-xl">{% trans "Save template" %}</button>
+                <button type="submit" name="action" value="preview" class="min-h-[44px] px-6 btn btn-ghost border border-g/20 rounded-xl">{% trans "Preview" %}</button>
+                <button type="submit" name="action" value="test" class="min-h-[44px] px-6 btn btn-ghost border border-g/20 rounded-xl">{% trans "Send test to me" %}</button>
+                {% if is_custom %}<button type="submit" name="action" value="reset" class="min-h-[44px] px-6 btn btn-ghost text-red-400 rounded-xl">{% trans "Reset to default" %}</button>{% endif %}
+            </div>
+        </form>
+    </div>
+
+    {% if preview %}
+    <div class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3">
+        <h2 class="text-lg font-bold">{% trans "Preview (sample data)" %}</h2>
+        <p class="text-sm"><span class="text-muted">{% trans "Subject" %}:</span> <span dir="auto">{{ preview.subject }}</span></p>
+        <div class="bg-white text-black rounded-xl p-4">{{ preview.html|safe }}</div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

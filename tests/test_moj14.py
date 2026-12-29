@@ -71,7 +71,7 @@ def test_failed_send_retries(org_a, monkeypatch):
     inv = _invoice(org_a)
     def boom(*a, **k):
         raise OSError("smtp down")
-    monkeypatch.setattr("billing.dunning.send_mail", boom)
+    monkeypatch.setattr("billing.emailing.deliver", boom)
     assert run_dunning(inv.due_date)["reminders_sent"] == 0
     assert InvoiceReminder.objects.count() == 0
     monkeypatch.undo()
@@ -95,7 +95,7 @@ def test_activity_log_on_send_and_failure(org_a, monkeypatch):
     inv2 = _invoice(org_a, "d@example.com")
     def boom(*a, **k):
         raise OSError("smtp down")
-    monkeypatch.setattr("billing.dunning.send_mail", boom)
+    monkeypatch.setattr("billing.emailing.deliver", boom)
     run_dunning(inv2.due_date)
     fail = ActivityLog.objects.get(action="reminder_failed")
     assert fail.entity_id.int == inv2.id and fail.org_id.int == org_a.id

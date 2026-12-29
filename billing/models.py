@@ -361,6 +361,29 @@ class DunningSettings(models.Model):
         return self.parse_schedule(self.schedule)
 
 
+class EmailTemplate(models.Model):
+    """Tenant-edited customer email (one per organization, key and language).
+
+    Bodies use ``{{ variable }}`` placeholders from a fixed allowlist
+    (see ``billing.emailing``); no template engine is ever run on them.
+    """
+    objects = TenantManager()
+
+    KEYS = ["renewal_reminder", "payment_failed", "receipt", "credit_note_issued"]
+    LANGUAGES = [("ar", "Arabic"), ("en", "English")]
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="email_templates")
+    key = models.CharField(max_length=30)
+    language = models.CharField(max_length=2, choices=LANGUAGES)
+    subject = models.CharField(max_length=200)
+    body = models.TextField(max_length=5000)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["organization", "key", "language"], name="uniq_email_template")]
+
+
 class DunningRetry(models.Model):
     """One failed-payment retry slot for an invoice (unique per scheduled slot => idempotent)."""
     objects = TenantManager()
