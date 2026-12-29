@@ -250,6 +250,8 @@ def _fail(attempt, reason, via="webhook"):
     log_invoice(attempt.invoice, A.PAYMENT_FAILED, None, attempt_id=attempt.pk,
                 provider=attempt.provider, error=reason[:255], via=via,
                 amount=str(attempt.amount), currency=attempt.currency)
+    from api import webhooks
+    webhooks.payment_failed(attempt)
 
 
 def _reject(provider, event, reason, attempt=None):

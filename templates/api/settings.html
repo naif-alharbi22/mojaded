@@ -70,6 +70,7 @@
     </div>
   </section>
 
+{% if can_manage_webhooks %}
   <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-4">
     <h2 class="text-lg font-bold">{% trans "Webhook endpoints" %}</h2>
     <form method="post" action="{% url 'api_webhook_create' %}" class="space-y-3">
@@ -81,21 +82,36 @@
       <fieldset class="flex flex-wrap gap-4">
         <legend class="text-sm text-muted">{% trans "Events" %}</legend>
         {% for ev in events %}
-        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="events" value="{{ ev }}" checked> <span dir="ltr">{{ ev }}</span></label>
+        <label class="flex items-center gap-2 text-sm min-h-11 py-2"><input type="checkbox" class="w-5 h-5 accent-g" name="events" value="{{ ev }}" checked> <span dir="ltr">{{ ev }}</span></label>
         {% endfor %}
       </fieldset>
-      <button type="submit" class="px-4 py-2 rounded-xl bg-g text-dark font-medium">{% trans "Add endpoint" %}</button>
+      <button type="submit" class="px-4 py-2 min-h-11 rounded-xl bg-g text-dark font-medium">{% trans "Add endpoint" %}</button>
     </form>
     <ul class="space-y-2">
       {% for ep in endpoints %}
       <li class="flex flex-wrap items-center justify-between gap-3 border-t border-g/10 pt-2 text-sm">
         <span dir="ltr" class="break-all min-w-0">{{ ep.url }}</span>
         <span class="text-muted">{% if ep.is_active %}{% trans "Active" %}{% else %}{% trans "Disabled" %}{% endif %}</span>
-        {% if ep.is_active %}
-        <form method="post" action="{% url 'api_webhook_disable' ep.pk %}" onsubmit="return confirm('{% trans "Disable this webhook endpoint?" %}')">{% csrf_token %}
-          <button type="submit" class="text-red-300 hover:underline focus-visible:underline">{% trans "Disable" %}</button>
-        </form>
-        {% endif %}
+        <div class="w-full flex items-start gap-3">
+          <details class="flex-1 min-w-0" {% if error_ep == ep.pk %}open{% endif %}>
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 min-h-11 px-2 text-g rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-g">{% trans "Edit" %} <span aria-hidden="true">▾</span></summary>
+            <form method="post" action="{% url 'api_webhook_update' ep.pk %}" class="space-y-3 mt-2">{% csrf_token %}
+              <label for="hook-url-{{ ep.pk }}" class="text-sm text-muted">{% trans "Endpoint URL (https)" %}</label>
+              <input id="hook-url-{{ ep.pk }}" name="url" type="url" required dir="ltr" value="{{ ep.url }}" class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-2 text-textMain focus:outline-none focus:border-g">
+              <fieldset class="flex flex-wrap gap-4">
+                <legend class="text-sm text-muted">{% trans "Events" %}</legend>
+                {% for ev in events %}
+                <label class="flex items-center gap-2 text-sm min-h-11 py-2"><input type="checkbox" class="w-5 h-5 accent-g" name="events" value="{{ ev }}" {% if not ep.events or ev in ep.events %}checked{% endif %}> <span dir="ltr">{{ ev }}</span></label>
+                {% endfor %}
+              </fieldset>
+              <label class="flex items-center gap-2 text-sm min-h-11 py-2"><input type="checkbox" class="w-5 h-5 accent-g" name="is_active" {% if ep.is_active %}checked{% endif %}> {% trans "Active" %}</label>
+              <button type="submit" class="px-4 py-2 min-h-11 rounded-xl bg-g text-dark font-medium">{% trans "Save changes" %}</button>
+            </form>
+          </details>
+          <form method="post" action="{% url 'api_webhook_delete' ep.pk %}" onsubmit="return confirm('{% trans "Delete this webhook endpoint and its delivery log?" %}')">{% csrf_token %}
+            <button type="submit" class="inline-flex items-center min-h-11 px-2 text-red-300 rounded hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-300">{% trans "Delete" %}</button>
+          </form>
+        </div>
       </li>
       {% empty %}
       <li class="text-muted text-sm">{% trans "No webhook endpoints yet." %}</li>
@@ -129,6 +145,7 @@
     </table>
     </div>
   </section>
+{% endif %}
 </div>
 <script>
 document.querySelectorAll('[data-copy]').forEach(function (b) {

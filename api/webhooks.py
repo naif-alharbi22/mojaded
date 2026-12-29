@@ -89,6 +89,37 @@ def create_endpoint(organization, url, events, user=None):
     return endpoint
 
 
+def update_endpoint(endpoint, url, events, is_active=True, user=None):
+    """Change URL / events / active flag (the secret is never touched). Logged with before/after."""
+    url = (url or "").strip()
+    validate_url(url)
+    events = [e for e in (events or []) if e in WEBHOOK_EVENTS]
+    before = {"url": endpoint.url, "events": endpoint.events, "is_active": endpoint.is_active}
+    after = {"url": url, "events": events, "is_active": bool(is_active)}
+    if before == after:
+        return endpoint
+    endpoint.url, endpoint.events, endpoint.is_active = url, events, bool(is_active)
+    endpoint.save(update_fields=["url", "events", "is_active"])
+    ActivityLogService.log(
+        org_id=endpoint.organization_id, action=ActivityLog.Action.UPDATED,
+        entity_type=ActivityLog.EntityType.WEBHOOK_ENDPOINT, entity_id=endpoint.pk, user=user,
+        metadata={"url": url, "before": before, "after": after},
+    )
+    return endpoint
+
+
+def delete_endpoint(endpoint, user=None):
+    """Remove the endpoint and its delivery log; the deletion itself stays in the activity log."""
+    pk, org_id, url = endpoint.pk, endpoint.organization_id, endpoint.url
+    with transaction.atomic():
+        endpoint.delete()
+        ActivityLogService.log(
+            org_id=org_id, action=ActivityLog.Action.DELETED,
+            entity_type=ActivityLog.EntityType.WEBHOOK_ENDPOINT, entity_id=pk, user=user,
+            metadata={"url": url},
+        )
+
+
 def disable_endpoint(endpoint, user=None):
     if not endpoint.is_active:
         return endpoint
@@ -235,3 +266,25 @@ def credit_note_issued(note):
 def subscription_cancelled(sub):
     emit(sub.organization_id, "subscription.cancelled",
          {"subscription": serializers.subscription(sub)})
+
+
+def subscription_created(sub):
+    emit(sub.organization_id, "subscription.created",
+         {"subscription": serializers.subscription(sub)})
+
+
+def subscription_renewed(sub):
+    emit(sub.organization_id, "subscription.renewed",
+         {"subscription": serializers.subscription(sub)})
+
+
+def payment_failed(attempt):
+    """Online payment attempt failed; the invoice itself is untouched."""
+    emit(attempt.organization_id, "payment.failed", {
+        "payment_attempt": {
+            "id": attempt.pk, "invoice_id": attempt.invoice_id, "provider": attempt.provider,
+            "amount": f"{attempt.amount:.2f}", "currency": attempt.currency,
+            "error": attempt.error,
+        },
+        "invoice": serializers.invoice(attempt.invoice),
+    })

@@ -50,6 +50,8 @@ urlpatterns = [
     path("settings/api/keys/<int:key_id>/revoke/", api_manage.key_revoke, name="api_key_revoke"),
     path("settings/api/webhooks/new/", api_manage.endpoint_create, name="api_webhook_create"),
     path("settings/api/webhooks/<int:endpoint_id>/disable/", api_manage.endpoint_disable, name="api_webhook_disable"),
+    path("settings/api/webhooks/<int:endpoint_id>/edit/", api_manage.endpoint_update, name="api_webhook_update"),
+    path("settings/api/webhooks/<int:endpoint_id>/delete/", api_manage.endpoint_delete, name="api_webhook_delete"),
     path("internal/run-webhooks/", api_manage.run_webhooks_endpoint, name="run_webhooks"),
     path("customers/", include("customers.urls")),
     path("settings/", include("setting.urls")),

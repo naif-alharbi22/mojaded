@@ -90,6 +90,8 @@ def new_subscriptions(request):
             subscription.organization = org
             subscription.save()
             services.apply_plan_trial(subscription)
+            from api import webhooks
+            webhooks.subscription_created(subscription)
             ActivityLogService.subscription_created(
                 org_id=org.id,
                 subscription=subscription,

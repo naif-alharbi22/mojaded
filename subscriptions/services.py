@@ -22,6 +22,8 @@ def create_subscription(*, organization, customer, plan, start_date):
         start_date=start_date,
     )
     apply_plan_trial(subscription)
+    from api import webhooks
+    webhooks.subscription_created(subscription)
     return subscription
 
 
