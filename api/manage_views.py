@@ -84,7 +84,8 @@ def endpoint_update(request, endpoint_id):
             endpoint, request.POST.get("url"), request.POST.getlist("events"),
             request.POST.get("is_active") == "on", request.user)
     except webhooks.WebhookConfigError as exc:
-        return render(request, "api/settings.html", _context(request, error=_(str(exc))))
+        return render(request, "api/settings.html",
+                      _context(request, error=_(str(exc)), error_ep=endpoint.pk))
     return redirect("api_settings")
 
 

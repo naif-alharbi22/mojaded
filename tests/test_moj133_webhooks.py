@@ -112,3 +112,12 @@ def test_secret_shown_once(settings, org_a, owner_client):
     secret = WebhookEndpoint.objects.get().secret
     assert secret.encode() in r.content
     assert secret.encode() not in owner_client.get(reverse("api_settings")).content
+
+
+def test_update_validation_error_reopens_edit_panel(settings, owner_client, hook):
+    settings.WEBHOOK_ALLOW_PRIVATE_TARGETS = False
+    r = owner_client.post(reverse("api_webhook_update", args=[hook.pk]), {"url": "https://127.0.0.1/x"})
+    assert r.status_code == 200
+    html = r.content.decode()
+    assert 'role="alert"' in html
+    assert "open" in html.split("<details", 1)[1].split(">", 1)[0]
