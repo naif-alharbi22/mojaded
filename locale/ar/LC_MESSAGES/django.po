@@ -2908,3 +2908,12 @@ msgstr "سيتم نقل %(customer)s إلى الإصدار v%(version)s اعتب
 
 msgid "Delete this webhook endpoint and its delivery log?"
 msgstr "هل تريد حذف نقطة Webhook هذه وسجل التسليم الخاص بها؟"
+
+msgid "Access"
+msgstr "الصلاحية"
+
+msgid "Read only"
+msgstr "قراءة فقط"
+
+msgid "Read & write"
+msgstr "قراءة وكتابة"

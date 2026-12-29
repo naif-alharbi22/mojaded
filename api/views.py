@@ -1,4 +1,5 @@
 """Read-only REST API v1. Every query is scoped to the API key's organization."""
+import base64
 import functools
 
 from django.conf import settings
@@ -7,6 +8,7 @@ from django.http import JsonResponse
 from django.utils.dateparse import parse_date
 from django.views.decorators.csrf import csrf_exempt
 
+from accounts.throttle import client_ip
 from billing.models import CreditNote, Invoice, Payment
 from customers.models import Customer
 from subscriptions.models import MeteredItem, Subscription, UsageRecord
@@ -51,7 +53,7 @@ def api_view(view=None, *, write=False):
     def wrapper(request, *args, **kwargs):
         header = request.headers.get("Authorization", "")
         raw = header[7:].strip() if header[:7].lower() == "bearer " else ""
-        key = keys.authenticate(raw)
+        key = keys.authenticate(raw, ip=client_ip(request))
         if key is None:
             return _error(401, "unauthorized", "Missing, invalid or revoked API key",
                           WWW_Authenticate="Bearer")
@@ -61,6 +63,8 @@ def api_view(view=None, *, write=False):
                           else "This API is read-only", Allow=", ".join(allowed))
         if key.organization.status != "active":
             return _error(403, "organization_inactive", "Organization is not active")
+        if request.method == "POST" and not key.can_write:
+            return _error(403, "insufficient_scope", "This API key is read-only")
         wait = _rate_limited(key)
         if wait:
             return _error(429, "rate_limited", "Too many requests", Retry_After=str(wait))
@@ -78,23 +82,53 @@ def _int_param(request, name, default, lo, hi):
     return max(lo, min(hi, value))
 
 
-def _paginate(request, qs, serialize):
+def _encode_cursor(pk):
+    return base64.urlsafe_b64encode(str(pk).encode()).decode().rstrip("=")
+
+
+def _decode_cursor(raw):
+    try:
+        return int(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)).decode())
+    except (ValueError, TypeError, UnicodeDecodeError):
+        return None
+
+
+def _paginate(request, qs, serialize, descending=True):
+    """Keyset (cursor) pagination on the primary key: stable under inserts and
+    O(page) regardless of depth. ``qs`` must be ordered by pk in ``descending``."""
     size = _int_param(request, "page_size", DEFAULT_PAGE_SIZE, 1, MAX_PAGE_SIZE)
-    page = _int_param(request, "page", 1, 1, 10**9)
     count = qs.count()
-    offset = (page - 1) * size
-    items = [serialize(o) for o in qs[offset:offset + size]]
-
-    def link(p):
-        q = request.GET.copy()
-        q["page"], q["page_size"] = p, size
-        return request.build_absolute_uri(f"{request.path}?{q.urlencode()}")
-
+    raw = request.GET.get("cursor")
+    if raw:
+        last = _decode_cursor(raw)
+        if last is None:
+            return _error(400, "invalid_cursor", "The cursor is not valid")
+        qs = qs.filter(pk__lt=last) if descending else qs.filter(pk__gt=last)
+    rows = list(qs[:size + 1])
+    has_more = len(rows) > size
+    rows = rows[:size]
+    next_cursor = _encode_cursor(rows[-1].pk) if has_more else None
+    q = request.GET.copy()
+    q.pop("cursor", None)
+    q["page_size"] = size
+    next_url = None
+    if next_cursor:
+        q["cursor"] = next_cursor
+        next_url = request.build_absolute_uri(f"{request.path}?{q.urlencode()}")
     return JsonResponse({
-        "count": count, "page": page, "page_size": size, "results": items,
-        "next": link(page + 1) if offset + size < count else None,
-        "previous": link(page - 1) if page > 1 else None,
+        "count": count, "page_size": size, "results": [serialize(o) for o in rows],
+        "next_cursor": next_cursor, "next": next_url,
     })
+
+
+def _detail(model, request, pk, serialize, **select):
+    obj = model.objects.for_org(request.organization).filter(pk=pk)
+    if select.get("select_related"):
+        obj = obj.select_related(*select["select_related"])
+    obj = obj.first()
+    if obj is None:
+        return _error(404, "not_found", "Not found")
+    return JsonResponse(serialize(obj))
 
 
 def _filter_int(qs, request, param, field):
@@ -124,6 +158,33 @@ def customers(request):
     if request.GET.get("q"):
         qs = qs.filter(name__icontains=request.GET["q"])
     return _paginate(request, qs, serializers.customer)
+
+
+@api_view
+def customer_detail(request, pk):
+    return _detail(Customer, request, pk, serializers.customer)
+
+
+@api_view
+def subscription_detail(request, pk):
+    return _detail(Subscription, request, pk, serializers.subscription,
+                   select_related=("plan", "status"))
+
+
+@api_view
+def invoice_detail(request, pk):
+    return _detail(Invoice, request, pk, serializers.invoice,
+                   select_related=("subscription__plan",))
+
+
+@api_view
+def credit_note_detail(request, pk):
+    return _detail(CreditNote, request, pk, serializers.credit_note, select_related=("invoice",))
+
+
+@api_view
+def payment_detail(request, pk):
+    return _detail(Payment, request, pk, serializers.payment)
 
 
 @api_view
@@ -169,7 +230,7 @@ def metered_items(request):
     qs = (MeteredItem.objects.for_org(request.organization)
           .select_related("plan").order_by("id"))
     qs = _filter_int(qs, request, "plan_id", "plan_id")
-    return _paginate(request, qs, serializers.metered_item)
+    return _paginate(request, qs, serializers.metered_item, descending=False)
 
 
 @api_view(write=True)

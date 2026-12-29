@@ -39,12 +39,19 @@
         <label for="key-name" class="text-sm text-muted">{% trans "Key name" %}</label>
         <input id="key-name" name="name" maxlength="100" required class="w-full bg-dark3 border border-g/10 rounded-xl px-4 py-2 text-textMain focus:outline-none focus:border-g">
       </div>
+      <div>
+        <label for="key-scope" class="text-sm text-muted">{% trans "Access" %}</label>
+        <select id="key-scope" name="scope" class="bg-dark3 border border-g/10 rounded-xl px-4 py-2 text-textMain focus:outline-none focus:border-g">
+          <option value="read">{% trans "Read only" %}</option>
+          <option value="write">{% trans "Read & write" %}</option>
+        </select>
+      </div>
       <button type="submit" class="px-4 py-2 rounded-xl bg-g text-dark font-medium">{% trans "Create key" %}</button>
     </form>
     <div class="overflow-x-auto">
     <table class="w-full text-sm"><caption class="sr-only">{% trans "API keys" %}</caption>
       <thead><tr class="text-start text-muted">
-        <th scope="col" class="text-start p-2">{% trans "Name" %}</th><th scope="col" class="text-start p-2">{% trans "Key" %}</th>
+        <th scope="col" class="text-start p-2">{% trans "Name" %}</th><th scope="col" class="text-start p-2">{% trans "Key" %}</th><th scope="col" class="text-start p-2">{% trans "Access" %}</th>
         <th scope="col" class="text-start p-2">{% trans "Last used" %}</th><th scope="col" class="text-start p-2">{% trans "Status" %}</th><th scope="col" class="p-2"><span class="sr-only">{% trans "Actions" %}</span></th>
       </tr></thead>
       <tbody>
@@ -52,6 +59,7 @@
         <tr class="border-t border-g/10">
           <td class="p-2">{{ key.name }}</td>
           <td class="p-2 font-mono" dir="ltr">{{ key.prefix }}…</td>
+          <td class="p-2">{% if key.can_write %}{% trans "Read & write" %}{% else %}{% trans "Read only" %}{% endif %}</td>
           <td class="p-2">{{ key.last_used_at|date:"DATETIME_FORMAT"|default:"—" }}</td>
           <td class="p-2">{% if key.is_active %}{% trans "Active" %}{% else %}{% trans "Revoked" %}{% endif %}</td>
           <td class="p-2 text-end">
@@ -63,7 +71,7 @@
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="5" class="p-3 text-muted">{% trans "No API keys yet." %}</td></tr>
+        <tr><td colspan="6" class="p-3 text-muted">{% trans "No API keys yet." %}</td></tr>
       {% endfor %}
       </tbody>
     </table>
