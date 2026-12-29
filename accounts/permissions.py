@@ -267,3 +267,23 @@ def is_owner_level(user):
         return True
     role = getattr(user, "role", None)
     return bool(role and role.is_system and role.slug == "owner")
+
+
+def is_admin_level(user):
+    """Owner-level users plus members holding the system `admin` role."""
+    if not user or not user.is_authenticated:
+        return False
+    if is_owner_level(user):
+        return True
+    role = getattr(user, "role", None)
+    return bool(role and role.is_system and role.slug == "admin")
+
+
+def require_admin_level(view):
+    """View decorator: organization owner / owner role / admin role only (MOJ-133)."""
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not is_admin_level(request.user):
+            return permission_denied_response(request, None)
+        return view(request, *args, **kwargs)
+    return wrapper

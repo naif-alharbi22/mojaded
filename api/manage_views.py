@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from accounts.permissions import require_permission
+from accounts.permissions import is_admin_level, require_admin_level, require_permission
 
 from . import keys, webhooks
 from .models import WEBHOOK_EVENTS, ApiKey, WebhookDelivery, WebhookEndpoint
@@ -16,10 +16,13 @@ from .models import WEBHOOK_EVENTS, ApiKey, WebhookDelivery, WebhookEndpoint
 
 def _context(request, **extra):
     org = request.user.organization
+    can_webhooks = is_admin_level(request.user)
     ctx = {
+        "can_manage_webhooks": can_webhooks,
         "api_keys": ApiKey.objects.for_org(org),
-        "endpoints": WebhookEndpoint.objects.for_org(org),
-        "deliveries": WebhookDelivery.objects.for_org(org).select_related("endpoint")[:50],
+        "endpoints": WebhookEndpoint.objects.for_org(org) if can_webhooks else [],
+        "deliveries": (WebhookDelivery.objects.for_org(org).select_related("endpoint")[:50]
+                       if can_webhooks else []),
         "events": WEBHOOK_EVENTS,
     }
     ctx.update(extra)
@@ -49,7 +52,7 @@ def key_revoke(request, key_id):
     return redirect("api_settings")
 
 
-@require_permission("settings.edit")
+@require_admin_level
 @require_POST
 def endpoint_create(request):
     try:
@@ -62,12 +65,35 @@ def endpoint_create(request):
                                                          new_endpoint=endpoint))
 
 
-@require_permission("settings.edit")
+@require_admin_level
 @require_POST
 def endpoint_disable(request, endpoint_id):
     endpoint = get_object_or_404(
         WebhookEndpoint.objects.for_org(request.user.organization), pk=endpoint_id)
     webhooks.disable_endpoint(endpoint, request.user)
+    return redirect("api_settings")
+
+
+@require_admin_level
+@require_POST
+def endpoint_update(request, endpoint_id):
+    endpoint = get_object_or_404(
+        WebhookEndpoint.objects.for_org(request.user.organization), pk=endpoint_id)
+    try:
+        webhooks.update_endpoint(
+            endpoint, request.POST.get("url"), request.POST.getlist("events"),
+            request.POST.get("is_active") == "on", request.user)
+    except webhooks.WebhookConfigError as exc:
+        return render(request, "api/settings.html", _context(request, error=_(str(exc))))
+    return redirect("api_settings")
+
+
+@require_admin_level
+@require_POST
+def endpoint_delete(request, endpoint_id):
+    endpoint = get_object_or_404(
+        WebhookEndpoint.objects.for_org(request.user.organization), pk=endpoint_id)
+    webhooks.delete_endpoint(endpoint, request.user)
     return redirect("api_settings")
 
 

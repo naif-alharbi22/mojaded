@@ -7,7 +7,10 @@ WEBHOOK_EVENTS = [
     "invoice.issued",
     "invoice.paid",
     "credit_note.issued",
+    "payment.failed",
+    "subscription.created",
     "subscription.cancelled",
+    "subscription.renewed",
 ]
 
 

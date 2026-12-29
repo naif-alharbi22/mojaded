@@ -324,6 +324,8 @@ def _advance_subscription(invoice):
         subscription.next_billing_date = base + relativedelta(years=1)
 
     subscription.save()
+    from api import webhooks
+    webhooks.subscription_renewed(subscription)
 
 
 @transaction.atomic
