@@ -38,7 +38,8 @@ def api_settings(request):
 @require_POST
 def key_create(request):
     try:
-        key, raw = keys.create_key(request.user.organization, request.POST.get("name"), request.user)
+        key, raw = keys.create_key(request.user.organization, request.POST.get("name"), request.user,
+                                  scope=request.POST.get("scope") or ApiKey.SCOPE_READ)
     except ValueError as exc:
         return render(request, "api/settings.html", _context(request, error=_(str(exc))))
     return render(request, "api/settings.html", _context(request, new_key=raw, new_key_obj=key))

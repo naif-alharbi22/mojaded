@@ -125,9 +125,12 @@ def test_pagination_bounded(client, key_a, org_a, data_a):
     _, raw = key_a
     body = get(client, "customers", raw, page_size=100000).json()
     assert body["page_size"] == 100 and len(body["results"]) == 100 and body["count"] == 131
-    assert body["next"] and body["previous"] is None
-    p2 = get(client, "customers", raw, page=2, page_size=100).json()
-    assert len(p2["results"]) == 31 and p2["next"] is None
+    assert body["next"] and body["next_cursor"]
+    p2 = get(client, "customers", raw, cursor=body["next_cursor"], page_size=100).json()
+    assert len(p2["results"]) == 31 and p2["next"] is None and p2["next_cursor"] is None
+    seen = [r["id"] for r in body["results"]] + [r["id"] for r in p2["results"]]
+    assert len(set(seen)) == 131
+    assert get(client, "customers", raw, cursor="!!").status_code == 400
     assert get(client, "customers", raw, page_size=0).json()["page_size"] == 1
     assert get(client, "customers", raw, page_size="abc").json()["page_size"] == 25
 
@@ -371,3 +374,100 @@ def test_run_webhooks_endpoint_requires_token(client, monkeypatch, endpoint, hoo
     assert client.get(reverse("run_webhooks")).status_code == 403
     r = client.get(reverse("run_webhooks"), HTTP_AUTHORIZATION="Bearer tok")
     assert r.status_code == 200 and r.json()["attempted"] == 0
+
+
+# ── MOJ-138: scopes, detail endpoints, failed-auth log ──────────────────
+
+def detail(client, name, pk, raw=None):
+    headers = {"HTTP_AUTHORIZATION": f"Bearer {raw}"} if raw else {}
+    return client.get(reverse(f"api:{name}", args=[pk]), **headers)
+
+
+def test_detail_endpoints_and_cross_tenant_404(client, key_a, org_a, org_b, data_a, data_b):
+    _, raw = key_a
+    billing.create_credit_note(data_b[3], reason="x", amount=Decimal("1.00"))
+    billing.record_payment(data_b[3], Decimal("2.00"))
+    billing.create_credit_note(data_a[3], reason="y", amount=Decimal("1.00"))
+    billing.record_payment(data_a[3], Decimal("2.00"))
+    from billing.models import CreditNote, Payment
+    mine = {"customer_detail": data_a[0].pk, "subscription_detail": data_a[2].pk,
+            "invoice_detail": data_a[3].pk, "credit_note_detail": CreditNote.objects.get(
+                invoice=data_a[3]).pk, "payment_detail": Payment.objects.get(invoice=data_a[3]).pk}
+    theirs = {"customer_detail": data_b[0].pk, "subscription_detail": data_b[2].pk,
+              "invoice_detail": data_b[3].pk, "credit_note_detail": CreditNote.objects.get(
+                  invoice=data_b[3]).pk, "payment_detail": Payment.objects.get(invoice=data_b[3]).pk}
+    for name, pk in mine.items():
+        r = detail(client, name, pk, raw)
+        assert r.status_code == 200 and r.json()["id"] == pk, name
+    for name, pk in theirs.items():
+        assert detail(client, name, pk, raw).status_code == 404, name
+    assert detail(client, "invoice_detail", data_a[3].pk).status_code == 401
+
+
+def test_scope_default_read_cannot_write(client, org_a, data_a):
+    key, raw = keys.create_key(org_a, "ro", org_a.owner_user)
+    assert key.scope == "read"
+    r = client.post(reverse("api:usage"), "{}", content_type="application/json",
+                    HTTP_AUTHORIZATION=f"Bearer {raw}")
+    assert r.status_code == 403 and r.json()["error"]["code"] == "insufficient_scope"
+    assert get(client, "usage", raw).status_code == 200
+
+
+def test_write_scope_passes_scope_check_but_never_mutates_invoices(client, org_a, data_a):
+    _, raw = keys.create_key(org_a, "rw", org_a.owner_user, scope="write")
+    r = client.post(reverse("api:usage"), "{}", content_type="application/json",
+                    HTTP_AUTHORIZATION=f"Bearer {raw}")
+    assert r.status_code == 400  # past the scope gate, rejected on content
+    for name in ("invoices", "credit_notes", "payments"):
+        for method in ("post", "put", "patch", "delete"):
+            assert getattr(client, method)(reverse(f"api:{name}"), HTTP_AUTHORIZATION=f"Bearer {raw}").status_code == 405
+    for method in ("post", "put", "patch", "delete"):
+        r = getattr(client, method)(reverse("api:invoice_detail", args=[data_a[3].pk]),
+                                    HTTP_AUTHORIZATION=f"Bearer {raw}")
+        assert r.status_code == 405
+    assert Invoice.objects.count() == 1
+
+
+def test_invalid_scope_rejected(org_a):
+    with pytest.raises(ValueError):
+        keys.create_key(org_a, "x", org_a.owner_user, scope="admin")
+
+
+def test_failed_auth_with_known_prefix_logged_once(client, key_a, org_a, data_a):
+    key, raw = key_a
+    bad = raw[:-3] + "xyz"
+    for _ in range(3):
+        assert get(client, "customers", bad).status_code == 401
+    logs = ActivityLog.objects.filter(entity_type="api_key", action="failed")
+    assert logs.count() == 1  # throttled
+    log = logs.get()
+    assert log.org_id.int == org_a.id and log.entity_id.int == key.pk
+    assert log.metadata["reason"] == "bad_secret" and log.created_at
+    assert raw not in str(log.metadata) and bad not in str(log.metadata)
+    keys.revoke_key(key, org_a.owner_user)
+    assert get(client, "customers", raw).status_code == 401
+    assert ActivityLog.objects.filter(action="failed", metadata__reason="revoked").count() == 1
+
+
+def test_unknown_key_401_no_log(client, data_a):
+    assert get(client, "customers", "mjd_deadbeef_whatever").status_code == 401
+    assert not ActivityLog.objects.filter(action="failed").exists()
+
+
+def test_rate_limit_429(client, key_a, data_a, settings):
+    settings.API_RATE_LIMIT_PER_MINUTE = 2
+    _, raw = key_a
+    assert get(client, "customers", raw).status_code == 200
+    assert get(client, "customers", raw).status_code == 200
+    r = get(client, "customers", raw)
+    assert r.status_code == 429 and r["Retry-After"]
+
+
+def test_ui_creates_scoped_key_and_logs(owner_client, org_a):
+    owner_client.post(reverse("api_key_create"), {"name": "rw", "scope": "write"})
+    key = ApiKey.objects.for_org(org_a).get(name="rw")
+    assert key.scope == "write"
+    assert ActivityLog.objects.filter(entity_type="api_key", action="created",
+                                      metadata__scope="write").exists()
+    owner_client.post(reverse("api_key_create"), {"name": "bad", "scope": "root"})
+    assert not ApiKey.objects.for_org(org_a).filter(name="bad").exists()

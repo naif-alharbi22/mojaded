@@ -187,7 +187,7 @@ def post(client, raw, body, **extra):
 
 def test_api_post_idempotent(client, setup):
     org, sub, item = setup
-    _k, raw = keys.create_key(org, "ci", org.owner_user)
+    _k, raw = keys.create_key(org, "ci", org.owner_user, scope="write")
     body = {"subscription_id": sub.pk, "item_id": item.pk, "quantity": "7",
             "idempotency_key": "abc"}
     r1 = post(client, raw, body)
@@ -208,11 +208,11 @@ def test_api_cross_tenant(client, setup, org_b, data_b):
     org, sub, item = setup
     _c, plan_b, sub_b, _i = data_b
     usage.save_metered_item(plan_b, name="m", unit_price="1")
-    _k, raw_b = keys.create_key(org_b, "b", org_b.owner_user)
+    _k, raw_b = keys.create_key(org_b, "b", org_b.owner_user, scope="write")
     resp = post(client, raw_b, {"subscription_id": sub.pk, "item_id": item.pk,
                                 "quantity": "1", "idempotency_key": "z"})
     assert resp.status_code == 404
-    _k, raw_a = keys.create_key(org, "a", org.owner_user)
+    _k, raw_a = keys.create_key(org, "a", org.owner_user, scope="write")
     post(client, raw_a, {"subscription_id": sub.pk, "item_id": item.pk,
                          "quantity": "1", "idempotency_key": "z2"})
     assert client.get(reverse("api:usage"), HTTP_AUTHORIZATION=f"Bearer {raw_b}").json()["count"] == 0
@@ -222,7 +222,7 @@ def test_api_cross_tenant(client, setup, org_b, data_b):
 
 def test_api_other_endpoints_still_read_only(client, setup):
     org, *_ = setup
-    _k, raw = keys.create_key(org, "a", org.owner_user)
+    _k, raw = keys.create_key(org, "a", org.owner_user, scope="write")
     resp = client.post(reverse("api:invoices"), "{}", content_type="application/json",
                        HTTP_AUTHORIZATION=f"Bearer {raw}")
     assert resp.status_code == 405
@@ -232,7 +232,7 @@ def test_api_invoice_exposes_usage_line(client, setup):
     org, sub, item = setup
     rec(sub, item, "200", "a", aware(2026, 1, 15))
     billing.create_invoice(sub)
-    _k, raw = keys.create_key(org, "a", org.owner_user)
+    _k, raw = keys.create_key(org, "a", org.owner_user, scope="write")
     row = client.get(reverse("api:invoices"), {"subscription_id": sub.pk},
                      HTTP_AUTHORIZATION=f"Bearer {raw}").json()["results"][0]
     usage_lines = [ln for ln in row["lines"] if ln.get("type") == "usage"]

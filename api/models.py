@@ -22,7 +22,11 @@ class ApiKey(models.Model):
     organization = models.ForeignKey(
         "organizations.Organization", on_delete=models.CASCADE, related_name="api_keys"
     )
+    SCOPE_READ, SCOPE_WRITE = "read", "write"
+    SCOPE_CHOICES = [(SCOPE_READ, "Read"), (SCOPE_WRITE, "Read & write")]
+
     name = models.CharField(max_length=100)
+    scope = models.CharField(max_length=10, choices=SCOPE_CHOICES, default=SCOPE_READ)
     prefix = models.CharField(max_length=12, unique=True, editable=False)
     key_hash = models.CharField(max_length=64, editable=False)
     created_by = models.ForeignKey(
@@ -38,6 +42,10 @@ class ApiKey(models.Model):
     @property
     def is_active(self):
         return self.revoked_at is None
+
+    @property
+    def can_write(self):
+        return self.scope == self.SCOPE_WRITE
 
     def __str__(self):
         return f"{self.name} ({self.prefix}…)"
