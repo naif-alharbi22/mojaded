@@ -56,6 +56,9 @@ class Organization(models.Model):
     phone = models.CharField(max_length=30, blank=True)
     email = models.EmailField(blank=True)
     logo_url = models.URLField(max_length=500, blank=True)
+    # Customer-email branding (MOJ-134): sender display name and reply-to.
+    email_brand_name = models.CharField(max_length=100, blank=True)
+    email_reply_to = models.EmailField(blank=True)
 
     require_2fa_for_admins = models.BooleanField(default=False)
 

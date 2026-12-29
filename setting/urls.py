@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import email_views, views
 
 app_name = "setting"
 
@@ -8,6 +8,8 @@ urlpatterns = [
     path("", views.view_settings, name="view_settings"),
 
     path("dunning/", views.dunning_settings, name="dunning_settings"),
+
+    path("email-templates/", email_views.email_templates, name="email_templates"),
 
     path("zatca/<str:step>/", views.zatca_step, name="zatca_step"),
 

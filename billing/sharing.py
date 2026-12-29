@@ -8,13 +8,13 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.core import signing
-from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone, translation
 
 from activity.models import ActivityLog
 from activity.services import ActivityLogService
+from billing import emailing
 from billing.models import CreditNote, Invoice
 
 logger = logging.getLogger(__name__)
@@ -108,10 +108,18 @@ def send_document(document, user, base_url, language=None, ip=None):
         "is_credit_note": kind == KIND_CREDIT_NOTE, "days": link_max_age_days(),
     }
     try:
-        with translation.override(language):
-            subject = render_to_string("emails/shared_document_subject.txt", ctx).strip().replace("\n", " ")
-            body = render_to_string("emails/shared_document.txt", ctx)
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient])
+        custom = emailing.render_custom(document.organization, "credit_note_issued" if ctx["is_credit_note"] else "receipt", language, {
+            "customer_name": customer.name, "invoice_number": invoice.display_number,
+            "credit_note_number": number, "amount": document.amount, "link": ctx["link"],
+            "link_days": ctx["days"]})
+        if custom:
+            subject, body, html_body = custom
+        else:
+            html_body = None
+            with translation.override(language):
+                subject = render_to_string("emails/shared_document_subject.txt", ctx).strip().replace("\n", " ")
+                body = render_to_string("emails/shared_document.txt", ctx)
+        emailing.deliver(document.organization, subject, body, [recipient], html_body)
     except Exception as exc:
         logger.exception("Sending %s failed", number)
         log(ActivityLog.Action.FAILED, error=str(exc)[:500])

@@ -82,7 +82,7 @@ def test_get_not_allowed(owner_client, org_a):
 
 def test_failure_logged(owner_client, org_a):
     inv = _data(org_a, "a")
-    with mock.patch("billing.sharing.send_mail", side_effect=OSError("smtp down")):
+    with mock.patch("billing.emailing.deliver", side_effect=OSError("smtp down")):
         owner_client.post(reverse("billing:send_invoice", args=[inv.id]))
     f = _logs(org_a, "failed").get()
     assert "smtp down" in f.metadata["error"] and f.user == org_a.owner_user

@@ -7,13 +7,13 @@ reminder the subscription moves to ``past_due``. Invoices are never modified.
 import logging
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 
 from activity.models import ActivityLog
 from activity.services import ActivityLogService
+from billing import emailing
 from billing.models import DunningSettings, Invoice, InvoiceReminder
 
 logger = logging.getLogger(__name__)
@@ -80,9 +80,16 @@ def _send(invoice, recipient, offset):
         "days": abs(offset),
         "lang": lang,
     }
+    custom = emailing.render_custom(invoice.organization, "renewal_reminder", lang, {
+        "customer_name": customer.name, "invoice_number": invoice.display_number,
+        "amount": invoice.amount, "due_date": invoice.due_date.strftime("%Y-%m-%d"),
+        "days": abs(offset), "timing": emailing.timing_phrase(lang, offset)})
+    if custom:
+        emailing.deliver(invoice.organization, custom[0], custom[1], [recipient], custom[2])
+        return
     subject = render_to_string("emails/dunning_subject.txt", ctx).strip().replace("\n", " ")
     body = render_to_string("emails/dunning.txt", ctx)
-    send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [recipient])
+    emailing.deliver(invoice.organization, subject, body, [recipient])
 
 
 def _escalate(invoice, today):

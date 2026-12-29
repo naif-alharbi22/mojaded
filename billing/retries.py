@@ -10,7 +10,6 @@ import logging
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -19,7 +18,7 @@ from django.utils.translation import gettext_noop
 
 from activity.models import ActivityLog
 from activity.services import ActivityLogService
-from billing import cards, payments
+from billing import cards, emailing, payments
 from billing.audit import log_invoice
 from billing.models import DunningRetry, DunningSettings, Invoice, PaymentAttempt
 from subscriptions.models import SubscriptionStatus
@@ -98,9 +97,15 @@ def _notify(invoice, retry, attempt, error=""):
     ctx = {"invoice": invoice, "organization": invoice.organization, "customer": customer,
            "lang": lang, "attempt_no": retry.attempt_no, "pay_url": attempt.checkout_url if attempt else "",
            "balance": invoice.balance}
+    custom = emailing.render_custom(invoice.organization, "payment_failed", lang, {
+        "customer_name": customer.name, "invoice_number": invoice.display_number,
+        "balance": invoice.balance, "pay_url": ctx["pay_url"]})
+    if custom:
+        emailing.deliver(invoice.organization, custom[0], custom[1], [email], custom[2])
+        return True
     subject = render_to_string("emails/payment_retry_subject.txt", ctx).strip().replace("\n", " ")
     body = render_to_string("emails/payment_retry.txt", ctx)
-    send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [email])
+    emailing.deliver(invoice.organization, subject, body, [email])
     return True
 
 
