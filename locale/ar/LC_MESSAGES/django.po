@@ -2917,3 +2917,30 @@ msgstr "قراءة فقط"
 
 msgid "Read & write"
 msgstr "قراءة وكتابة"
+
+msgid "REST API (v1) and signed outbound webhooks for your organization."
+msgstr "واجهة REST (v1) وإشعارات Webhook موقّعة لمنشأتك."
+
+msgid "API usage"
+msgstr "استخدام الواجهة البرمجية"
+
+msgid "Send your key as"
+msgstr "أرسل مفتاحك على الشكل"
+
+msgid "Rate limits"
+msgstr "حدود المعدّل"
+
+msgid "Each key has its own limit per minute. Every response carries the headers below. When the limit is exceeded the API answers 429 with a Retry-After header (seconds) and the rejection is recorded in the activity log."
+msgstr "لكل مفتاح حدّه الخاص في الدقيقة، وتحمل كل استجابة الترويسات التالية. عند تجاوز الحد تردّ الواجهة بالرمز 429 مع ترويسة Retry-After (بالثواني) ويُسجَّل الرفض في سجل النشاط."
+
+msgid "Write endpoints (Read & write keys only)"
+msgstr "نقاط الكتابة (لمفاتيح القراءة والكتابة فقط)"
+
+msgid "Read-only keys receive 403. Invoices, credit notes and payments can never be created, edited or deleted through the API. Every write is recorded in the activity log with the key as the actor."
+msgstr "تحصل مفاتيح القراءة فقط على الرمز 403. لا يمكن إنشاء الفواتير والإشعارات الدائنة والمدفوعات أو تعديلها أو حذفها عبر الواجهة. يُسجَّل كل تعديل في سجل النشاط باسم المفتاح كمنفّذ."
+
+msgid "Idempotency"
+msgstr "منع التكرار (Idempotency)"
+
+msgid "Send an Idempotency-Key header (up to 255 characters) on a POST to make retries safe. Repeating the same request returns the stored response (header Idempotency-Replayed: true) and creates nothing new. Reusing the key with a different request returns 409. Only successful responses are stored."
+msgstr "أرسل ترويسة Idempotency-Key (حتى 255 حرفًا) مع طلب POST لجعل إعادة المحاولة آمنة. تكرار الطلب نفسه يعيد الاستجابة المخزّنة (الترويسة Idempotency-Replayed: true) دون إنشاء شيء جديد، أما إعادة استخدام المفتاح مع طلب مختلف فيعيد 409. تُخزَّن الاستجابات الناجحة فقط."

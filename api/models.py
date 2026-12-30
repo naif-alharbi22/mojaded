@@ -51,6 +51,26 @@ class ApiKey(models.Model):
         return f"{self.name} ({self.prefix}…)"
 
 
+class IdempotencyRecord(models.Model):
+    """Stored response of a successful API write, replayed for a repeated
+    ``Idempotency-Key`` (same body) and used to detect key reuse (different body)."""
+    objects = TenantManager()
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="idempotency_records"
+    )
+    api_key = models.ForeignKey(ApiKey, on_delete=models.CASCADE, related_name="idempotency_records")
+    key = models.CharField(max_length=255)
+    request_hash = models.CharField(max_length=64)
+    status_code = models.PositiveSmallIntegerField()
+    response_body = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["organization", "key"], name="uniq_idempotency_key_per_org")]
+
+
 class WebhookEndpoint(models.Model):
     objects = TenantManager()
 

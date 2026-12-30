@@ -6,7 +6,7 @@
   <a href="{% url 'setting:view_settings' %}" class="text-sm text-muted hover:underline focus-visible:underline">{% trans "← Settings" %}</a>
   <div>
     <h1 class="text-xl font-bold">{% trans "API & webhooks" %}</h1>
-    <p class="text-sm text-muted mt-1">{% trans "Read-only REST API (v1) and signed outbound webhooks for your organization." %}</p>
+    <p class="text-sm text-muted mt-1">{% trans "REST API (v1) and signed outbound webhooks for your organization." %}</p>
   </div>
 
   {% if error %}<div role="alert" class="p-3 rounded-lg border border-red-500/30 bg-red-500/5 text-sm text-red-300">{{ error }}</div>{% endif %}
@@ -76,6 +76,26 @@
       </tbody>
     </table>
     </div>
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="api-docs-h">
+    <h2 id="api-docs-h" class="text-lg font-bold">{% trans "API usage" %}</h2>
+    <p class="text-sm text-muted">{% trans "Send your key as" %} <code dir="ltr">Authorization: Bearer &lt;key&gt;</code>.</p>
+    <h3 class="font-semibold">{% trans "Rate limits" %}</h3>
+    <p class="text-sm text-muted">{% trans "Each key has its own limit per minute. Every response carries the headers below. When the limit is exceeded the API answers 429 with a Retry-After header (seconds) and the rejection is recorded in the activity log." %}</p>
+    <ul class="text-sm list-disc ps-5 space-y-1" dir="ltr">
+      <li><code>X-RateLimit-Limit</code></li><li><code>X-RateLimit-Remaining</code></li><li><code>X-RateLimit-Reset</code></li><li><code>Retry-After</code></li>
+    </ul>
+    <h3 class="font-semibold">{% trans "Write endpoints (Read & write keys only)" %}</h3>
+    <p class="text-sm text-muted">{% trans "Read-only keys receive 403. Invoices, credit notes and payments can never be created, edited or deleted through the API. Every write is recorded in the activity log with the key as the actor." %}</p>
+    <ul class="text-sm list-disc ps-5 space-y-1" dir="ltr">
+      <li><code>POST /api/v1/customers/</code></li>
+      <li><code>POST /api/v1/subscriptions/</code> — customer_id, plan_id, start_date</li>
+      <li><code>POST /api/v1/subscriptions/{id}/cancel/</code> — reason (cancels at period end)</li>
+    </ul>
+    <h3 class="font-semibold">{% trans "Idempotency" %}</h3>
+    <p class="text-sm text-muted">{% trans "Send an Idempotency-Key header (up to 255 characters) on a POST to make retries safe. Repeating the same request returns the stored response (header Idempotency-Replayed: true) and creates nothing new. Reusing the key with a different request returns 409. Only successful responses are stored." %}</p>
+    <code dir="ltr" class="block p-3 bg-dark3 rounded border border-g/10 text-sm">Idempotency-Key: 7c1f0e2a-order-1042</code>
   </section>
 
 {% if can_manage_webhooks %}
