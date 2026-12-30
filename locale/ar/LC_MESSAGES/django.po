@@ -3086,3 +3086,122 @@ msgstr ""
 
 msgid "Too many requests. Wait for Retry-After seconds."
 msgstr "طلبات كثيرة جدًا. انتظر عدد الثواني في Retry-After."
+
+msgid "The file is too large (maximum 1 MB)."
+msgstr "الملف كبير جدًا (الحد الأقصى 1 ميغابايت)."
+
+msgid "The file must be UTF-8 encoded CSV."
+msgstr "يجب أن يكون الملف بصيغة CSV بترميز UTF-8."
+
+msgid "The file must have a header row with at least a “name” column."
+msgstr "يجب أن يحتوي الملف على صف عناوين يتضمن عمود «name» على الأقل."
+
+msgid "Too many rows (maximum %(n)d per import)."
+msgstr "عدد الصفوف كبير جدًا (الحد الأقصى %(n)d في كل استيراد)."
+
+msgid "The file has no data rows."
+msgstr "الملف لا يحتوي على صفوف بيانات."
+
+msgid "Name is too long (255 characters maximum)"
+msgstr "الاسم طويل جدًا (255 حرفًا كحد أقصى)"
+
+msgid "Enter a valid email address"
+msgstr "أدخل عنوان بريد إلكتروني صالحًا"
+
+msgid "Phone number is too long (20 characters maximum)"
+msgstr "رقم الجوال طويل جدًا (20 حرفًا كحد أقصى)"
+
+msgid "Language must be ar, en or empty"
+msgstr "يجب أن تكون اللغة ar أو en أو فارغة"
+
+msgid "Duplicate email: a customer with this email already exists"
+msgstr "بريد مكرر: يوجد عميل بهذا البريد الإلكتروني بالفعل"
+
+msgid "Your upload expired. Please upload the file again."
+msgstr "انتهت صلاحية الرفع. يرجى رفع الملف مرة أخرى."
+
+msgid "Choose a CSV file."
+msgstr "اختر ملف CSV."
+
+msgid "Import CSV"
+msgstr "استيراد CSV"
+
+msgid "Import customers"
+msgstr "استيراد العملاء"
+
+msgid "Back to customers"
+msgstr "العودة إلى العملاء"
+
+msgid "%(n)s customers imported."
+msgstr "تم استيراد %(n)s عميل."
+
+msgid "Import summary"
+msgstr "ملخص الاستيراد"
+
+msgid "Preview (nothing has been imported yet)"
+msgstr "معاينة (لم يتم استيراد أي شيء بعد)"
+
+msgid "Result"
+msgstr "النتيجة"
+
+msgid "Rows in file"
+msgstr "الصفوف في الملف"
+
+msgid "Will be imported"
+msgstr "سيتم استيرادها"
+
+msgid "Imported"
+msgstr "تم استيرادها"
+
+msgid "Invalid rows"
+msgstr "صفوف غير صالحة"
+
+msgid "Duplicates (skipped)"
+msgstr "مكررة (تم تخطيها)"
+
+msgid "Rows with problems are skipped; they are never partially saved."
+msgstr "يتم تخطي الصفوف التي بها مشاكل ولا تُحفظ جزئيًا أبدًا."
+
+msgid "Download error report"
+msgstr "تنزيل تقرير الأخطاء"
+
+msgid "Row errors"
+msgstr "أخطاء الصفوف"
+
+msgid "Line"
+msgstr "السطر"
+
+msgid "Field"
+msgstr "الحقل"
+
+msgid "Problem"
+msgstr "المشكلة"
+
+msgid "Import %(n)s customers"
+msgstr "استيراد %(n)s عميل"
+
+msgid ""
+"Upload a UTF-8 CSV with the columns: name (required), email, phone, "
+"vat_number (15 digits starting and ending with 3), language (ar or en)."
+msgstr ""
+"ارفع ملف CSV بترميز UTF-8 بالأعمدة: name (مطلوب)، email، phone، vat_number "
+"(15 رقمًا تبدأ وتنتهي بالرقم 3)، language (ar أو en)."
+
+msgid ""
+"Maximum %(rows)s rows and %(mb)s MB. Customers whose email already exists "
+"are skipped."
+msgstr ""
+"الحد الأقصى %(rows)s صف و%(mb)s ميغابايت. يتم تخطي العملاء الذين بريدهم "
+"الإلكتروني موجود مسبقًا."
+
+msgid "Download template"
+msgstr "تنزيل القالب"
+
+msgid "CSV file"
+msgstr "ملف CSV"
+
+msgid "Preview import"
+msgstr "معاينة الاستيراد"
+
+msgid "Import another file"
+msgstr "استيراد ملف آخر"
