@@ -94,3 +94,18 @@ def authenticate(raw, ip=None):
         ApiKey.objects.filter(pk=key.pk).update(last_used_at=now)
         key.last_used_at = now
     return key
+
+
+def actor(key):
+    """Identify an API key as the actor of an activity-log entry."""
+    return {"type": "api_key", "id": key.pk, "prefix": key.prefix, "name": key.name}
+
+
+def log_rate_limited(key, method, path, limit, ip=None):
+    ActivityLogService.log(
+        org_id=key.organization_id, action=ActivityLog.Action.FAILED,
+        entity_type=ActivityLog.EntityType.API_KEY, entity_id=key.pk, user=None,
+        ip_address=ip if ip and ip != "unknown" else None,
+        metadata={"name": key.name, "prefix": key.prefix, "reason": "rate_limited",
+                  "actor": actor(key), "method": method, "path": path, "limit": limit},
+    )

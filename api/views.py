@@ -1,9 +1,13 @@
 """Read-only REST API v1. Every query is scoped to the API key's organization."""
 import base64
 import functools
+import hashlib
+import json
+import time
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.utils.dateparse import parse_date
 from django.views.decorators.csrf import csrf_exempt
@@ -14,7 +18,8 @@ from customers.models import Customer
 from subscriptions.models import MeteredItem, Subscription, UsageRecord
 from subscriptions import usage as usage_service
 
-from . import keys, serializers
+from . import keys, serializers, writes
+from .models import IdempotencyRecord
 
 DEFAULT_PAGE_SIZE = 25
 MAX_PAGE_SIZE = 100
@@ -27,11 +32,11 @@ def _error(status, code, detail, **headers):
     return response
 
 
-def _rate_limited(key):
-    """Fixed-window counter per key. Returns seconds to wait, or 0 when allowed."""
+def _rate_state(key):
+    """Fixed-window counter per key. Returns (allowed, limit, remaining, reset_seconds)."""
     limit = getattr(settings, "API_RATE_LIMIT_PER_MINUTE", 120)
-    import time
-    window = int(time.time() // 60)
+    now = time.time()
+    window = int(now // 60)
     cache_key = f"api-rate:{key.pk}:{window}"
     cache.add(cache_key, 0, timeout=90)
     try:
@@ -39,7 +44,16 @@ def _rate_limited(key):
     except ValueError:
         cache.set(cache_key, 1, timeout=90)
         count = 1
-    return 0 if count <= limit else 60 - int(time.time() % 60)
+    reset = max(1, 60 - int(now % 60))
+    return count <= limit, limit, max(0, limit - count), reset
+
+
+def _rate_headers(response, state):
+    _, limit, remaining, reset = state
+    response["X-RateLimit-Limit"] = str(limit)
+    response["X-RateLimit-Remaining"] = str(remaining)
+    response["X-RateLimit-Reset"] = str(reset)
+    return response
 
 
 def api_view(view=None, *, write=False):
@@ -57,20 +71,77 @@ def api_view(view=None, *, write=False):
         if key is None:
             return _error(401, "unauthorized", "Missing, invalid or revoked API key",
                           WWW_Authenticate="Bearer")
-        if request.method not in allowed:
-            return _error(405, "method_not_allowed",
-                          "This endpoint only accepts " + ", ".join(allowed) if write
-                          else "This API is read-only", Allow=", ".join(allowed))
         if key.organization.status != "active":
             return _error(403, "organization_inactive", "Organization is not active")
+        state = _rate_state(key)
+        if not state[0]:
+            keys.log_rate_limited(key, request.method, request.path, state[1],
+                                  ip=client_ip(request))
+            return _rate_headers(
+                _error(429, "rate_limited", "Too many requests", Retry_After=str(state[3])), state)
+        if request.method not in allowed:
+            detail = ("This endpoint only accepts " + ", ".join(allowed)) if write \
+                else "This API is read-only"
+            return _rate_headers(_error(405, "method_not_allowed", detail,
+                                        Allow=", ".join(allowed)), state)
         if request.method == "POST" and not key.can_write:
-            return _error(403, "insufficient_scope", "This API key is read-only")
-        wait = _rate_limited(key)
-        if wait:
-            return _error(429, "rate_limited", "Too many requests", Retry_After=str(wait))
+            return _rate_headers(
+                _error(403, "insufficient_scope", "This API key is read-only"), state)
         request.api_key = key
         request.organization = key.organization
-        return view(request, *args, **kwargs)
+        return _rate_headers(view(request, *args, **kwargs), state)
+    return wrapper
+
+
+def _body_json(request):
+    try:
+        data = json.loads(request.body or b"{}")
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def idempotent(view):
+    """Honour ``Idempotency-Key`` on a write endpoint: same key + same request replays
+    the stored response; the same key with a different request is a 409. Only
+    successful (2xx) responses are stored, so a failed attempt can be corrected."""
+    @functools.wraps(view)
+    def wrapper(request, *args, **kwargs):
+        idem = (request.headers.get("Idempotency-Key") or "").strip()
+        if request.method != "POST" or not idem:
+            return view(request, *args, **kwargs)
+        if len(idem) > 255:
+            return _error(400, "invalid_idempotency_key", "Idempotency-Key is too long (max 255)")
+        data = _body_json(request)
+        canonical = json.dumps(data, sort_keys=True) if data is not None else request.body.decode("utf-8", "replace")
+        digest = hashlib.sha256(f"{request.path}\n{canonical}".encode()).hexdigest()
+        org = request.organization
+
+        def replay():
+            rec = IdempotencyRecord.objects.for_org(org).filter(key=idem).first()
+            if rec is None:
+                return None
+            if rec.request_hash != digest:
+                return _error(409, "idempotency_conflict",
+                              "This Idempotency-Key was already used with a different request")
+            response = JsonResponse(rec.response_body, status=rec.status_code)
+            response["Idempotency-Replayed"] = "true"
+            return response
+
+        existing = replay()
+        if existing is not None:
+            return existing
+        try:
+            with transaction.atomic():
+                response = view(request, *args, **kwargs)
+                if 200 <= response.status_code < 300:
+                    IdempotencyRecord.objects.create(
+                        organization=org, api_key=request.api_key, key=idem, request_hash=digest,
+                        status_code=response.status_code,
+                        response_body=json.loads(response.content))
+        except IntegrityError:  # a concurrent request with the same key won the race
+            return replay() or _error(409, "idempotency_conflict", "Request already in progress")
+        return response
     return wrapper
 
 
@@ -150,8 +221,11 @@ def _filter_dates(qs, request, field):
     return qs
 
 
-@api_view
+@api_view(write=True)
+@idempotent
 def customers(request):
+    if request.method == "POST":
+        return writes.create_customer(request, _body_json(request))
     qs = Customer.objects.for_org(request.organization).order_by("-id")
     if request.GET.get("email"):
         qs = qs.filter(email__iexact=request.GET["email"])
@@ -187,8 +261,11 @@ def payment_detail(request, pk):
     return _detail(Payment, request, pk, serializers.payment)
 
 
-@api_view
+@api_view(write=True)
+@idempotent
 def subscriptions(request):
+    if request.method == "POST":
+        return writes.create_subscription(request, _body_json(request))
     qs = (Subscription.objects.for_org(request.organization)
           .select_related("plan", "status").order_by("-id"))
     qs = _filter_int(qs, request, "customer_id", "customer_id")
@@ -245,12 +322,8 @@ def usage(request):
         if request.GET.get("billed") in ("true", "false"):
             qs = qs.filter(invoice__isnull=request.GET["billed"] == "false")
         return _paginate(request, qs, serializers.usage_record)
-    import json
-    try:
-        data = json.loads(request.body or b"{}")
-        if not isinstance(data, dict):
-            raise ValueError
-    except ValueError:
+    data = _body_json(request)
+    if data is None:
         return _error(400, "invalid_json", "Body must be a JSON object")
     key = request.headers.get("Idempotency-Key") or data.get("idempotency_key") or ""
     occurred_at = None
@@ -279,3 +352,12 @@ def usage(request):
     body = serializers.usage_record(rec)
     body["replayed"] = not created
     return JsonResponse(body, status=201 if created else 200)
+
+
+@api_view(write=True)
+@idempotent
+def subscription_cancel(request, pk):
+    """POST: cancel at the end of the current period (never immediately)."""
+    if request.method != "POST":
+        return _error(405, "method_not_allowed", "This endpoint only accepts POST", Allow="POST")
+    return writes.cancel_subscription(request, pk, _body_json(request))
