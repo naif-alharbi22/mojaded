@@ -35,6 +35,18 @@ def api_settings(request):
 
 
 @require_permission("settings.edit")
+def api_docs(request):
+    from .openapi import build_schema
+    endpoints = []
+    for path, ops in build_schema()["paths"].items():
+        for method, op in ops.items():
+            endpoints.append({"method": method.upper(), "path": path,
+                              "scope": op["x-scope"], "summary": op["summary"]})
+    return render(request, "api/docs.html", {"endpoints": endpoints,
+                                             "operation_count": len(endpoints)})
+
+
+@require_permission("settings.edit")
 @require_POST
 def key_create(request):
     try:

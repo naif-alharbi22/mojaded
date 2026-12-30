@@ -1,10 +1,11 @@
 from django.urls import path
 
-from . import views
+from . import openapi_views, views
 
 app_name = "api"
 
 urlpatterns = [
+    path("openapi.json", openapi_views.openapi_json, name="openapi"),
     path("customers/", views.customers, name="customers"),
     path("customers/<int:pk>/", views.customer_detail, name="customer_detail"),
     path("subscriptions/", views.subscriptions, name="subscriptions"),

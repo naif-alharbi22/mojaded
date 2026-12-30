@@ -2930,17 +2930,159 @@ msgstr "أرسل مفتاحك على الشكل"
 msgid "Rate limits"
 msgstr "حدود المعدّل"
 
-msgid "Each key has its own limit per minute. Every response carries the headers below. When the limit is exceeded the API answers 429 with a Retry-After header (seconds) and the rejection is recorded in the activity log."
-msgstr "لكل مفتاح حدّه الخاص في الدقيقة، وتحمل كل استجابة الترويسات التالية. عند تجاوز الحد تردّ الواجهة بالرمز 429 مع ترويسة Retry-After (بالثواني) ويُسجَّل الرفض في سجل النشاط."
+msgid ""
+"Each key has its own limit per minute. Every response carries the headers "
+"below. When the limit is exceeded the API answers 429 with a Retry-After "
+"header (seconds) and the rejection is recorded in the activity log."
+msgstr ""
+"لكل مفتاح حدّه الخاص في الدقيقة، وتحمل كل استجابة الترويسات التالية. عند "
+"تجاوز الحد تردّ الواجهة بالرمز 429 مع ترويسة Retry-After (بالثواني) ويُسجَّل"
+" الرفض في سجل النشاط."
 
 msgid "Write endpoints (Read & write keys only)"
 msgstr "نقاط الكتابة (لمفاتيح القراءة والكتابة فقط)"
 
-msgid "Read-only keys receive 403. Invoices, credit notes and payments can never be created, edited or deleted through the API. Every write is recorded in the activity log with the key as the actor."
-msgstr "تحصل مفاتيح القراءة فقط على الرمز 403. لا يمكن إنشاء الفواتير والإشعارات الدائنة والمدفوعات أو تعديلها أو حذفها عبر الواجهة. يُسجَّل كل تعديل في سجل النشاط باسم المفتاح كمنفّذ."
+msgid ""
+"Read-only keys receive 403. Invoices, credit notes and payments can never be"
+" created, edited or deleted through the API. Every write is recorded in the "
+"activity log with the key as the actor."
+msgstr ""
+"تحصل مفاتيح القراءة فقط على الرمز 403. لا يمكن إنشاء الفواتير والإشعارات "
+"الدائنة والمدفوعات أو تعديلها أو حذفها عبر الواجهة. يُسجَّل كل تعديل في سجل "
+"النشاط باسم المفتاح كمنفّذ."
 
 msgid "Idempotency"
 msgstr "منع التكرار (Idempotency)"
 
-msgid "Send an Idempotency-Key header (up to 255 characters) on a POST to make retries safe. Repeating the same request returns the stored response (header Idempotency-Replayed: true) and creates nothing new. Reusing the key with a different request returns 409. Only successful responses are stored."
-msgstr "أرسل ترويسة Idempotency-Key (حتى 255 حرفًا) مع طلب POST لجعل إعادة المحاولة آمنة. تكرار الطلب نفسه يعيد الاستجابة المخزّنة (الترويسة Idempotency-Replayed: true) دون إنشاء شيء جديد، أما إعادة استخدام المفتاح مع طلب مختلف فيعيد 409. تُخزَّن الاستجابات الناجحة فقط."
+msgid ""
+"Send an Idempotency-Key header (up to 255 characters) on a POST to make "
+"retries safe. Repeating the same request returns the stored response (header"
+" Idempotency-Replayed: true) and creates nothing new. Reusing the key with a"
+" different request returns 409. Only successful responses are stored."
+msgstr ""
+"أرسل ترويسة Idempotency-Key (حتى 255 حرفًا) مع طلب POST لجعل إعادة المحاولة "
+"آمنة. تكرار الطلب نفسه يعيد الاستجابة المخزّنة (الترويسة Idempotency-"
+"Replayed: true) دون إنشاء شيء جديد، أما إعادة استخدام المفتاح مع طلب مختلف "
+"فيعيد 409. تُخزَّن الاستجابات الناجحة فقط."
+
+msgid "API documentation"
+msgstr "توثيق الواجهة البرمجية"
+
+msgid "← API & webhooks"
+msgstr "← الواجهة البرمجية وWebhooks"
+
+msgid ""
+"Reference for REST API v1. The machine-readable OpenAPI 3 schema contains no"
+" organization data:"
+msgstr ""
+"مرجع واجهة REST الإصدار 1. مخطط OpenAPI 3 المقروء آليًا لا يحتوي على أي "
+"بيانات للمنشأة:"
+
+msgid "Authentication"
+msgstr "المصادقة"
+
+msgid ""
+"Create a key under API & webhooks and send it as a bearer token. Keys belong"
+" to one organization and can only see its data."
+msgstr ""
+"أنشئ مفتاحًا من صفحة الواجهة البرمجية وWebhooks وأرسله كرمز Bearer. كل مفتاح"
+" يتبع منشأة واحدة ولا يرى سوى بياناتها."
+
+msgid "Scopes"
+msgstr "النطاقات"
+
+msgid "Methods"
+msgstr "الطرق"
+
+msgid "Read access to every endpoint."
+msgstr "وصول للقراءة إلى جميع نقاط النهاية."
+
+msgid ""
+"Read access plus the write endpoints. Invoices, credit notes and payments "
+"can never be changed through the API."
+msgstr ""
+"وصول للقراءة بالإضافة إلى نقاط الكتابة. لا يمكن أبدًا تعديل الفواتير "
+"والإشعارات الدائنة والمدفوعات عبر الواجهة."
+
+msgid "Endpoints"
+msgstr "نقاط النهاية"
+
+msgid "Method and path"
+msgstr "الطريقة والمسار"
+
+msgid ""
+"Request and response fields of each endpoint are listed in the OpenAPI "
+"schema."
+msgstr "حقول الطلب والاستجابة لكل نقطة نهاية مذكورة في مخطط OpenAPI."
+
+msgid "Examples"
+msgstr "أمثلة"
+
+msgid "List with cursor pagination"
+msgstr "قائمة مع ترقيم بالمؤشر"
+
+msgid ""
+"Lists return count, results and next_cursor. Pass next_cursor as the cursor "
+"parameter to get the next page (page_size up to 100)."
+msgstr ""
+"تعيد القوائم count وresults وnext_cursor. مرّر next_cursor في المعامل cursor"
+" للحصول على الصفحة التالية (page_size حتى 100)."
+
+msgid "Create a customer (write scope)"
+msgstr "إنشاء عميل (نطاق الكتابة)"
+
+msgid ""
+"Each key has its own limit per minute. Every response carries these headers;"
+" when the limit is exceeded the API answers 429 with Retry-After."
+msgstr ""
+"لكل مفتاح حد خاص في الدقيقة. تحمل كل استجابة هذه الترويسات، وعند تجاوز الحد "
+"تعيد الواجهة 429 مع Retry-After."
+
+msgid "Header"
+msgstr "الترويسة"
+
+msgid "Meaning"
+msgstr "المعنى"
+
+msgid "Requests allowed per minute."
+msgstr "عدد الطلبات المسموح بها في الدقيقة."
+
+msgid "Requests left in the current window."
+msgstr "الطلبات المتبقية في النافذة الحالية."
+
+msgid "Seconds until the window resets."
+msgstr "الثواني حتى إعادة ضبط النافذة."
+
+msgid "Seconds to wait after a 429 response."
+msgstr "الثواني الواجب انتظارها بعد استجابة 429."
+
+msgid "Errors"
+msgstr "الأخطاء"
+
+msgid "Errors use one format:"
+msgstr "تستخدم الأخطاء صيغة واحدة:"
+
+msgid "The request is malformed or a field is invalid."
+msgstr "الطلب مشوّه أو أن أحد الحقول غير صالح."
+
+msgid "The API key is missing, invalid or revoked."
+msgstr "مفتاح الواجهة مفقود أو غير صالح أو ملغى."
+
+msgid "A read-only key attempted a write, or the organization is not active."
+msgstr "مفتاح للقراءة فقط حاول الكتابة، أو أن المنشأة غير نشطة."
+
+msgid "The resource does not exist in your organization."
+msgstr "المورد غير موجود في منشأتك."
+
+msgid "The method is not supported on this endpoint."
+msgstr "الطريقة غير مدعومة في نقطة النهاية هذه."
+
+msgid ""
+"The idempotency key was reused with a different request, or the resource "
+"state does not allow this action."
+msgstr ""
+"أُعيد استخدام مفتاح منع التكرار مع طلب مختلف، أو أن حالة المورد لا تسمح بهذا"
+" الإجراء."
+
+msgid "Too many requests. Wait for Retry-After seconds."
+msgstr "طلبات كثيرة جدًا. انتظر عدد الثواني في Retry-After."

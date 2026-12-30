@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "API documentation" %}{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <a href="{% url 'api_settings' %}" class="text-sm text-muted hover:underline focus-visible:underline">{% trans "← API & webhooks" %}</a>
+  <div>
+    <h1 class="text-xl font-bold">{% trans "API documentation" %}</h1>
+    <p class="text-sm text-muted mt-1">{% trans "Reference for REST API v1. The machine-readable OpenAPI 3 schema contains no organization data:" %} <a href="{% url 'api:openapi' %}" dir="ltr" class="text-g underline">/api/v1/openapi.json</a></p>
+  </div>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="d-auth">
+    <h2 id="d-auth" class="text-lg font-bold">{% trans "Authentication" %}</h2>
+    <p class="text-sm text-muted">{% trans "Create a key under API & webhooks and send it as a bearer token. Keys belong to one organization and can only see its data." %}</p>
+    <pre dir="ltr" class="p-3 bg-dark3 rounded border border-g/10 text-sm overflow-x-auto text-start">curl https://YOUR-HOST/api/v1/customers/ \
+  -H "Authorization: Bearer YOUR_API_KEY"</pre>
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="d-scopes">
+    <h2 id="d-scopes" class="text-lg font-bold">{% trans "Scopes" %}</h2>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><caption class="sr-only">{% trans "Scopes" %}</caption>
+      <thead><tr class="text-muted"><th scope="col" class="text-start p-2">{% trans "Scope" %}</th><th scope="col" class="text-start p-2">{% trans "Methods" %}</th><th scope="col" class="text-start p-2">{% trans "Description" %}</th></tr></thead>
+      <tbody>
+        <tr class="border-t border-g/10"><td class="p-2"><code dir="ltr">read</code></td><td class="p-2" dir="ltr"><code>GET</code></td><td class="p-2">{% trans "Read access to every endpoint." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2"><code dir="ltr">write</code></td><td class="p-2" dir="ltr"><code>GET, POST</code></td><td class="p-2">{% trans "Read access plus the write endpoints. Invoices, credit notes and payments can never be changed through the API." %}</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="d-endpoints">
+    <h2 id="d-endpoints" class="text-lg font-bold">{% trans "Endpoints" %}</h2>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><caption class="sr-only">{% trans "Endpoints" %}</caption>
+      <thead><tr class="text-muted"><th scope="col" class="text-start p-2">{% trans "Method and path" %}</th><th scope="col" class="text-start p-2">{% trans "Scope" %}</th></tr></thead>
+      <tbody>
+      {% for e in endpoints %}
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr"><code>{{ e.method }} {{ e.path }}</code></td><td class="p-2"><code dir="ltr">{{ e.scope }}</code></td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    <p class="text-sm text-muted">{% trans "Request and response fields of each endpoint are listed in the OpenAPI schema." %}</p>
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="d-examples">
+    <h2 id="d-examples" class="text-lg font-bold">{% trans "Examples" %}</h2>
+    <h3 class="font-semibold">{% trans "List with cursor pagination" %}</h3>
+    <p class="text-sm text-muted">{% trans "Lists return count, results and next_cursor. Pass next_cursor as the cursor parameter to get the next page (page_size up to 100)." %}</p>
+    <pre dir="ltr" class="p-3 bg-dark3 rounded border border-g/10 text-sm overflow-x-auto text-start">curl "https://YOUR-HOST/api/v1/invoices/?status=paid&amp;page_size=50" \
+  -H "Authorization: Bearer YOUR_API_KEY"</pre>
+    <h3 class="font-semibold">{% trans "Create a customer (write scope)" %}</h3>
+    <pre dir="ltr" class="p-3 bg-dark3 rounded border border-g/10 text-sm overflow-x-auto text-start">curl -X POST https://YOUR-HOST/api/v1/customers/ \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 7c1f0e2a-order-1042" \
+  -d '{"name": "Acme Co", "email": "billing@example.com"}'</pre>
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="d-rate">
+    <h2 id="d-rate" class="text-lg font-bold">{% trans "Rate limits" %}</h2>
+    <p class="text-sm text-muted">{% trans "Each key has its own limit per minute. Every response carries these headers; when the limit is exceeded the API answers 429 with Retry-After." %}</p>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><caption class="sr-only">{% trans "Rate limits" %}</caption>
+      <thead><tr class="text-muted"><th scope="col" class="text-start p-2">{% trans "Header" %}</th><th scope="col" class="text-start p-2">{% trans "Meaning" %}</th></tr></thead>
+      <tbody>
+        <tr class="border-t border-g/10"><td class="p-2"><code dir="ltr">X-RateLimit-Limit</code></td><td class="p-2">{% trans "Requests allowed per minute." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2"><code dir="ltr">X-RateLimit-Remaining</code></td><td class="p-2">{% trans "Requests left in the current window." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2"><code dir="ltr">X-RateLimit-Reset</code></td><td class="p-2">{% trans "Seconds until the window resets." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2"><code dir="ltr">Retry-After</code></td><td class="p-2">{% trans "Seconds to wait after a 429 response." %}</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="d-idem">
+    <h2 id="d-idem" class="text-lg font-bold">{% trans "Idempotency" %}</h2>
+    <p class="text-sm text-muted">{% trans "Send an Idempotency-Key header (up to 255 characters) on a POST to make retries safe. Repeating the same request returns the stored response with the header Idempotency-Replayed: true and creates nothing new. Reusing the key with a different request returns 409. Only successful responses are stored." %}</p>
+  </section>
+
+  <section class="bg-dark2 border border-g/10 rounded-2xl p-6 space-y-3" aria-labelledby="d-errors">
+    <h2 id="d-errors" class="text-lg font-bold">{% trans "Errors" %}</h2>
+    <p class="text-sm text-muted">{% trans "Errors use one format:" %}</p>
+    <pre dir="ltr" class="p-3 bg-dark3 rounded border border-g/10 text-sm overflow-x-auto text-start">{"error": {"code": "not_found", "detail": "Not found"}}</pre>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><caption class="sr-only">{% trans "Errors" %}</caption>
+      <thead><tr class="text-muted"><th scope="col" class="text-start p-2">HTTP</th><th scope="col" class="text-start p-2">{% trans "Code" %}</th><th scope="col" class="text-start p-2">{% trans "Meaning" %}</th></tr></thead>
+      <tbody>
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr">400</td><td class="p-2"><code dir="ltr">invalid_json, validation_error, invalid_request, invalid_cursor</code></td><td class="p-2">{% trans "The request is malformed or a field is invalid." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr">401</td><td class="p-2"><code dir="ltr">unauthorized</code></td><td class="p-2">{% trans "The API key is missing, invalid or revoked." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr">403</td><td class="p-2"><code dir="ltr">insufficient_scope, organization_inactive</code></td><td class="p-2">{% trans "A read-only key attempted a write, or the organization is not active." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr">404</td><td class="p-2"><code dir="ltr">not_found</code></td><td class="p-2">{% trans "The resource does not exist in your organization." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr">405</td><td class="p-2"><code dir="ltr">method_not_allowed</code></td><td class="p-2">{% trans "The method is not supported on this endpoint." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr">409</td><td class="p-2"><code dir="ltr">idempotency_conflict, invalid_state</code></td><td class="p-2">{% trans "The idempotency key was reused with a different request, or the resource state does not allow this action." %}</td></tr>
+        <tr class="border-t border-g/10"><td class="p-2" dir="ltr">429</td><td class="p-2"><code dir="ltr">rate_limited</code></td><td class="p-2">{% trans "Too many requests. Wait for Retry-After seconds." %}</td></tr>
+      </tbody></table></div>
+  </section>
+</div>
+{% endblock %}
