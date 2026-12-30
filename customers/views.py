@@ -8,7 +8,7 @@ from django.views.decorators.http import require_http_methods
 from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from customers.forms import CustomerForm
-from customers import privacy
+from customers import importer, privacy
 from customers.models import Customer
 
 
@@ -111,3 +111,80 @@ def anonymise_customer_data(request, customer_id):
         return toast_response(_(str(exc)), type="error", close_modal=False)
     return toast_response(_("Customer anonymised. Issued invoices and credit notes were kept."),
                           type="success")
+
+
+# ── Bulk CSV import (MOJ-143): owner/admin only ───────────────────────────────
+IMPORT_SESSION_KEY = "customer_import"
+PREVIEW_ERRORS = 50
+
+
+def _import_denied(request):
+    if not privacy.can_manage_privacy(request.user):
+        return HttpResponse(status=403)
+    return None
+
+
+def _import_ctx(request, **extra):
+    return {"max_rows": importer.MAX_ROWS, "max_mb": importer.MAX_BYTES // (1024 * 1024), **extra}
+
+
+def import_customers(request):
+    denied = _import_denied(request)
+    if denied:
+        return denied
+    org = request.organization
+    if request.method != "POST":
+        request.session.pop(IMPORT_SESSION_KEY, None)
+        return render(request, "customers/import.html", _import_ctx(request))
+
+    action = request.POST.get("action")
+    if action == "confirm":
+        stored = request.session.pop(IMPORT_SESSION_KEY, None)
+        if not stored:
+            return render(request, "customers/import.html",
+                          _import_ctx(request, error=_("Your upload expired. Please upload the file again.")))
+        raw = stored["text"].encode("utf-8")
+        plan = importer.apply_plan(org, raw, user=request.user,
+                                   ip=request.META.get("REMOTE_ADDR"), filename=stored["filename"])
+        request.session[IMPORT_SESSION_KEY + "_errors"] = importer.error_report_csv(plan) if plan.errors else ""
+        return render(request, "customers/import.html", _import_ctx(
+            request, done=True, plan=plan, counts=plan.counts, has_errors=bool(plan.errors),
+            errors=plan.errors[:PREVIEW_ERRORS]))
+
+    upload = request.FILES.get("file")
+    if upload is None:
+        return render(request, "customers/import.html", _import_ctx(request, error=_("Choose a CSV file.")))
+    if upload.size > importer.MAX_BYTES:
+        return render(request, "customers/import.html",
+                      _import_ctx(request, error=_("The file is too large (maximum 1 MB).")))
+    raw = upload.read()
+    try:
+        plan = importer.build_plan(org, raw)
+    except importer.ImportFileError as exc:
+        return render(request, "customers/import.html", _import_ctx(request, error=str(exc)))
+    request.session[IMPORT_SESSION_KEY] = {"text": raw.decode("utf-8-sig"), "filename": upload.name}
+    request.session[IMPORT_SESSION_KEY + "_errors"] = importer.error_report_csv(plan) if plan.errors else ""
+    return render(request, "customers/import.html", _import_ctx(
+        request, preview=True, plan=plan, counts=plan.counts, has_errors=bool(plan.errors),
+        errors=plan.errors[:PREVIEW_ERRORS], filename=upload.name))
+
+
+def import_error_report(request):
+    denied = _import_denied(request)
+    if denied:
+        return denied
+    body = request.session.get(IMPORT_SESSION_KEY + "_errors")
+    if not body:
+        return HttpResponse(status=404)
+    response = HttpResponse(body, content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="customer-import-errors.csv"'
+    return response
+
+
+def import_template(request):
+    denied = _import_denied(request)
+    if denied:
+        return denied
+    response = HttpResponse(importer.template_csv(), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="customers-template.csv"'
+    return response
