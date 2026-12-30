@@ -7,6 +7,7 @@
   <div>
     <h1 class="text-xl font-bold">{% trans "API & webhooks" %}</h1>
     <p class="text-sm text-muted mt-1">{% trans "REST API (v1) and signed outbound webhooks for your organization." %}</p>
+    <p class="text-sm mt-2"><a href="{% url 'api_docs' %}" class="text-g underline focus-visible:outline focus-visible:outline-2">{% trans "API documentation" %}</a> · <a href="{% url 'api:openapi' %}" dir="ltr" class="text-g underline focus-visible:outline focus-visible:outline-2">openapi.json</a></p>
   </div>
 
   {% if error %}<div role="alert" class="p-3 rounded-lg border border-red-500/30 bg-red-500/5 text-sm text-red-300">{{ error }}</div>{% endif %}

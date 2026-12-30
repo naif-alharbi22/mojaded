@@ -46,6 +46,7 @@ urlpatterns = [
     path("internal/run-renewals/", run_renewals_endpoint, name="run_renewals"),
     path("api/v1/", include("api.urls")),
     path("settings/api/", api_manage.api_settings, name="api_settings"),
+    path("settings/api/docs/", api_manage.api_docs, name="api_docs"),
     path("settings/api/keys/new/", api_manage.key_create, name="api_key_create"),
     path("settings/api/keys/<int:key_id>/revoke/", api_manage.key_revoke, name="api_key_revoke"),
     path("settings/api/webhooks/new/", api_manage.endpoint_create, name="api_webhook_create"),
