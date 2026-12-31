@@ -1,10 +1,14 @@
 from django.urls import path
-from . import views
+from . import views, import_views
 app_name = "subscriptions"
 
 urlpatterns = [
     path("account-inactive/", views.account_inactive, name="account_inactive"),
     path("" , views.subscriptions, name="subscriptions"),
+    path("import/", import_views.import_subscriptions, name="import"),
+    path("import/errors.csv", import_views.import_error_report, name="import_errors"),
+    path("import/template.csv", import_views.import_template, name="import_template"),
+    path("export/<str:kind>.csv", import_views.export_data, name="export"),
     path("new-subscriptions/", views.new_subscriptions, name="new_subscriptions"),
     path("edit-subscription/<int:subscription_id>/", views.edit_subscription, name="edit_subscription"),
     path("cancel-subscription/<int:subscription_id>/", views.cancel_subscription_view, name="cancel_subscription"),
