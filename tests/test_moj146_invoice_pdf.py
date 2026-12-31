@@ -47,7 +47,7 @@ def test_invoice_pdf_matches_stored_totals_and_logs(owner_client, org_a, drawn):
     assert r.status_code == 200 and r["Content-Type"] == "application/pdf"
     assert r.content.startswith(b"%PDF") and inv.display_number in r["Content-Disposition"]
     joined = "|".join(drawn)
-    assert f"{inv.amount:,.2f}" in drawn and f"{inv.tax_amount:,.2f}" in drawn
+    assert f"{inv.amount:,.2f} SAR" in drawn and f"{inv.tax_amount:,.2f}" in drawn
     assert f"{inv.subtotal:,.2f}" in drawn and inv.display_number in joined
     assert "300000000000003" in joined
     inv.refresh_from_db()
@@ -70,7 +70,7 @@ def test_credit_note_pdf_references_original_invoice(owner_client, org_a, drawn)
     r = owner_client.get(reverse("billing:credit_note_pdf", args=[note.id]))
     assert r.status_code == 200 and r.content.startswith(b"%PDF")
     assert any(inv.display_number in s for s in drawn) and note.display_number in drawn
-    assert f"{note.amount:,.2f}" in drawn and f"{note.tax_amount:,.2f}" in drawn
+    assert f"{note.amount:,.2f} SAR" in drawn and f"{note.tax_amount:,.2f}" in drawn
     assert ActivityLog.objects.filter(
         org_id=org_a.id, action="exported", entity_type="credit_note", entity_id=note.id).exists()
 
@@ -103,3 +103,13 @@ def test_portal_signed_link_download_and_isolation(client, org_a, org_b):
     invb = _vat_invoice(org_b)
     assert client.get(reverse("billing:portal_invoice_pdf", args=[t, invb.pk])).status_code == 404
     assert ActivityLog.objects.filter(org_id=org_a.id, action="exported", entity_id=inv.pk).exists()
+
+
+def test_pdf_shows_currency(owner_client, org_a, drawn, settings):
+    settings.PAYMENTS_CURRENCY = "SAR"
+    inv = _vat_invoice(org_a)
+    r = owner_client.get(reverse("billing:invoice_pdf", args=[inv.id]))
+    assert r.status_code == 200
+    assert f"{inv.amount:,.2f} SAR" in drawn
+    assert "Amount (SAR)" in drawn
+

@@ -15,6 +15,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
+from django.conf import settings
+
 from billing.services import zatca_qr_payload
 
 FONT_DIR = Path(__file__).resolve().parent / "fonts"
@@ -76,6 +78,14 @@ def text(c, x, y, value, *, size=9, bold=False, align="left"):
         x += pdfmetrics.stringWidth(t, f, size)
 
 
+def labelled_right(c, x, y, label, value, *, size=9):
+    """Right-aligned ``label: value`` where the value is shaped on its own, so digits and
+    dates keep their LTR order inside an RTL line."""
+    lab = f"{label}:"
+    text(c, x, y, lab, size=size, align="right")
+    text(c, x - _width(shape(lab), size, False) - 4, y, value, size=size, align="right")
+
+
 def _money(v):
     return f"{v:,.2f}"
 
@@ -105,11 +115,11 @@ def _render(*, title_ar, title_en, number, org, meta, customer_lines, rows, tota
         text(c, R, y, org.seller_name_ar, size=14, bold=True, align="right")
     y -= 16
     text(c, L, y, f"VAT No.: {org.vat_number or '-'}", size=9)
-    text(c, R, y, f"الرقم الضريبي: {org.vat_number or '-'}", size=9, align="right")
+    labelled_right(c, R, y, "الرقم الضريبي", org.vat_number or "-")
     if org.commercial_registration:
         y -= 12
         text(c, L, y, f"CR No.: {org.commercial_registration}")
-        text(c, R, y, f"السجل التجاري: {org.commercial_registration}", align="right")
+        labelled_right(c, R, y, "السجل التجاري", org.commercial_registration)
     if org.address:
         y -= 12
         text(c, L, y, org.address)
@@ -123,19 +133,20 @@ def _render(*, title_ar, title_en, number, org, meta, customer_lines, rows, tota
     y -= 18
     for en, ar, val in meta + customer_lines:
         text(c, L, y, f"{en}: {val}")
-        text(c, R, y, f"{ar}: {val}", align="right")
+        labelled_right(c, R, y, ar, val)
         y -= 13
     if note:
         text(c, L, y, f"Reason: {note}")
-        text(c, R, y, f"السبب: {note}", align="right")
+        labelled_right(c, R, y, "السبب", note)
         y -= 13
     y -= 8
     c.setFillColorRGB(.93, .93, .93)
     c.rect(L, y - 4, R - L, 16, stroke=0, fill=1)
     c.setFillColorRGB(0, 0, 0)
     text(c, L + 4, y, "Description", bold=True)
-    text(c, R - 4, y, "Amount", bold=True, align="right")
-    text(c, (L + R) / 2, y, "الوصف / المبلغ", bold=True, align="center")
+    cur = settings.PAYMENTS_CURRENCY
+    text(c, R - 4, y, f"Amount ({cur})", bold=True, align="right")
+    text(c, (L + R) / 2, y, f"الوصف / المبلغ ({cur})", bold=True, align="center")
     y -= 18
     for desc, amount in rows:
         text(c, L + 4, y, desc)
@@ -144,9 +155,9 @@ def _render(*, title_ar, title_en, number, org, meta, customer_lines, rows, tota
     c.line(L, y + 6, R, y + 6)
     y -= 12
     for en, ar, val, bold in totals:
-        text(c, R - 190, y, en, bold=bold)
-        text(c, R - 100, y, ar, bold=bold, align="right")
-        text(c, R - 4, y, val, bold=bold, align="right")
+        text(c, R - 330, y, en, bold=bold)
+        text(c, R - 90, y, ar, bold=bold, align="right")
+        text(c, R - 4, y, f"{val} {cur}" if en == "Total" else val, bold=bold, align="right")
         y -= 14
     _qr(c, qr_payload, L, 40, 110)
     c.showPage()
