@@ -17,6 +17,8 @@ from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
 from billing.forms import CreditNoteForm, InvoiceForm, PaymentForm
 from billing.models import CreditNote, Invoice, Payment, Refund
+from billing import pdf
+from billing.audit import log_invoice
 from billing.renewals import run_renewals
 from billing.sharing import ShareError, resolve_token, send_document, KIND_INVOICE
 from billing.services import (
@@ -429,6 +431,59 @@ def credit_note_xml(request, note_id):
     return _xml_response(note, note.display_number)
 
 
+def _pdf_response(data, number):
+    resp = HttpResponse(data, content_type="application/pdf")
+    resp["Content-Disposition"] = f'attachment; filename="{number}.pdf"'
+    resp["Cache-Control"] = "private, no-store"
+    return resp
+
+
+@require_permission("billing.view")
+def invoice_pdf_view(request, invoice_id):
+    invoice = get_object_or_404(
+        Invoice.objects.for_org(request.organization).select_related(
+            "organization", "subscription", "subscription__customer", "subscription__plan"),
+        id=invoice_id,
+    )
+    log_invoice(invoice, ActivityLog.Action.EXPORTED, request.user, format="pdf")
+    return _pdf_response(pdf.invoice_pdf(invoice), invoice.display_number)
+
+
+@require_permission("billing.view")
+def credit_note_pdf_view(request, note_id):
+    note = get_object_or_404(
+        CreditNote.objects.filter(organization=request.organization).select_related(
+            "organization", "invoice", "invoice__subscription", "invoice__subscription__customer"),
+        id=note_id,
+    )
+    log_credit_note_pdf(note, request.user)
+    return _pdf_response(pdf.credit_note_pdf(note), note.display_number)
+
+
+@require_http_methods(["GET"])
+def portal_invoice_pdf(request, token, invoice_id):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    doc = get_object_or_404(
+        Invoice.objects.filter(organization_id=customer.organization_id, subscription__customer=customer)
+        .select_related("organization", "subscription__customer", "subscription__plan"), pk=invoice_id)
+    log_invoice(doc, ActivityLog.Action.EXPORTED, None, format="pdf", via="portal")
+    return _pdf_response(pdf.invoice_pdf(doc), doc.display_number)
+
+
+@require_http_methods(["GET"])
+def portal_credit_note_pdf(request, token, note_id):
+    customer, ip, limited = _portal_guard(request, token)
+    if limited:
+        return limited
+    note = get_object_or_404(
+        CreditNote.objects.filter(organization_id=customer.organization_id, invoice__subscription__customer=customer)
+        .select_related("organization", "invoice__subscription__customer"), pk=note_id)
+    log_credit_note_pdf(note, None, via="portal")
+    return _pdf_response(pdf.credit_note_pdf(note), note.display_number)
+
+
 @require_http_methods(["POST"])
 def shared_pay(request, token):
     """Public "Pay now": start a hosted checkout for the invoice the signed link names."""
@@ -580,7 +635,7 @@ def portal_invoice(request, token, invoice_id):
         "pay_error": request.GET.get("pay") == "error",
         "pay_currency": settings.PAYMENTS_CURRENCY,
         "pay_confirming": request.GET.get("pay") == "return" and doc.status != "paid",
-        "back_url": reverse("billing:portal_home", args=[token])}))
+        "back_url": reverse("billing:portal_home", args=[token]), "portal_token": token}))
 
 
 @require_http_methods(["GET"])
@@ -595,7 +650,7 @@ def portal_credit_note(request, token, note_id):
     return _portal_response(render(request, "billing/credit_note_print.html", {
         "note": note, "invoice": note.invoice, "org": note.organization,
         "type_code": ZATCA_CREDIT_NOTE_TYPE_CODE, "qr_svg": zatca_qr_svg(note),
-        "back_url": reverse("billing:portal_home", args=[token])}))
+        "back_url": reverse("billing:portal_home", args=[token]), "portal_token": token}))
 
 
 @require_http_methods(["POST"])
@@ -768,3 +823,11 @@ def share_link_view(request, invoice_id):
         metadata={"document_number": invoice.display_number, "channel": "link"},
     )
     return JsonResponse({"url": url, "days": link_max_age_days()})
+
+
+def log_credit_note_pdf(note, user, **extra):
+    ActivityLogService.log(
+        org_id=note.organization_id, action=ActivityLog.Action.EXPORTED,
+        entity_type=ActivityLog.EntityType.CREDIT_NOTE, entity_id=note.pk, user=user,
+        metadata={"credit_note_number": note.display_number,
+                  "invoice_number": note.invoice.display_number, "format": "pdf", **extra})

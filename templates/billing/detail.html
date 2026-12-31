@@ -17,7 +17,8 @@
         </h1>
     </div>
     <div class="flex flex-wrap items-center gap-2" id="invoice-actions">
-        <a class="btn btn-sm btn-outline" target="_blank" href="{% url 'billing:invoice_print' invoice.id %}"><i data-lucide="printer" class="w-4 h-4"></i>{% trans "Print / PDF" %}</a>
+        <a class="btn btn-sm btn-outline" target="_blank" href="{% url 'billing:invoice_print' invoice.id %}"><i data-lucide="printer" class="w-4 h-4"></i>{% trans "Print" %}</a>
+        <a class="btn btn-sm btn-outline" href="{% url 'billing:invoice_pdf' invoice.id %}"><i data-lucide="file-down" class="w-4 h-4"></i>{% trans "Download PDF" %}</a>
         <a class="btn btn-sm btn-outline" href="{% url 'billing:invoice_xml' invoice.id %}"><i data-lucide="file-code" class="w-4 h-4"></i>XML</a>
         {% if can_edit %}
         <button type="button" class="btn btn-sm btn-outline" hx-post="{% url 'billing:send_invoice' invoice.id %}" hx-confirm="{% trans 'Send this invoice to the customer by email?' %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' hx-swap="none"><i data-lucide="mail" class="w-4 h-4"></i>{% trans "Send by email" %}</button>
@@ -88,7 +89,7 @@
     <section class="rounded-box border border-g/10 bg-dark3 p-4">
         <h2 class="font-bold mb-2">{% trans "Credit notes" %}</h2>
         {% for cn in credit_notes %}
-        <div class="text-sm flex justify-between py-1 border-b border-g/5"><a class="link" target="_blank" href="{% url 'billing:credit_note_print' cn.id %}">{{ cn.display_number }}</a><span class="tabular-nums"><bdi dir="ltr">−{{ cn.amount }}</bdi></span></div>
+        <div class="text-sm flex justify-between py-1 border-b border-g/5"><a class="link" target="_blank" href="{% url 'billing:credit_note_print' cn.id %}">{{ cn.display_number }}</a><a class="link" href="{% url 'billing:credit_note_pdf' cn.id %}">PDF</a><span class="tabular-nums"><bdi dir="ltr">−{{ cn.amount }}</bdi></span></div>
         <div class="text-xs text-muted">{{ cn.reason }}</div>
         {% for rf in cn.refunds.all %}
         <div class="text-xs flex justify-between items-center py-1 ps-3">

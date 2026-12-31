@@ -13,3 +13,6 @@ cryptography==46.0.5
 pytest
 pytest-django
 sentry-sdk==2.19.2
+reportlab==5.2.0
+arabic-reshaper==3.1.0
+python-bidi==0.7.0
