@@ -3205,3 +3205,83 @@ msgstr "معاينة الاستيراد"
 
 msgid "Import another file"
 msgstr "استيراد ملف آخر"
+
+msgid "Import subscriptions"
+msgstr "استيراد الاشتراكات"
+
+msgid "Back to subscriptions"
+msgstr "العودة إلى الاشتراكات"
+
+msgid "%(n)s subscriptions imported."
+msgstr "تم استيراد %(n)s اشتراك."
+
+msgid "Import %(n)s subscriptions"
+msgstr "استيراد %(n)s اشتراك"
+
+msgid "Export your data"
+msgstr "تصدير بياناتك"
+
+msgid "Download all customers or subscriptions of your organization as CSV."
+msgstr "نزّل جميع العملاء أو الاشتراكات في مؤسستك بصيغة CSV."
+
+msgid "Export customers"
+msgstr "تصدير العملاء"
+
+msgid "Export subscriptions"
+msgstr "تصدير الاشتراكات"
+
+msgid ""
+"The file must have a header row with the columns customer_email, plan_code "
+"and start_date."
+msgstr ""
+"يجب أن يحتوي الملف على صف عناوين يتضمن الأعمدة customer_email وplan_code "
+"وstart_date."
+
+msgid "Customer email is required"
+msgstr "البريد الإلكتروني للعميل مطلوب"
+
+msgid "Unknown customer: no customer with this email"
+msgstr "عميل غير معروف: لا يوجد عميل بهذا البريد الإلكتروني"
+
+msgid "Ambiguous customer: several customers share this email"
+msgstr "عميل غير محدد: عدة عملاء يشتركون في هذا البريد الإلكتروني"
+
+msgid "Plan is required"
+msgstr "الخطة مطلوبة"
+
+msgid "Ambiguous plan: several plans share this name"
+msgstr "خطة غير محددة: عدة خطط تحمل هذا الاسم"
+
+msgid "Unknown plan"
+msgstr "خطة غير معروفة"
+
+msgid "Invalid date: use YYYY-MM-DD"
+msgstr "تاريخ غير صالح: استخدم الصيغة YYYY-MM-DD"
+
+msgid "Unknown status"
+msgstr "حالة غير معروفة"
+
+msgid "Next billing date cannot be before the start date"
+msgstr "لا يمكن أن يسبق تاريخ الفوترة التالي تاريخ البدء"
+
+msgid ""
+"Duplicate: this customer already has an active subscription to this plan"
+msgstr "مكرر: لدى هذا العميل اشتراك نشط في هذه الخطة بالفعل"
+
+msgid ""
+"Upload a UTF-8 CSV with the columns: customer_email (required, an existing "
+"customer), plan_code (required, the plan name or ID), start_date (required, "
+"YYYY-MM-DD), status (active, trial, pending, past_due, paused, cancelled or "
+"expired; default active), next_billing_date (YYYY-MM-DD, optional)."
+msgstr ""
+"ارفع ملف CSV بترميز UTF-8 يحتوي الأعمدة: customer_email (مطلوب، عميل موجود)،"
+" plan_code (مطلوب، اسم الخطة أو معرّفها)، start_date (مطلوب، YYYY-MM-DD)، "
+"status (active أو trial أو pending أو past_due أو paused أو cancelled أو "
+"expired؛ الافتراضي active)، next_billing_date (YYYY-MM-DD، اختياري)."
+
+msgid ""
+"Maximum %(rows)s rows and %(mb)s MB. Importing never creates or changes "
+"invoices. Rows duplicating an active subscription are skipped."
+msgstr ""
+"الحد الأقصى %(rows)s صف و%(mb)s ميغابايت. لا ينشئ الاستيراد فواتير ولا "
+"يغيّرها. تُتخطى الصفوف المكررة لاشتراك نشط."

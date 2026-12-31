@@ -7,6 +7,7 @@ from django.views.decorators.http import require_http_methods
 
 from accounts.permissions import permission_denied_response, require_permission
 from common.toast_utils import toast_response
+from customers import privacy
 from customers.models import Customer
 from subscriptions.forms import CouponForm, NewSubscriptionForm, PlanForm
 from subscriptions.models import Coupon, Plan, Subscription, SubscriptionStatus, UsageRecord
@@ -46,6 +47,7 @@ def subscriptions(request):
         ).order_by("-is_default", "name"),
         "search": search_query,
         "status": status_query,
+        "can_privacy": privacy.can_manage_privacy(request.user),
     }
 
     if request.headers.get("HX-Request"):
